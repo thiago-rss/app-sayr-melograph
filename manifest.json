@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Sayr Melograph & Intonation Lab",
+  "short_name": "Sayr Melograph",
+  "description": "Laboratório microtonal em tempo real (24-TET / 53-TET Otomano / Justo-Zalzal / Scala .scl) com detector YIN, estrobo ±4¢, grade comparativa e modo Call & Lock — Sayr Audio Labs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12100e",
+  "theme_color": "#12100e",
+  "lang": "pt-BR",
+  "categories": ["music", "education", "utilities"],
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

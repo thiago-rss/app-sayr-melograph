@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
+  />
+  <meta name="theme-color" content="#12100e" />
+  <title>Sayr Audio Labs · Melograph &amp; Intonation Lab</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./styles/melograph.css" />
+  <link rel="stylesheet" href="./styles/themes.css" />
+</head>
+<body>
+  <div class="sayr-app" id="sayr-app">
+    <!-- BARRA DE COMANDO UNIFICADA (LINGUAGEM SAYR AUDIO LABS) -->
+    <header class="sayr-topbar" role="banner">
+      <div class="sayr-brand">
+        <svg class="sayr-brand-svg" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.45" />
+          <line x1="5" y1="16" x2="27" y2="16" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity="0.4" />
+          <path d="M5 22 C9 21, 11 9, 16 11 C20 12.5, 22 17, 27 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="21" cy="16" r="2.4" fill="var(--status-ok)" />
+        </svg>
+        <div class="sayr-brand-text">
+          <span class="sayr-eyebrow">SAYR AUDIO LABS</span>
+          <strong>Melograph <small data-i18n="brandSub">24-TET · 53-TET · Intonation Lab</small></strong>
+        </div>
+      </div>
+
+      <!-- Grupo Modal Principal -->
+      <div class="sayr-toolbar-group sayr-pill-group" role="group" aria-label="Estrutura Modal">
+        <select id="select-mode" class="sayr-select" aria-label="Modo">
+          <option value="MAQAM">Maqam</option>
+          <option value="JINS">Jins</option>
+          <option value="SCALE">Escala</option>
+        </select>
+        <select id="select-entity" class="sayr-select sayr-select-wide" aria-label="Maqam ou Jins"></select>
+        <select id="select-root" class="sayr-select" aria-label="Tônica (Qarar)"></select>
+        <select id="select-jins-filter" class="sayr-select" aria-label="Região de Jins">
+          <option value="ALL">Oitava</option>
+          <option value="LOWER">Jins Base</option>
+          <option value="UPPER">Jins Sup.</option>
+        </select>
+      </div>
+
+      <!-- Grupo Temperamento & Comparador -->
+      <div class="sayr-toolbar-group sayr-pill-group" role="group" aria-label="Sistema de Afinação">
+        <select id="select-temperament" class="sayr-select" aria-label="Temperamento Primário"></select>
+        <select id="select-compare" class="sayr-select" aria-label="Grade Comparativa Secundária"></select>
+      </div>
+
+      <!-- Captura ao Vivo, VU & Drone -->
+      <div class="sayr-toolbar-group sayr-audio-group" role="group" aria-label="Áudio ao Vivo e Utilitários">
+        <button type="button" id="btn-mic" class="sayr-btn sayr-btn-primary" aria-pressed="false">
+          <span class="sayr-dot" aria-hidden="true"></span>
+          <span id="btn-mic-label">Ouvir</span>
+        </button>
+
+        <div class="sayr-vu-wrap" dir="ltr" title="Nível de entrada (VU) e limiar de Noise Gate">
+          <div class="sayr-vu-track">
+            <div id="vu-bar-fill" class="sayr-vu-fill"></div>
+            <div id="vu-gate-marker" class="sayr-vu-gate"></div>
+          </div>
+          <span id="vu-clip-led" class="sayr-clip-led" title="Clip">CLIP</span>
+        </div>
+
+        <button type="button" id="btn-drone" class="sayr-btn" aria-pressed="false" title="Drone na tônica (Qarar)">
+          Drone
+        </button>
+
+        <button type="button" id="btn-ghammaz" class="sayr-btn sayr-btn-compact" aria-pressed="false" title="Incluir Ghammaz (5ª) no Drone">
+          +5ª
+        </button>
+
+        <span class="sayr-sep" aria-hidden="true"></span>
+
+        <button type="button" id="btn-guide" class="sayr-btn sayr-btn-guide" data-i18n="btnGuide" title="Guia Didático, Estudo Solo e Música Experimental">
+          Guia
+        </button>
+
+        <button type="button" id="btn-cmd-k" class="sayr-btn sayr-btn-compact" title="Paleta de Comandos (⌘K / Ctrl+K)">
+          ⌘K
+        </button>
+
+        <div class="sayr-popover-anchor">
+          <button type="button" id="btn-settings-popover" class="sayr-btn" data-i18n="btnSettings" aria-expanded="false" aria-controls="settings-popover">
+            Ajustes
+          </button>
+
+          <!-- Popover Unificado (Instrumento, Entrada, A4, 16 Temas, 6 Idiomas, Hub) -->
+          <div id="settings-popover" class="sayr-popover" role="dialog" aria-label="Ajustes do Laboratório" hidden>
+            <div class="sayr-pop-grid">
+              <label class="sayr-field-stack">
+                <span>Instrumento / Voz</span>
+                <select id="select-instrument" class="sayr-select" aria-label="Perfil de Instrumento ou Voz"></select>
+              </label>
+
+              <div class="sayr-pop-row-2">
+                <label class="sayr-field-stack">
+                  <span>Entrada</span>
+                  <select id="select-input-profile" class="sayr-select" aria-label="Perfil de Entrada">
+                    <option value="MIC">Mic Acústico</option>
+                    <option value="LINE">Linha DI</option>
+                  </select>
+                </label>
+
+                <label class="sayr-a4-control" dir="ltr" title="Diapasão A4 (415–446 Hz)">
+                  <span>A4</span>
+                  <input id="input-a4" type="number" min="415" max="446" step="1" value="440" />
+                  <span>Hz</span>
+                </label>
+              </div>
+
+              <select id="select-input-channel" class="sayr-select" aria-label="Canal de Entrada" hidden>
+                <option value="AUTO">Canal 1+2</option>
+                <option value="CH1">Canal 1</option>
+                <option value="CH2">Canal 2</option>
+              </select>
+
+              <div class="sayr-pop-row-2">
+                <label class="sayr-field-stack">
+                  <span>Tema (16 Paletas)</span>
+                  <select id="select-theme" class="sayr-select" aria-label="Tema visual (16 paletas WCAG)"></select>
+                </label>
+
+                <label class="sayr-field-stack">
+                  <span>Idioma (6)</span>
+                  <select id="select-lang" class="sayr-select" aria-label="Idioma da interface"></select>
+                </label>
+              </div>
+
+              <div class="sayr-pop-actions">
+                <button type="button" id="btn-share-link" class="sayr-btn sayr-btn-xs" data-i18n="btnShare" title="Copiar link compartilhável (#s=...)">
+                  Link
+                </button>
+                <button type="button" id="btn-open-oud" class="sayr-btn sayr-btn-xs" data-i18n="btnOpenOud" title="Abrir este Maqam no Oud Visualizer">
+                  Abrir no Oud Visualizer
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-drawer-toggle" class="sayr-btn" data-i18n="btnPanel" aria-expanded="true" aria-controls="lab-drawer">
+          Painel
+        </button>
+      </div>
+    </header>
+
+    <!-- FAIXA HUD ESTROBOSCÓPICA DE ALTA PRECISÃO (±4¢) -->
+    <section id="strobe-hud" aria-live="polite" aria-label="Leitura instantânea de entonação"></section>
+
+    <!-- ÁREA PRINCIPAL: PALCO FULL-CANVAS + GAVETA EM 3 ABAS -->
+    <main class="sayr-workspace">
+      <section class="sayr-stage" aria-label="Melógrafo em tempo real">
+        <div class="sayr-canvas-wrap" dir="ltr">
+          <canvas id="melograph-canvas"></canvas>
+          <div id="stage-status-readout" class="sayr-stage-pill" hidden></div>
+        </div>
+
+        <!-- Barra Limpa de Controles do Palco -->
+        <div class="sayr-stage-bar" role="toolbar" aria-label="Controles do Melógrafo">
+          <div class="sayr-bar-cluster">
+            <button type="button" id="btn-take-rec" class="sayr-btn sayr-btn-rec" aria-pressed="false" title="Gravar áudio sincronizado com a curva de pitch">
+              ● Gravar Take
+            </button>
+            <button type="button" id="btn-freeze" class="sayr-btn" aria-pressed="false">
+              Congelar
+            </button>
+          </div>
+
+          <span class="sayr-sep" aria-hidden="true"></span>
+
+          <div class="sayr-bar-cluster">
+            <button type="button" id="btn-ghost" class="sayr-btn is-active" aria-pressed="true">
+              Trilho Sayr
+            </button>
+            <button type="button" id="btn-call-lock" class="sayr-btn" aria-pressed="false">
+              Call &amp; Lock
+            </button>
+            <select id="select-call-mode" class="sayr-select" aria-label="Modo do treino Call &amp; Lock">
+              <option value="SAYR" selected>Treino: Sayr</option>
+              <option value="MICRO_FOCUS">Treino: Microtons</option>
+              <option value="QAFLA">Treino: Qafla</option>
+              <option value="SCALE">Treino: Escala</option>
+            </select>
+            <button type="button" id="btn-blind-lock" class="sayr-btn" aria-pressed="false" title="Oculta a curva e o estrobo até travar a nota pelo ouvido">
+              Modo Cego
+            </button>
+          </div>
+
+          <span class="sayr-sep" aria-hidden="true"></span>
+
+          <div class="sayr-bar-cluster">
+            <button type="button" id="btn-play-target" class="sayr-btn" title="Ouvir frequência exata do grau alvo">
+              Ouvir Alvo
+            </button>
+            <button type="button" id="btn-ab-compare" class="sayr-btn" title="Ouvir comparação A/B entre os dois sistemas de afinação ativos">
+              Ouvir A/B
+            </button>
+            <button type="button" id="btn-play-scale" class="sayr-btn" title="Ouvir a escala completa no temperamento ativo (teclas 1–8 tocam cada grau)">
+              Ouvir Escala
+            </button>
+          </div>
+
+          <span class="sayr-sep" aria-hidden="true"></span>
+
+          <div class="sayr-bar-cluster sayr-bar-right">
+            <label class="sayr-inline-field">
+              <span>Vista</span>
+              <select id="select-view-mode" class="sayr-select" aria-label="Modo de visão vertical">
+                <option value="OCTAVE_AUTO" selected>1 Oitava</option>
+                <option value="TWO_OCTAVES">2 Oitavas</option>
+                <option value="MICRO_ZOOM">Zoom ±115¢</option>
+              </select>
+            </label>
+
+            <label class="sayr-inline-field">
+              <span>Tol.</span>
+              <select id="select-tolerance" class="sayr-select">
+                <option value="5">±5¢</option>
+                <option value="8" selected>±8¢</option>
+                <option value="12">±12¢</option>
+              </select>
+            </label>
+
+            <label class="sayr-inline-field">
+              <span>Janela</span>
+              <select id="select-window" class="sayr-select">
+                <option value="6">6s</option>
+                <option value="10" selected>10s</option>
+                <option value="16">16s</option>
+              </select>
+            </label>
+
+            <button type="button" id="btn-histogram" class="sayr-btn is-active" aria-pressed="true" title="Histograma de densidade de pitch no eixo Y">
+              Densidade
+            </button>
+
+            <button type="button" id="btn-clear" class="sayr-btn">
+              Limpar
+            </button>
+            <button type="button" id="btn-zen-mode" class="sayr-btn sayr-btn-compact" aria-pressed="false" title="Modo Zen tela cheia (atalho: Z)">
+              Zen
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra Take Lab: Replay Lento (0.5x/0.75x/1x) + Loop A-B -->
+        <div id="take-replay-bar" class="sayr-take-bar" role="toolbar" aria-label="Replay do Take e Loop A-B" hidden>
+          <button type="button" id="btn-take-play" class="sayr-btn sayr-btn-primary" aria-pressed="false">▶ Reproduzir</button>
+          <label class="sayr-inline-field">
+            <span>Vel.</span>
+            <select id="select-take-rate" class="sayr-select" aria-label="Velocidade de replay">
+              <option value="0.5">0.5×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1.0×</option>
+            </select>
+          </label>
+          <span id="take-time-readout" class="sayr-take-readout" dir="ltr">00:00 / 00:00</span>
+          <div class="sayr-loop-group" role="group" aria-label="Loop A-B">
+            <button type="button" id="btn-loop-a" class="sayr-btn sayr-btn-xs" title="Marcar início A na posição atual">Marcar A</button>
+            <button type="button" id="btn-loop-b" class="sayr-btn sayr-btn-xs" title="Marcar fim B na posição atual">Marcar B</button>
+            <button type="button" id="btn-loop-toggle" class="sayr-btn sayr-btn-xs" aria-pressed="false">Loop A–B</button>
+            <button type="button" id="btn-loop-clear" class="sayr-btn sayr-btn-xs" title="Limpar marcadores A e B">✕ A–B</button>
+          </div>
+          <button type="button" id="btn-take-dl-audio" class="sayr-btn sayr-btn-xs">Baixar Áudio</button>
+          <button type="button" id="btn-take-exit" class="sayr-btn sayr-btn-xs">Voltar ao Vivo</button>
+        </div>
+      </section>
+
+      <!-- GAVETA LATERAL LIMPA COM 3 ABAS + DICA DIDÁTICA CONTEXTUAL -->
+      <aside id="lab-drawer" class="sayr-drawer" aria-label="Assistente de Intonação e Calibração">
+        <!-- Dica Didática Contextual -->
+        <div class="sayr-context-tip">
+          <p id="context-tip-text"></p>
+          <button type="button" id="btn-context-guide" class="sayr-btn sayr-btn-xs" data-i18n="btnGuide">Guia</button>
+        </div>
+
+        <!-- Navegação por Abas -->
+        <div class="sayr-tabs" role="tablist" aria-label="Seções do Painel">
+          <button type="button" id="tab-btn-analysis" class="sayr-tab is-active" role="tab" aria-selected="true" aria-controls="tab-panel-analysis" data-i18n="tabAnalysis">
+            Análise
+          </button>
+          <button type="button" id="tab-btn-tuning" class="sayr-tab" role="tab" aria-selected="false" aria-controls="tab-panel-tuning" data-i18n="tabTuning">
+            Afinação &amp; A/B
+          </button>
+          <button type="button" id="tab-btn-studio" class="sayr-tab" role="tab" aria-selected="false" aria-controls="tab-panel-studio" data-i18n="tabStudio">
+            Estúdio
+          </button>
+        </div>
+
+        <!-- ABA 1: ANÁLISE AO VIVO & EXPRESSÃO -->
+        <div id="tab-panel-analysis" class="sayr-tab-panel" role="tabpanel" aria-labelledby="tab-btn-analysis">
+          <section class="sayr-card">
+            <div class="sayr-card-head">
+              <h2 data-i18n="cardDiag">Diagnóstico ao Vivo</h2>
+              <span id="diag-sample-count" class="sayr-badge">0 amostras</span>
+            </div>
+            <div id="diag-summary" class="sayr-diag-summary">
+              Toque ou cante para iniciar o diagnóstico por grau, microtons e Jins.
+            </div>
+            <div id="diag-degrees-list" class="sayr-diag-list"></div>
+          </section>
+
+          <section class="sayr-card">
+            <div class="sayr-card-head">
+              <h2 data-i18n="cardExpr">Expressão &amp; Ataque</h2>
+              <span id="expr-habit-badge" class="sayr-badge">Aguardando</span>
+            </div>
+            <div class="sayr-expr-grid">
+              <div class="sayr-expr-box">
+                <small>Vibrato (Hazza)</small>
+                <strong id="expr-vibrato-val" dir="ltr">—</strong>
+                <span id="expr-vibrato-meta">Sem oscilação</span>
+              </div>
+              <div class="sayr-expr-box">
+                <small>Ataque (0–150ms)</small>
+                <strong id="expr-attack-val" dir="ltr">—</strong>
+                <span id="expr-attack-meta">Sustent.: <b id="expr-sustain-val" dir="ltr">—</b></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="sayr-card">
+            <div class="sayr-card-head">
+              <h2>Evolução do Autoestudo</h2>
+              <button type="button" id="btn-save-progress" class="sayr-btn sayr-btn-xs" title="Registrar precisão atual no histórico">Registrar</button>
+            </div>
+            <div id="progress-bars-wrap" class="sayr-progress-bars" dir="ltr"></div>
+            <p id="progress-meta-text" class="sayr-hint">Conclua um Call &amp; Lock ou clique em Registrar para acompanhar sua evolução.</p>
+          </section>
+        </div>
+
+        <!-- ABA 2: ESCOLAS, TABELA COMPARATIVA & CALIBRAÇÃO / .SCL -->
+        <div id="tab-panel-tuning" class="sayr-tab-panel" role="tabpanel" aria-labelledby="tab-btn-tuning" hidden>
+          <section class="sayr-card">
+            <div class="sayr-card-head">
+              <h2 data-i18n="cardSchools">Escolas &amp; Comparador A/B</h2>
+            </div>
+            <div class="sayr-preset-row">
+              <select id="select-regional-preset" class="sayr-select" aria-label="Escola regional de entonação"></select>
+              <button type="button" id="btn-apply-preset" class="sayr-btn sayr-btn-xs">Aplicar</button>
+            </div>
+            <div class="sayr-comp-table-wrap" dir="ltr">
+              <table class="sayr-comp-table" aria-label="Tabela comparativa 24-TET, 53-TET e Zalzal">
+                <thead>
+                  <tr>
+                    <th>Grau</th>
+                    <th>24-TET</th>
+                    <th>53-TET</th>
+                    <th>Zalzal</th>
+                    <th>A/B</th>
+                  </tr>
+                </thead>
+                <tbody id="comparison-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="sayr-card">
+            <div class="sayr-card-head">
+              <h2 data-i18n="cardCalib">Calibração por Grau</h2>
+              <button type="button" id="btn-reset-offsets" class="sayr-btn sayr-btn-xs">Resetar</button>
+            </div>
+            <p class="sayr-hint">Clique na nota para ouvir o alvo ou deslize para ajustar o estilo regional ou experimental (±35¢).</p>
+            <div id="calib-degrees-list" class="sayr-calib-list"></div>
+
+            <div class="sayr-scl-actions">
+              <label class="sayr-btn sayr-btn-xs sayr-file-btn">
+                Importar .scl
+                <input id="input-import-scl" type="file" accept=".scl,text/plain" hidden />
+              </label>
+              <button type="button" id="btn-export-scl" class="sayr-btn sayr-btn-xs">Exportar .scl</button>
+            </div>
+          </section>
+
+          <section class="sayr-card">
+            <div class="sayr-card-head">
+              <h2>Lab Experimental (EDO &amp; Razões)</h2>
+            </div>
+            <p class="sayr-hint">Gere qualquer divisão N-TET ou digite frações acústicas e teste ao vivo ou exporte em .scl para sua DAW.</p>
+            <div class="sayr-preset-row">
+              <select id="select-edo-gen" class="sayr-select" aria-label="Divisão N-TET (EDO)"></select>
+              <button type="button" id="btn-gen-edo" class="sayr-btn sayr-btn-xs">Gerar EDO</button>
+            </div>
+            <label class="sayr-field-stack">
+              <span>Razões ou Cents (ex: 9/8, 7/6, 5/4, 11/8, 3/2, 7/4, 2/1)</span>
+              <input id="input-custom-ratios" type="text" class="sayr-select" dir="ltr" value="9/8, 7/6, 5/4, 11/8, 3/2, 7/4, 2/1" />
+            </label>
+            <button type="button" id="btn-apply-ratios" class="sayr-btn sayr-btn-xs">Aplicar Razões no Palco (.scl)</button>
+          </section>
+        </div>
+
+        <!-- ABA 3: ESTÚDIO, ENTRADA YIN, .SAYRPACK & EXPORTAÇÃO -->
+        <div id="tab-panel-studio" class="sayr-tab-panel" role="tabpanel" aria-labelledby="tab-btn-studio" hidden>
+          <section class="sayr-card">
+            <div class="sayr-card-head">
+              <h2 data-i18n="cardInput">Entrada &amp; Detector YIN</h2>
+              <span id="wake-lock-badge" class="sayr-badge">Tela: Auto</span>
+            </div>
+
+            <label class="sayr-field-stack">
+              <span>Dispositivo de Áudio</span>
+              <select id="select-input-device" class="sayr-select">
+                <option value="">Entrada padrão do sistema</option>
+              </select>
+            </label>
+
+            <label class="sayr-field-stack">
+              <span>Noise Gate: <strong id="noise-gate-value" dir="ltr">0.008</strong></span>
+              <input id="input-noise-gate" type="range" min="0.002" max="0.040" step="0.001" value="0.008" />
+            </label>
+
+            <label class="sayr-field-stack">
+              <span>Sub-harmônicos (Graves)</span>
+              <select id="select-bass-bias" class="sayr-select">
+                <option value="BALANCED">Equilibrado</option>
+                <option value="BASS_BOOST">Reforço Bordões (Oud/Cello)</option>
+                <option value="STRICT_TREBLE">Agudos Estritos (Voz/Ney/Violino)</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="sayr-card">
+            <div class="sayr-card-head">
+              <h2>Pacote Portátil (.sayrpack)</h2>
+            </div>
+            <p class="sayr-hint">Salve ou compartilhe com alunos a afinação, calibração por grau e arquivo .scl em um único pacote.</p>
+            <div class="sayr-scl-actions">
+              <button type="button" id="btn-export-pack" class="sayr-btn sayr-btn-xs" data-i18n="btnExportPack">Exportar .sayrpack</button>
+              <label class="sayr-btn sayr-btn-xs sayr-file-btn">
+                <span data-i18n="btnImportPack">Importar .sayrpack</span>
+                <input id="input-import-pack" type="file" accept=".sayrpack,.oudpack,.json,application/json" hidden />
+              </label>
+            </div>
+          </section>
+
+          <section class="sayr-card">
+            <div class="sayr-card-head">
+              <h2 data-i18n="cardExport">Exportar Sessão</h2>
+            </div>
+            <div class="sayr-export-grid">
+              <button type="button" id="btn-export-csv" class="sayr-btn">CSV</button>
+              <button type="button" id="btn-export-json" class="sayr-btn">JSON</button>
+              <button type="button" id="btn-export-png" class="sayr-btn">PNG</button>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <!-- MODAL GUIA DIDÁTICO & LABORATÓRIO MICROTONAL -->
+    <div id="guide-modal-backdrop" class="sayr-guide-backdrop" hidden>
+      <div class="sayr-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="guide-modal-heading">
+        <div class="sayr-guide-header">
+          <div>
+            <span class="sayr-eyebrow">SAYR AUDIO LABS · GUIA DIDÁTICO</span>
+            <h2 id="guide-modal-heading" data-i18n="guideTitle">Autoestudo &amp; Laboratório Microtonal</h2>
+          </div>
+          <div class="sayr-guide-head-right">
+            <input
+              id="guide-search-input"
+              type="search"
+              class="sayr-select sayr-guide-search"
+              data-i18n-placeholder="guideSearchPlaceholder"
+              placeholder="Buscar no guia (ex: 53-TET, Blues, Espectral, .scl)..."
+            />
+            <button type="button" id="btn-guide-close" class="sayr-btn sayr-btn-compact" aria-label="Fechar guia">✕</button>
+          </div>
+        </div>
+        <div class="sayr-guide-layout">
+          <nav id="guide-chapter-nav" class="sayr-guide-nav" aria-label="Capítulos do Guia"></nav>
+          <article id="guide-chapter-body" class="sayr-guide-body"></article>
+        </div>
+      </div>
+    </div>
+
+    <!-- PALETA DE COMANDOS RÁPIDOS (⌘K / Ctrl+K) -->
+    <div id="cmd-palette-backdrop" class="sayr-cmd-backdrop" hidden>
+      <div class="sayr-cmd-dialog" role="dialog" aria-modal="true" aria-label="Paleta de Comandos">
+        <div class="sayr-cmd-head">
+          <input
+            id="cmd-palette-input"
+            type="search"
+            class="sayr-cmd-input"
+            autocomplete="off"
+            data-i18n-placeholder="cmdPlaceholder"
+            placeholder="Buscar Maqam, tema, escola, idioma ou comando..."
+          />
+          <kbd class="sayr-kbd">ESC</kbd>
+        </div>
+        <ul id="cmd-palette-list" class="sayr-cmd-list" role="listbox"></ul>
+      </div>
+    </div>
+
+    <!-- Toast de Status -->
+    <div id="sayr-toast" class="sayr-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

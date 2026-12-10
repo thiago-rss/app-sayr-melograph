@@ -1,0 +1,1243 @@
+:root {
+  --bg-primary: #12100e;
+  --bg-stage: #12100e;
+  --bg-panel: #191512;
+  --bg-elevated: #211c17;
+  --bg-control: #2a241e;
+  --border-subtle: rgba(239, 230, 216, 0.14);
+  --border-strong: rgba(239, 230, 216, 0.28);
+
+  --text-primary: #f4ece0;
+  --text-muted: #c2b6a6;
+  --accent-gold: #e2b963;
+  --accent-micro: #cca4e8;
+  --accent-compare: #6ec0ff;
+  --status-ok: #5cd69a;
+  --status-warn: #f0a94d;
+  --status-danger: #f07575;
+
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sayr-app {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  height: 100dvh;
+  width: 100vw;
+}
+
+/* =========================================================================
+   UNIFIED COMMAND BAR (ESTÉTICA SAYR AUDIO LABS)
+   ========================================================================= */
+.sayr-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px 14px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+  z-index: 20;
+}
+
+.sayr-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-inline-end: 6px;
+}
+
+.sayr-brand-svg {
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.sayr-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.sayr-eyebrow {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-gold);
+  opacity: 0.9;
+}
+
+.sayr-brand-text strong {
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.sayr-brand-text small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.sayr-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sayr-pill-group {
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.sayr-audio-group {
+  margin-inline-start: auto;
+}
+
+.sayr-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border-subtle);
+  margin: 0 2px;
+}
+
+.sayr-select,
+.sayr-btn,
+.sayr-a4-control input {
+  background: var(--bg-control);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 12.5px;
+  height: 30px;
+  padding: 0 9px;
+}
+
+.sayr-pill-group .sayr-select {
+  height: 26px;
+  background: transparent;
+  border-color: transparent;
+  padding: 0 7px;
+}
+
+.sayr-pill-group .sayr-select:hover {
+  background: var(--bg-control);
+}
+
+.sayr-select-wide {
+  min-width: 132px;
+}
+
+.sayr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.sayr-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.sayr-btn:focus-visible,
+.sayr-select:focus-visible,
+.sayr-tab:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 1px;
+}
+
+.sayr-btn-primary {
+  border-color: rgba(226, 185, 99, 0.45);
+}
+
+.sayr-btn-guide {
+  background: rgba(226, 185, 99, 0.14);
+  border-color: rgba(226, 185, 99, 0.52);
+  color: var(--accent-gold);
+}
+
+.sayr-btn-primary.is-active,
+.sayr-btn.is-active {
+  background: rgba(226, 185, 99, 0.2);
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+.sayr-btn-primary.is-listening {
+  background: rgba(92, 214, 154, 0.18);
+  border-color: var(--status-ok);
+  color: var(--status-ok);
+}
+
+.sayr-btn-rec.is-recording {
+  background: rgba(240, 117, 117, 0.22);
+  border-color: var(--status-danger);
+  color: var(--status-danger);
+}
+
+.sayr-btn-compact {
+  padding: 0 8px;
+}
+
+.sayr-btn-xs {
+  height: 25px;
+  font-size: 11.5px;
+  padding: 0 9px;
+}
+
+.sayr-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.sayr-btn-primary.is-listening .sayr-dot {
+  background: var(--status-ok);
+  box-shadow: 0 0 8px var(--status-ok);
+}
+
+/* POPOVER UNIFICADO */
+.sayr-popover-anchor {
+  position: relative;
+}
+
+.sayr-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: 316px;
+  max-width: 92vw;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+  z-index: 45;
+}
+
+.sayr-popover[hidden] {
+  display: none;
+}
+
+.sayr-pop-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sayr-pop-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: end;
+}
+
+.sayr-pop-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* VU METER + GATE + CLIP */
+.sayr-vu-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 7px;
+  height: 30px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.sayr-vu-track {
+  position: relative;
+  width: 60px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.sayr-vu-fill {
+  height: 100%;
+  width: var(--vu-pct, 0%);
+  background: linear-gradient(90deg, var(--status-ok) 0%, var(--accent-gold) 78%, var(--status-danger) 100%);
+  transition: width 45ms linear;
+}
+
+.sayr-vu-gate {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--gate-pct, 16%);
+  width: 2px;
+  background: var(--text-primary);
+  opacity: 0.75;
+}
+
+.sayr-clip-led {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.sayr-clip-led.is-clipping {
+  color: var(--status-danger);
+  opacity: 1;
+}
+
+.sayr-a4-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  height: 30px;
+  padding: 0 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.sayr-a4-control input {
+  width: 52px;
+  height: 22px;
+  text-align: center;
+  font-family: var(--font-mono);
+  padding: 0 4px;
+  border: none;
+  background: var(--bg-control);
+}
+
+/* =========================================================================
+   STROBE HUD (±4¢)
+   ========================================================================= */
+.sayr-strobe-hud {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) 1fr minmax(190px, 270px);
+  align-items: center;
+  gap: 14px;
+  padding: 7px 16px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sayr-hud-note {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.sayr-hud-note-main {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  min-width: 48px;
+}
+
+.sayr-hud-degree-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sayr-hud-meter-wrap {
+  width: 100%;
+}
+
+.sayr-hud-track {
+  position: relative;
+  height: 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.sayr-hud-center-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 46%;
+  width: 8%;
+  background: rgba(92, 214, 154, 0.22);
+  border-inline: 1px solid rgba(92, 214, 154, 0.5);
+}
+
+.sayr-hud-needle {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 6px;
+  border-radius: 3px;
+  left: calc(var(--needle-pct, 50%) - 3px);
+  background: var(--accent-gold);
+  transition: left 40ms linear, background-color 120ms ease;
+}
+
+.sayr-strobe-hud[data-state="locked"] .sayr-hud-note-main,
+.sayr-strobe-hud[data-state="locked"] .sayr-hud-cents {
+  color: var(--status-ok);
+}
+
+.sayr-strobe-hud[data-state="locked"] .sayr-hud-needle {
+  background: var(--status-ok);
+  box-shadow: 0 0 10px var(--status-ok);
+}
+
+.sayr-strobe-hud[data-state="in-tune"] .sayr-hud-needle {
+  background: var(--status-ok);
+}
+
+.sayr-strobe-hud[data-state="close"] .sayr-hud-needle {
+  background: var(--status-warn);
+}
+
+.sayr-strobe-hud[data-state="out"] .sayr-hud-needle {
+  background: var(--status-danger);
+}
+
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-needle {
+  background: var(--text-muted);
+  opacity: 0.45;
+}
+
+.sayr-strobe-hud[data-holding="1"] {
+  opacity: 0.72;
+}
+
+.sayr-hud-readouts {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-mono);
+}
+
+.sayr-hud-cents {
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 64px;
+  text-align: right;
+}
+
+.sayr-hud-komas {
+  font-size: 12.5px;
+  color: var(--accent-compare);
+  min-width: 62px;
+  text-align: right;
+}
+
+.sayr-hud-hz {
+  font-size: 12px;
+  color: var(--text-muted);
+  min-width: 72px;
+  text-align: right;
+}
+
+/* =========================================================================
+   WORKSPACE: FULL-SCREEN CANVAS + TABBED DRAWER
+   ========================================================================= */
+.sayr-workspace {
+  display: grid;
+  grid-template-columns: 1fr 348px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sayr-workspace.is-drawer-closed {
+  grid-template-columns: 1fr 0px;
+}
+
+.sayr-stage {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  min-height: 0;
+  position: relative;
+  background: var(--bg-stage);
+}
+
+.sayr-canvas-wrap {
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#melograph-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.sayr-stage-pill {
+  position: absolute;
+  top: 12px;
+  left: 90px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(18, 16, 14, 0.88);
+  border: 1px solid var(--accent-gold);
+  color: #f4ece0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  pointer-events: none;
+}
+
+.sayr-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sayr-bar-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sayr-bar-right {
+  margin-inline-start: auto;
+}
+
+.sayr-inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.sayr-take-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 7px 14px;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-strong);
+}
+
+.sayr-take-bar[hidden] {
+  display: none;
+}
+
+.sayr-take-readout {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-gold);
+  min-width: 112px;
+}
+
+.sayr-loop-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* =========================================================================
+   SIDE DRAWER (3 ABAS + DICA CONTEXTUAL)
+   ========================================================================= */
+.sayr-drawer {
+  background: var(--bg-panel);
+  border-inline-start: 1px solid var(--border-subtle);
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sayr-workspace.is-drawer-closed .sayr-drawer {
+  display: none;
+}
+
+.sayr-context-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(226, 185, 99, 0.08);
+  border: 1px solid rgba(226, 185, 99, 0.28);
+}
+
+.sayr-context-tip p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.sayr-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.sayr-tab {
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.sayr-tab.is-active {
+  background: var(--bg-control);
+  color: var(--accent-gold);
+  border-color: var(--border-subtle);
+}
+
+.sayr-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sayr-tab-panel[hidden] {
+  display: none;
+}
+
+.sayr-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sayr-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sayr-card-head h2 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent-gold);
+}
+
+.sayr-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sayr-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.sayr-diag-summary {
+  font-size: 12px;
+  color: var(--text-primary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.sayr-diag-list,
+.sayr-calib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sayr-diag-row {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+
+.sayr-diag-row[data-status="LOCKED"] {
+  border-color: rgba(92, 214, 154, 0.35);
+}
+
+.sayr-diag-row[data-status="SHARP"],
+.sayr-diag-row[data-status="FLAT"] {
+  border-color: rgba(240, 169, 77, 0.42);
+}
+
+.sayr-diag-row .is-micro {
+  color: var(--accent-micro);
+}
+
+.sayr-expr-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sayr-expr-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.sayr-expr-box small {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.sayr-expr-box strong {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--accent-gold);
+}
+
+.sayr-expr-box span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sayr-preset-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.sayr-comp-table-wrap {
+  overflow-x: auto;
+}
+
+.sayr-comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.sayr-comp-table th,
+.sayr-comp-table td {
+  padding: 4px;
+  text-align: right;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.sayr-comp-table th:first-child,
+.sayr-comp-table td:first-child {
+  text-align: left;
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.sayr-comp-table th {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.sayr-comp-table tr.is-micro td:first-child {
+  color: var(--accent-micro);
+}
+
+.sayr-comp-ab-btn {
+  height: 22px;
+  padding: 0 6px;
+  font-size: 10.5px;
+}
+
+.sayr-calib-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.sayr-calib-note-btn {
+  text-align: start;
+  justify-content: flex-start;
+  height: 26px;
+  padding: 0 6px;
+  font-size: 11.5px;
+}
+
+.sayr-calib-note-btn.is-micro {
+  color: var(--accent-micro);
+  border-color: rgba(196, 155, 224, 0.42);
+}
+
+.sayr-calib-val {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.sayr-scl-actions,
+.sayr-export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.sayr-file-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.sayr-field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* =========================================================================
+   MODAL GUIA DIDÁTICO & LABORATÓRIO MICROTONAL
+   ========================================================================= */
+.sayr-guide-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 0, 0, 0.64);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.sayr-guide-backdrop[hidden] {
+  display: none;
+}
+
+.sayr-guide-dialog {
+  width: min(920px, 96vw);
+  max-height: 86dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.sayr-guide-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 18px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sayr-guide-header h2 {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.sayr-guide-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sayr-guide-search {
+  width: min(300px, 60vw);
+}
+
+.sayr-guide-layout {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sayr-guide-nav {
+  border-inline-end: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sayr-guide-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: start;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.sayr-guide-nav-btn small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.sayr-guide-nav-btn span {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.sayr-guide-nav-btn:hover {
+  background: var(--bg-control);
+}
+
+.sayr-guide-nav-btn.is-active {
+  background: rgba(226, 185, 99, 0.14);
+  border-color: rgba(226, 185, 99, 0.42);
+  color: var(--accent-gold);
+}
+
+.sayr-guide-body {
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sayr-guide-badge {
+  align-self: flex-start;
+  color: var(--accent-gold);
+}
+
+.sayr-guide-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.sayr-guide-lead {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.sayr-guide-section {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.sayr-guide-section h4 {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  color: var(--accent-gold);
+}
+
+.sayr-guide-section p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.sayr-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+/* =========================================================================
+   PALETA DE COMANDOS ⌘K & TOAST
+   ========================================================================= */
+.sayr-cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.58);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: min(14vh, 110px);
+}
+
+.sayr-cmd-backdrop[hidden] {
+  display: none;
+}
+
+.sayr-cmd-dialog {
+  width: min(560px, 92vw);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.sayr-cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sayr-cmd-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.sayr-kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.sayr-cmd-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.sayr-cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.sayr-cmd-item.is-selected {
+  background: var(--bg-control);
+  color: var(--accent-gold);
+}
+
+.sayr-cmd-group {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  min-width: 82px;
+}
+
+.sayr-cmd-empty {
+  padding: 14px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.sayr-toast {
+  position: fixed;
+  bottom: 18px;
+  inset-inline-end: 18px;
+  z-index: 70;
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent-gold);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* MODO ZEN FULL-SCREEN (ATALHO Z) */
+.sayr-app.is-zen {
+  grid-template-rows: auto 1fr;
+}
+
+.sayr-app.is-zen .sayr-topbar,
+.sayr-app.is-zen .sayr-drawer {
+  display: none;
+}
+
+.sayr-app.is-zen .sayr-workspace {
+  grid-template-columns: 1fr;
+}
+
+/* MINI GRÁFICO DE EVOLUÇÃO DO AUTOESTUDO */
+.sayr-progress-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 54px;
+  padding: 6px 4px 2px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.sayr-prog-col {
+  flex: 1;
+  min-width: 10px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.sayr-prog-bar {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent-gold);
+  min-height: 4px;
+}
+
+.sayr-prog-bar.is-high {
+  background: var(--status-ok);
+}
+
+/* =========================================================================
+   RESPONSIVO MOBILE / TABLET
+   ========================================================================= */
+@media (max-width: 980px) {
+  html,
+  body {
+    overflow: auto;
+  }
+
+  .sayr-app {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .sayr-audio-group,
+  .sayr-bar-right {
+    margin-inline-start: 0;
+  }
+
+  .sayr-strobe-hud {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .sayr-hud-readouts {
+    justify-content: flex-start;
+  }
+
+  .sayr-workspace,
+  .sayr-workspace.is-drawer-closed {
+    grid-template-columns: 1fr;
+  }
+
+  .sayr-canvas-wrap {
+    height: 54dvh;
+    min-height: 300px;
+  }
+
+  .sayr-drawer {
+    border-inline-start: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .sayr-guide-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sayr-guide-nav {
+    border-inline-end: none;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .sayr-guide-nav-btn {
+    min-width: 170px;
+  }
+}

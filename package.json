@@ -1,0 +1,13 @@
+{
+  "name": "app-sayr-melograph",
+  "version": "1.6.0",
+  "private": true,
+  "type": "module",
+  "description": "Sayr Melograph & Intonation Lab (24-TET / 53-TET) — Sayr Audio Labs",
+  "scripts": {
+    "test": "node scripts/check.mjs",
+    "test:integrity": "node scripts/check.mjs",
+    "test:smoke": "node scripts/smoke-browser.mjs",
+    "test:all": "node scripts/check.mjs && node scripts/smoke-browser.mjs"
+  }
+}
