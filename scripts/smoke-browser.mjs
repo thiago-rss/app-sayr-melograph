@@ -180,7 +180,7 @@ async function run() {
     await cdp.send("Network.enable");
 
     cdp.on("Runtime.exceptionThrown", (p) => {
-      pageErrors.push(p?.exceptionDetails?.text || "Runtime exception");
+      pageErrors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text || "Runtime exception");
     });
     cdp.on("Runtime.consoleAPICalled", (p) => {
       if (p?.type === "error") {
@@ -347,6 +347,135 @@ async function run() {
     assert.equal(expCheck.zenOn, true);
     assert.equal(expCheck.zenOff, true);
     console.log("  [OK] Lab Experimental EDO (19-TET -> .scl) e Modo Zen Full-Screen validados");
+
+    // 5D. Redesenho v2.0: Estrobo Óptico + Galeria de 16 Swatches
+    const v2Check = await cdp.evalJs(`(() => {
+      const strobeTrack = Boolean(document.querySelector('[data-strobe-track="1"]'));
+      const swatches = document.querySelectorAll("#theme-swatch-grid .sayr-swatch-btn").length;
+      const firstLight = document.querySelector('#theme-swatch-grid [data-theme-id="fez_ivory"]');
+      if (firstLight) firstLight.click();
+      const lightApplied = document.documentElement.dataset.theme === "fez_ivory";
+      const darkBack = document.querySelector('#theme-swatch-grid [data-theme-id="damascus_oud"]');
+      if (darkBack) darkBack.click();
+      return { strobeTrack, swatches, lightApplied };
+    })()`);
+    assert.equal(v2Check.strobeTrack, true);
+    assert.equal(v2Check.swatches, 16);
+    assert.equal(v2Check.lightApplied, true);
+    console.log("  [OK] Estrobo Óptico v2.0 e Galeria de 16 Swatches validados");
+
+    // 5E. Redesenho Escultural v2.1: Command Bar 1 linha + Dock Contextual + Popovers
+    const v21Check = await cdp.evalJs(`(() => {
+      const topH = Math.round(document.querySelector(".sayr-topbar").getBoundingClientRect().height);
+      const dockH = Math.round(document.querySelector(".sayr-dock").getBoundingClientRect().height);
+      document.getElementById("btn-modal-popover").click();
+      const modalPopOpen = !document.getElementById("modal-popover").hidden;
+      document.getElementById("btn-tuning-popover").click();
+      const tuningPopOpen = !document.getElementById("tuning-popover").hidden && document.getElementById("modal-popover").hidden;
+      document.getElementById("btn-tuning-popover").click();
+      document.getElementById("dock-tab-train").click();
+      const trainVisible = !document.getElementById("dock-panel-train").hidden && document.getElementById("dock-panel-live").hidden;
+      document.getElementById("dock-tab-live").click();
+      return { topH, dockH, modalPopOpen, tuningPopOpen, trainVisible };
+    })()`);
+    assert.ok(v21Check.topH <= 64, "Command Bar quebrou em 2 linhas no desktop: " + v21Check.topH + "px");
+    assert.ok(v21Check.dockH <= 58, "Dock inferior quebrou em 2 linhas no desktop: " + v21Check.dockH + "px");
+    assert.equal(v21Check.modalPopOpen, true);
+    assert.equal(v21Check.tuningPopOpen, true);
+    assert.equal(v21Check.trainVisible, true);
+    console.log("  [OK] Command Bar de 1 linha (" + v21Check.topH + "px), Dock Contextual (" + v21Check.dockH + "px) e Popovers validados");
+
+    // 5F. Regressão v2.5.1: Popovers e botões clicáveis em tema Facetado (baghdad_cedar)
+    const chamferCheck = await cdp.evalJs(`(() => {
+      const baghdad = document.querySelector('[data-theme-id="baghdad_cedar"]');
+      if (baghdad) baghdad.click();
+      const podClip = window.getComputedStyle(document.querySelector(".sayr-pod-utils")).clipPath;
+      document.getElementById("btn-settings-popover").click();
+      const popRect = document.getElementById("settings-popover").getBoundingClientRect();
+      document.getElementById("btn-modal-popover").click();
+      const modalRect = document.getElementById("modal-popover").getBoundingClientRect();
+      document.getElementById("btn-modal-popover").click();
+      const damascus = document.querySelector('[data-theme-id="damascus_oud"]');
+      if (damascus) damascus.click();
+      return { podClip, popH: Math.round(popRect.height), modalH: Math.round(modalRect.height) };
+    })()`);
+    assert.equal(chamferCheck.podClip, "none", "clip-path não deve estar no container .sayr-glass-pod");
+    assert.ok(chamferCheck.popH > 120, "Popover Ajustes foi recortado: " + chamferCheck.popH);
+    assert.ok(chamferCheck.modalH > 100, "Popover Modal foi recortado: " + chamferCheck.modalH);
+    console.log("  [OK] Regressão v2.5.1: popovers e botões 100% livres nos temas Facetados");
+
+    // 5G. Currículo Vivo v2.6: Faixa de Missão + Dossiê + Simulador Ouvir & Ver + 16 Lições
+    const currCheck = await cdp.evalJs(`(() => {
+      const missionVisible = Boolean(document.getElementById("mission-hud") && !document.getElementById("mission-hud").hidden);
+      document.getElementById("btn-mission-dossier").click();
+      const tabOpen = !document.getElementById("tab-panel-curriculum").hidden;
+      const lessonsCount = document.querySelectorAll("#curriculum-lessons-list .sayr-lesson-row").length;
+      const blueBtn = document.querySelector('[data-lesson-id="m4_blue_notes"]');
+      if (blueBtn) blueBtn.click();
+      const blueTemp = document.getElementById("select-temperament").value;
+      const blueTitle = document.getElementById("mission-title").textContent;
+      document.getElementById("btn-mission-demo").click();
+      const demoOn = document.getElementById("btn-mission-demo").classList.contains("is-active");
+      document.getElementById("btn-mission-demo").click();
+      const demoOff = !document.getElementById("btn-mission-demo").classList.contains("is-active");
+      const l1 = document.querySelector('[data-lesson-id="m1_qarar_lock"]');
+      if (l1) l1.click();
+      document.getElementById("btn-drawer-close").click();
+      return { missionVisible, tabOpen, lessonsCount, blueTemp, blueTitle, demoOn, demoOff };
+    })()`);
+    assert.equal(currCheck.missionVisible, true);
+    assert.equal(currCheck.tabOpen, true);
+    assert.equal(currCheck.lessonsCount, 16);
+    assert.equal(currCheck.blueTemp, "custom_scl");
+    assert.match(currCheck.blueTitle, /Blue Notes/i);
+    assert.equal(currCheck.demoOn, true);
+    assert.equal(currCheck.demoOff, true);
+    console.log("  [OK] Currículo Vivo v2.6: Missão Ativa, 16 Lições (.scl Blue Notes) e Simulador Ouvir & Ver validados");
+
+    // 5H. Fase B v2.7: Batimento Acústico no Estrobo + Veredito Pós-Frase + Inspetor de Intervalos
+    const phaseBCheck = await cdp.evalJs(`(() => {
+      document.getElementById("btn-mission-demo").click();
+      const beatEl = document.querySelector(".sayr-hud-beat");
+      const beatVisible = Boolean(beatEl && !beatEl.hidden);
+      document.getElementById("btn-mission-demo").click();
+      document.getElementById("btn-show-verdict").click();
+      const verdictOpen = !document.getElementById("verdict-card").hidden;
+      const verdictGrade = document.getElementById("verdict-grade").textContent.trim();
+      document.getElementById("btn-verdict-close").click();
+      const verdictClosed = document.getElementById("verdict-card").hidden;
+      document.getElementById("btn-interval-mode").click();
+      const intervalOn = document.getElementById("btn-interval-mode").classList.contains("is-active");
+      document.getElementById("btn-interval-mode").click();
+      return { beatVisible, verdictOpen, verdictGrade, verdictClosed, intervalOn };
+    })()`);
+    assert.equal(phaseBCheck.beatVisible, true);
+    assert.equal(phaseBCheck.verdictOpen, true);
+    assert.ok(/^[SABC]$/.test(phaseBCheck.verdictGrade));
+    assert.equal(phaseBCheck.verdictClosed, true);
+    assert.equal(phaseBCheck.intervalOn, true);
+    console.log("  [OK] Fase B v2.7: Batimento Acústico (Hz), Veredito Pós-Frase e Inspetor de Intervalos validados");
+
+    // 5I. Fase C v2.8: Hardening Adversário (localStorage/hash hostil + pagehide suspende áudio)
+    const secCheck = await cdp.evalJs(`(() => {
+      window.localStorage.setItem("sayr_melo_curriculum_v1", '{"__proto__":{"polluted":true},"activeLessonId":"invalid"}');
+      window.localStorage.setItem("sayr_melo_practice_history_v1", "{corrupted json");
+      window.location.hash = "#s=" + "A".repeat(2500);
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+      const hashCleared = window.location.hash === "";
+      const protoClean = ({}).polluted === undefined;
+      document.getElementById("btn-mission-demo").click();
+      const demoStarted = document.getElementById("btn-mission-demo").classList.contains("is-active");
+      window.dispatchEvent(new Event("pagehide"));
+      const demoStoppedOnPagehide = !document.getElementById("btn-mission-demo").classList.contains("is-active");
+      window.localStorage.removeItem("sayr_melo_curriculum_v1");
+      window.localStorage.removeItem("sayr_melo_practice_history_v1");
+      return { hashCleared, protoClean, demoStarted, demoStoppedOnPagehide };
+    })()`);
+    assert.equal(secCheck.hashCleared, true);
+    assert.equal(secCheck.protoClean, true);
+    assert.equal(secCheck.demoStarted, true);
+    assert.equal(secCheck.demoStoppedOnPagehide, true);
+    console.log("  [OK] Fase C v2.8: Hardening Adversário (hash hostil, proto-pollution e pagehide áudio) validado");
 
     // 6. Mobile Viewport 390×844 (zero overflow horizontal)
     await cdp.send("Emulation.setDeviceMetricsOverride", {

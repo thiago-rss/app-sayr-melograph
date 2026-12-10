@@ -75,6 +75,7 @@ const REQUIRED_FILES = [
   "manifest.json",
   "sw.js",
   "assets/icon.svg",
+  "assets/rosette.svg",
   "styles/melograph.css",
   "styles/themes.css",
   "js/main.js",
@@ -99,6 +100,10 @@ const REQUIRED_FILES = [
   "js/core/sayrPack.js",
   "js/core/learningGuide.js",
   "js/core/experimentalLab.js",
+  "js/core/curriculum.js",
+  "js/core/phraseSimulator.js",
+  "js/core/acousticBeatEngine.js",
+  "js/core/securityGuard.js",
   "js/ui/commandPalette.js",
   "js/ui/guideModalView.js",
   ".gitignore",
@@ -107,6 +112,7 @@ const REQUIRED_FILES = [
   ".github/workflows/ci-pages.yml",
   "scripts/smoke-browser.mjs",
   "js/ui/melographView.js",
+  "js/ui/themeMotifs.js",
   "js/ui/melographCanvas.js",
   "js/ui/strobeHudView.js"
 ];
@@ -598,6 +604,10 @@ if (canRunUnitTests) {
     const lights = themesMod.SAYR_THEMES.filter((t) => t.scheme === "light");
     assert.equal(darks.length, 8);
     assert.equal(lights.length, 8);
+    const uniqueMotifs = new Set(themesMod.SAYR_THEMES.map((t) => t.motifId));
+    assert.equal(uniqueMotifs.size, 16, "Esperadas 16 Formas Artísticas únicas nos 16 temas");
+    const uniqueShapes = new Set(themesMod.SAYR_THEMES.map((t) => t.shape));
+    assert.equal(uniqueShapes.size, 4, "Esperadas 4 arquiteturas estruturais de forma (uniqueShapes.size === 4)");
     for (const th of themesMod.SAYR_THEMES) {
       assert.ok(contrastRatio(th.textPrimary, th.bgPrimary) >= 7.0, th.id + " textPrimary/bgPrimary < 7.0");
       assert.ok(contrastRatio(th.textPrimary, th.bgControl) >= 7.0, th.id + " textPrimary/bgControl < 7.0");
@@ -688,6 +698,106 @@ if (canRunUnitTests) {
     const built = expMod.buildSclFromCustomList("3/2, 9/8, 7/6, 5/4, 7/4, 2/1");
     assert.ok(built && built.parsed && built.parsed.noteCount === 6);
     assert.equal(expMod.buildSclFromCustomList("abc"), null);
+  });
+
+  await check("15. Identidade Visual", "Política Zero-Emoji, ícones SVG autorais e galeria de 16 swatches presentes", () => {
+    const emojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+    assert.doesNotMatch(indexHtml, emojiRe, "Emoji/símbolo gráfico encontrado em index.html");
+    assert.match(indexHtml, /id="theme-swatch-grid"/, "Galeria #theme-swatch-grid ausente em index.html");
+    const svgCount = (indexHtml.match(/class="sayr-ico"/g) || []).length;
+    assert.ok(svgCount >= 8, "Esperados ao menos 8 ícones SVG autorais (.sayr-ico)");
+    for (const lg of i18nMod.SUPPORTED_LANGS) {
+      const vals = Object.values(i18nMod.MELO_LOCALES[lg.id] || {}).join(" ");
+      assert.doesNotMatch(vals, emojiRe, "Emoji encontrado nas traduções de " + lg.id);
+    }
+  });
+
+  const currMod = await loadMod("js/core/curriculum.js");
+  const simMod = await loadMod("js/core/phraseSimulator.js");
+
+  await check("16. Currículo Vivo", "16 lições em 4 módulos, 3 trilhas, dossiês completos e revisão espaçada", () => {
+    assert.equal(currMod.CURRICULUM_LESSONS.length, 16);
+    assert.equal(currMod.CURRICULUM_MODULES.length, 4);
+    assert.equal(currMod.FOCUS_TRACKS.length, 4);
+    for (const l of currMod.CURRICULUM_LESSONS) {
+      assert.ok(l.dossier.whatToHear.length > 20 && l.dossier.commonMistake.length > 20 && l.dossier.musicalWhy.length > 20);
+      assert.ok(Array.isArray(l.demoSteps) && l.demoSteps.length >= 3);
+    }
+    const prog0 = { activeLessonId: "m1_qarar_lock", activeTrack: "all", completed: {} };
+    const now = 1_700_000_000_000;
+    const prog1 = currMod.recordLessonResult(prog0, "m1_qarar_lock", 4.6, now);
+    assert.equal(currMod.isLessonDueForReview(prog1, "m1_qarar_lock", now + 1000), false);
+    assert.equal(currMod.isLessonDueForReview(prog1, "m1_qarar_lock", now + 90_000_000), true);
+  });
+
+  await check("16. Currículo Vivo", "Simulador Ouvir & Ver gera linha do tempo contínua com Zahfa e Hazza", () => {
+    const grid = compMod.buildComparativeGrid({ name: "Rast", intervals: [0, 4, 7, 10, 14, 18, 21, 24] }, 0, "arabic_24tet", "ottoman_53tet", {}, null, dbMod.PITCH_CLASSES_24);
+    const tl = simMod.buildDemoTimeline(currMod.CURRICULUM_LESSONS[4].demoSteps, grid);
+    assert.ok(tl.length >= 6);
+    const s0 = simMod.sampleDemoAtTime(tl, 40);
+    const sMid = simMod.sampleDemoAtTime(tl, tl[2].startMs + 400);
+    assert.ok(s0 && Number.isFinite(s0.centsFromRoot));
+    assert.ok(sMid && Number.isFinite(sMid.centsFromRoot));
+  });
+
+  const beatMod = await loadMod("js/core/acousticBeatEngine.js");
+
+  await check("17. Acústica & Veredito", "Medidor de batimento acústico detecta 5ª pura (3/2) como PURO e desvio em Hz", () => {
+    const pureFifth = beatMod.analyzeHarmonicBeating(330.0, 220.0, 330.0);
+    assert.ok(pureFifth && pureFifth.ratioLabel === "3/2" && pureFifth.consonance === "PURE" && pureFifth.beatHz <= 0.1);
+    const detuned = beatMod.analyzeHarmonicBeating(332.0, 220.0, 330.0);
+    assert.ok(detuned && detuned.beatHz >= 3.5 && detuned.consonance === "FAST");
+    const zalzal = beatMod.findNearestJustRatio(348);
+    assert.equal(zalzal.ratio.label, "11/9");
+  });
+
+  await check("17. Acústica & Veredito", "Veredito pós-frase gera nota e leitura dialetal para microtons altos em 24-TET", () => {
+    const samples = [
+      { cents: 14, degree: { micro: true } },
+      { cents: 12, degree: { micro: true } },
+      { cents: 2, degree: { micro: false } }
+    ];
+    const v = beatMod.buildPhraseVerdict({ meanAbsCents: 9.3 }, samples, { primaryProfileId: "arabic_24tet" }, { title: "Jins Rast" });
+    assert.equal(v.grade, "B");
+    assert.match(v.dialectNote, /53-TET/i);
+  });
+
+  const secMod = await loadMod("js/core/securityGuard.js");
+
+  await check("18. Hardening & Segurança", "Zero sinks XSS/eval (innerHTML=, outerHTML=, document.write, eval, new Function) em js/**", () => {
+    const jsFiles = REQUIRED_FILES.filter((f) => f.startsWith("js/") && f.endsWith(".js"));
+    const dangerousRe = /(?:\.innerHTML\s*=|\.outerHTML\s*=|\.insertAdjacentHTML\s*\(|document\.write\s*\(|\beval\s*\(|\bnew\s+Function\s*\()/;
+    for (const rel of jsFiles) {
+      const raw = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      const noComments = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
+      assert.doesNotMatch(noComments, dangerousRe, "Sink inseguro detectado em " + rel);
+    }
+  });
+
+  await check("18. Hardening & Segurança", "CSP reforçada (worker-src/manifest-src), Referrer no-referrer e suspensão de áudio em visibilitychange/pagehide", () => {
+    assert.match(indexHtml, /worker-src\s+'self'/, "CSP deve conter worker-src 'self'");
+    assert.match(indexHtml, /manifest-src\s+'self'/, "CSP deve conter manifest-src 'self'");
+    assert.match(indexHtml, /name="referrer"\s+content="no-referrer"/, "Meta referrer no-referrer ausente");
+    const mainSrc = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
+    assert.match(mainSrc, /visibilitychange/, "Handler visibilitychange ausente em js/main.js");
+    assert.match(mainSrc, /suspendAllActiveAudio/, "Suspensão unificada de áudio ausente em js/main.js");
+  });
+
+  await check("18. Hardening & Segurança", "Bateria adversária: anti-Prototype Pollution, JSON Bomb, .scl nulo, CSV Formula Injection e URLs", () => {
+    const polluted = secMod.safeParseUntrustedJson('{"__proto__":{"polluted":true},"ok":1}');
+    assert.equal(({}).polluted, undefined);
+    assert.equal(Object.prototype.hasOwnProperty.call(polluted, "__proto__"), false);
+    assert.equal(polluted.ok, 1);
+    assert.equal(secMod.safeParseUntrustedJson("x".repeat(200_000)), null);
+    assert.equal(secMod.sanitizeSclText("! test\u0000bad\n100.0"), null);
+    assert.equal(secMod.sanitizeSclText("100.0\n".repeat(450)), null);
+    assert.equal(secMod.guardDeepLinkHash("#s=" + "A".repeat(2600)), false);
+    assert.equal(secMod.guardDeepLinkHash("#s=valid_Base64-123"), true);
+    assert.ok(secMod.sanitizeCsvCell("=CMD|' /C calc'!A0").startsWith("'="));
+    assert.equal(secMod.safeExternalHref("javascript:alert(1)"), null);
+    assert.equal(secMod.safeExternalHref("https://thiago-rss.github.io/app-oud-visualizer/"), "https://thiago-rss.github.io/app-oud-visualizer/");
+    assert.equal(secMod.validateImportedFile({ name: "evil.exe", size: 50 }, { allowedExts: [".scl"], maxBytes: 65536 }).ok, false);
+    assert.equal(secMod.validateImportedFile({ name: "huge.scl", size: 90000 }, { allowedExts: [".scl"], maxBytes: 65536 }).ok, false);
   });
 }
 

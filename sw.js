@@ -4,13 +4,14 @@
  */
 
 const CACHE_PREFIX = "sayr-melograph-";
-const CACHE_NAME = "sayr-melograph-v1.6.0";
+const CACHE_NAME = "sayr-melograph-v2.8.0";
 
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./assets/icon.svg",
+  "./assets/rosette.svg",
   "./styles/melograph.css",
   "./styles/themes.css",
   "./js/main.js",
@@ -36,9 +37,14 @@ const PRECACHE_ASSETS = [
   "./js/core/sayrPack.js",
   "./js/core/learningGuide.js",
   "./js/core/experimentalLab.js",
+  "./js/core/curriculum.js",
+  "./js/core/phraseSimulator.js",
+  "./js/core/acousticBeatEngine.js",
+  "./js/core/securityGuard.js",
   "./js/ui/commandPalette.js",
   "./js/ui/guideModalView.js",
   "./js/ui/melographView.js",
+  "./js/ui/themeMotifs.js",
   "./js/ui/melographCanvas.js",
   "./js/ui/strobeHudView.js",
   "./js/ui/icons.js",
@@ -72,43 +78,20 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-
-  const url = new URL(req.url);
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.protocol !== "http:" && url.protocol !== "https:") return;
-
-  // Navegação: tenta rede primeiro para pegar deploys novos; cai para cache offline
-  if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match("./index.html").then((cached) => cached || caches.match("./")))
-    );
-    return;
-  }
-
-  // Assets estáticos (JS/CSS/SVG/JSON): cache-first com atualização silenciosa em segundo plano
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.ok && res.type === "basic") {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(event.request).then((cached) => cached || caches.match("./index.html"))
+      )
   );
 });

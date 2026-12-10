@@ -1,3 +1,4 @@
+import { safeParseUntrustedJson, sanitizeSclText } from "./securityGuard.js";
 // @ts-check
 import { safeJsonParse, sanitizeTextField } from "./uiRuntime.js";
 import { parseScalaScl } from "./scalaTuning.js";
@@ -53,6 +54,16 @@ export function buildSayrPack(state, degreeOffsets = {}, customScl = null) {
  * @param {string} rawText
  */
 export function parseSayrPack(rawText) {
+  if (typeof rawText === "string") {
+    const cleanObj = safeParseUntrustedJson(rawText);
+    if (!cleanObj) return null;
+    if (typeof cleanObj.customSclText === "string" && cleanObj.customSclText.length > 0) {
+      const safeScl = sanitizeSclText(cleanObj.customSclText);
+      if (!safeScl) return null;
+      cleanObj.customSclText = safeScl;
+    }
+    rawText = JSON.stringify(cleanObj);
+  }
   if (!rawText || typeof rawText !== "string" || rawText.length > MAX_PACK_BYTES) return null;
   const parsed = safeJsonParse(rawText, { maxBytes: MAX_PACK_BYTES, fallback: null });
   if (!parsed || typeof parsed !== "object") return null;

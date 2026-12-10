@@ -54,6 +54,32 @@ import {
 } from "./core/stateCodec.js";
 import { createCommandPalette } from "./ui/commandPalette.js";
 import { createGuideModalView } from "./ui/guideModalView.js";
+import { buildMiniMotifSvg } from "./ui/themeMotifs.js";
+import {
+  FOCUS_TRACKS,
+  CURRICULUM_MODULES,
+  CURRICULUM_LESSONS,
+  getLessonById,
+  getLessonsForTrack,
+  loadCurriculumProgress,
+  saveCurriculumProgress,
+  recordLessonResult,
+  isLessonDueForReview,
+  getCurriculumStats
+} from "./core/curriculum.js";
+import { createPhraseSimulator } from "./core/phraseSimulator.js";
+import {
+  analyzeHarmonicBeating,
+  analyzeIntervalPair,
+  buildPhraseVerdict,
+  createDyadSynth
+} from "./core/acousticBeatEngine.js";
+import {
+  MAX_SCL_BYTES,
+  MAX_PACK_BYTES,
+  validateImportedFile,
+  guardDeepLinkHash
+} from "./core/securityGuard.js";
 import { getExperimentalSclById, getContextualTip } from "./core/learningGuide.js";
 import { buildSayrPack, parseSayrPack } from "./core/sayrPack.js";
 import { createWakeLockGuard } from "./audio/wakeLockGuard.js";
@@ -207,6 +233,7 @@ const els = {
   btnApplyPreset: /** @type {HTMLButtonElement} */ (document.getElementById("btn-apply-preset")),
   comparisonTableBody: /** @type {HTMLElement} */ (document.getElementById("comparison-table-body")),
   selectTheme: /** @type {HTMLSelectElement} */ (document.getElementById("select-theme")),
+  themeSwatchGrid: /** @type {HTMLElement} */ (document.getElementById("theme-swatch-grid")),
   selectLang: /** @type {HTMLSelectElement} */ (document.getElementById("select-lang")),
   btnShareLink: /** @type {HTMLButtonElement} */ (document.getElementById("btn-share-link")),
   btnCmdK: /** @type {HTMLButtonElement} */ (document.getElementById("btn-cmd-k")),
@@ -214,6 +241,22 @@ const els = {
   cmdPaletteInput: /** @type {HTMLInputElement} */ (document.getElementById("cmd-palette-input")),
   cmdPaletteList: /** @type {HTMLElement} */ (document.getElementById("cmd-palette-list")),
   btnGuide: /** @type {HTMLButtonElement} */ (document.getElementById("btn-guide")),
+  btnModalPopover: /** @type {HTMLButtonElement} */ (document.getElementById("btn-modal-popover")),
+  modalPopover: /** @type {HTMLElement} */ (document.getElementById("modal-popover")),
+  modalPillSummary: /** @type {HTMLElement} */ (document.getElementById("modal-pill-summary")),
+  btnTuningPopover: /** @type {HTMLButtonElement} */ (document.getElementById("btn-tuning-popover")),
+  tuningPopover: /** @type {HTMLElement} */ (document.getElementById("tuning-popover")),
+  tuningPillSummary: /** @type {HTMLElement} */ (document.getElementById("tuning-pill-summary")),
+  btnStagePopover: /** @type {HTMLButtonElement} */ (document.getElementById("btn-stage-popover")),
+  stagePopover: /** @type {HTMLElement} */ (document.getElementById("stage-popover")),
+  stagePillSummary: /** @type {HTMLElement} */ (document.getElementById("stage-pill-summary")),
+  dockTabLive: /** @type {HTMLButtonElement} */ (document.getElementById("dock-tab-live")),
+  dockTabTrain: /** @type {HTMLButtonElement} */ (document.getElementById("dock-tab-train")),
+  dockTabTake: /** @type {HTMLButtonElement} */ (document.getElementById("dock-tab-take")),
+  dockPanelLive: /** @type {HTMLElement} */ (document.getElementById("dock-panel-live")),
+  dockPanelTrain: /** @type {HTMLElement} */ (document.getElementById("dock-panel-train")),
+  dockPanelTake: /** @type {HTMLElement} */ (document.getElementById("dock-panel-take")),
+  btnDrawerClose: /** @type {HTMLButtonElement} */ (document.getElementById("btn-drawer-close")),
   btnSettingsPopover: /** @type {HTMLButtonElement} */ (document.getElementById("btn-settings-popover")),
   settingsPopover: /** @type {HTMLElement} */ (document.getElementById("settings-popover")),
   btnOpenOud: /** @type {HTMLButtonElement} */ (document.getElementById("btn-open-oud")),
@@ -243,6 +286,44 @@ const els = {
   btnGenEdo: /** @type {HTMLButtonElement} */ (document.getElementById("btn-gen-edo")),
   inputCustomRatios: /** @type {HTMLInputElement} */ (document.getElementById("input-custom-ratios")),
   btnApplyRatios: /** @type {HTMLButtonElement} */ (document.getElementById("btn-apply-ratios")),
+  stageStatusReadout: /** @type {HTMLElement | null} */ (document.getElementById("stage-status-readout")),
+  missionHud: /** @type {HTMLElement} */ (document.getElementById("mission-hud")),
+  btnMissionPrev: /** @type {HTMLButtonElement} */ (document.getElementById("btn-mission-prev")),
+  btnMissionNext: /** @type {HTMLButtonElement} */ (document.getElementById("btn-mission-next")),
+  missionCodeBadge: /** @type {HTMLElement} */ (document.getElementById("mission-code-badge")),
+  missionTitle: /** @type {HTMLElement} */ (document.getElementById("mission-title")),
+  missionObjective: /** @type {HTMLElement} */ (document.getElementById("mission-objective")),
+  btnMissionDemo: /** @type {HTMLButtonElement} */ (document.getElementById("btn-mission-demo")),
+  btnMissionPractice: /** @type {HTMLButtonElement} */ (document.getElementById("btn-mission-practice")),
+  btnMissionDossier: /** @type {HTMLButtonElement} */ (document.getElementById("btn-mission-dossier")),
+  btnMissionCollapse: /** @type {HTMLButtonElement} */ (document.getElementById("btn-mission-collapse")),
+  tabBtnCurriculum: /** @type {HTMLButtonElement} */ (document.getElementById("tab-btn-curriculum")),
+  tabPanelCurriculum: /** @type {HTMLElement} */ (document.getElementById("tab-panel-curriculum")),
+  curriculumProgressBadge: /** @type {HTMLElement} */ (document.getElementById("curriculum-progress-badge")),
+  curriculumProgressFill: /** @type {HTMLElement} */ (document.getElementById("curriculum-progress-fill")),
+  curriculumTracksBar: /** @type {HTMLElement} */ (document.getElementById("curriculum-tracks-bar")),
+  dossierLessonKicker: /** @type {HTMLElement} */ (document.getElementById("dossier-lesson-kicker")),
+  dossierStatusBadge: /** @type {HTMLElement} */ (document.getElementById("dossier-status-badge")),
+  dossierLessonTitle: /** @type {HTMLElement} */ (document.getElementById("dossier-lesson-title")),
+  dossierWhatHear: /** @type {HTMLElement} */ (document.getElementById("dossier-what-hear")),
+  dossierCommonMistake: /** @type {HTMLElement} */ (document.getElementById("dossier-common-mistake")),
+  dossierMusicalWhy: /** @type {HTMLElement} */ (document.getElementById("dossier-musical-why")),
+  btnDossierDemo: /** @type {HTMLButtonElement} */ (document.getElementById("btn-dossier-demo")),
+  btnDossierPractice: /** @type {HTMLButtonElement} */ (document.getElementById("btn-dossier-practice")),
+  btnDossierComplete: /** @type {HTMLButtonElement} */ (document.getElementById("btn-dossier-complete")),
+  curriculumLessonsList: /** @type {HTMLElement} */ (document.getElementById("curriculum-lessons-list")),
+  verdictCard: /** @type {HTMLElement} */ (document.getElementById("verdict-card")),
+  verdictGrade: /** @type {HTMLElement} */ (document.getElementById("verdict-grade")),
+  verdictHeadline: /** @type {HTMLElement} */ (document.getElementById("verdict-headline")),
+  verdictMetrics: /** @type {HTMLElement} */ (document.getElementById("verdict-metrics")),
+  verdictAdvice: /** @type {HTMLElement} */ (document.getElementById("verdict-advice")),
+  verdictDialect: /** @type {HTMLElement} */ (document.getElementById("verdict-dialect")),
+  btnVerdictClose: /** @type {HTMLButtonElement} */ (document.getElementById("btn-verdict-close")),
+  btnVerdictRetry: /** @type {HTMLButtonElement} */ (document.getElementById("btn-verdict-retry")),
+  btnVerdictNext: /** @type {HTMLButtonElement} */ (document.getElementById("btn-verdict-next")),
+  btnShowVerdict: /** @type {HTMLButtonElement} */ (document.getElementById("btn-show-verdict")),
+  btnTakePinRef: /** @type {HTMLButtonElement} */ (document.getElementById("btn-take-pin-ref")),
+  btnIntervalMode: /** @type {HTMLButtonElement} */ (document.getElementById("btn-interval-mode")),
   toast: /** @type {HTMLElement} */ (document.getElementById("sayr-toast"))
 };
 
@@ -265,12 +346,24 @@ let toastTimer = 0;
 
 const synth = createReferenceSynth();
 const expressive = createExpressiveAnalyzer();
-const strobeHud = createStrobeHudView(els.strobeHud);
+const rawStrobeHud = createStrobeHudView(els.strobeHud);
+function computeLiveBeatInfo(sample) {
+  if (!sample || !Number.isFinite(sample.freqHz) || !activeGrid) return null;
+  const rootHz = degreeCentsToHz(activeGrid.rootQ, 0, state.a4Hz, state.baseOctave);
+  return analyzeHarmonicBeating(sample.freqHz, rootHz, sample.targetHz);
+}
+const strobeHud = {
+  reset: () => rawStrobeHud.reset(),
+  update: (sample, opts = {}) => rawStrobeHud.update(sample, { ...opts, beatInfo: sample ? computeLiveBeatInfo(sample) : null })
+};
 const canvasCtrl = createMelographCanvasController(els.canvas, {
   windowSeconds: state.windowSeconds,
   toleranceCents: state.toleranceCents,
   onTakeSeek: (ratio) => {
     takeRecorder.seekToRatio(ratio);
+  },
+  onDegreeClick: (deg, meta = {}) => {
+    handleCanvasDegreeClick(deg, meta);
   },
   onScrubSample: (sample) => {
     if (!canvasCtrl.isFrozen()) {
@@ -290,7 +383,7 @@ const takeRecorder = createTakeRecorder({
   onRecordingChange: (rec) => {
     els.btnTakeRec.classList.toggle("is-recording", rec);
     els.btnTakeRec.setAttribute("aria-pressed", String(rec));
-    els.btnTakeRec.textContent = rec ? "■ Parar Take" : "● Gravar Take";
+    setButtonLabel(els.btnTakeRec, rec ? tMelo(state.lang, "btnStopTake") : tMelo(state.lang, "btnRecTake"));
     if (rec) {
       updateStagePill("GRAVANDO TAKE · Áudio + curva de pitch sincronizados");
     }
@@ -299,7 +392,7 @@ const takeRecorder = createTakeRecorder({
     canvasCtrl.setFrozen(false);
     els.btnFreeze.classList.remove("is-active");
     els.btnFreeze.setAttribute("aria-pressed", "false");
-    els.btnFreeze.textContent = "Congelar";
+    setButtonLabel(els.btnFreeze, tMelo(state.lang, "btnFreeze"));
     canvasCtrl.setTakeReview({
       samples: info.samples,
       startTs: info.startTs,
@@ -309,6 +402,7 @@ const takeRecorder = createTakeRecorder({
       loopB: null,
       loopEnabled: false
     });
+    setActiveDockMode("take");
     els.takeReplayBar.hidden = false;
     window.setTimeout(() => canvasCtrl.resize(), 30);
     updateStagePill("TAKE PRONTO (" + formatMmSs(info.durationSec) + ") · Clique na curva para navegar ou marque A–B");
@@ -316,7 +410,7 @@ const takeRecorder = createTakeRecorder({
   },
   onPlayheadUpdate: (info) => {
     canvasCtrl.updateTakePlayhead(info.ratio);
-    els.btnTakePlay.textContent = info.playing ? "⏸ Pausar" : "▶ Reproduzir";
+    setButtonLabel(els.btnTakePlay, info.playing ? tMelo(state.lang, "btnPause") : tMelo(state.lang, "btnPlay"));
     els.btnTakePlay.classList.toggle("is-active", info.playing);
     els.btnTakePlay.setAttribute("aria-pressed", String(info.playing));
     const notePart = info.sample ? (" · " + info.sample.label + " (" + formatSignedNumber(info.sample.cents, 1) + "¢)") : "";
@@ -365,6 +459,9 @@ const callLock = createCallLockTrainer({
       source: "CALL_LOCK"
     });
     renderPracticeHistory();
+    completeActiveLessonFromPractice(summary.meanAbsCents);
+    canvasCtrl.setSayrStepProgress?.(-1);
+    showPhraseVerdictCard(summary);
     els.btnCallLock.classList.remove("is-active");
     els.btnCallLock.setAttribute("aria-pressed", "false");
     canvasCtrl.setCallLockOverlay(null);
@@ -380,6 +477,14 @@ const callLock = createCallLockTrainer({
  * @param {string} msg
  * @param {number} [durationMs=2400]
  */
+/** @param {HTMLElement | null} el @param {string} text */
+function setButtonLabel(el, text) {
+  if (!el) return;
+  const span = el.querySelector(".sayr-btn-text");
+  if (span) span.textContent = text;
+  else el.textContent = text;
+}
+
 function showToast(msg, durationMs = 2400) {
   window.clearTimeout(toastTimer);
   els.toast.textContent = msg;
@@ -430,6 +535,7 @@ function downloadTextFile(content, mime, filename) {
  * @param {number} [durationMs=950]
  */
 function playDegreeReference(deg, durationMs = 950) {
+  if (deg && Number.isFinite(deg.modQ)) canvasCtrl.exciteDegree?.(deg.modQ, 1.0);
   if (!activeGrid || !deg) return;
   const hz = degreeCentsToHz(activeGrid.rootQ, deg.primaryAbsCents, state.a4Hz, state.baseOctave);
   suspendPitchDetection(durationMs + 140);
@@ -546,25 +652,80 @@ function updateContextTip() {
 
 /** @param {"analysis" | "tuning" | "studio"} tabId */
 function setActiveDrawerTab(tabId) {
-  const map = [
+  const pairs = [
+    { id: "curriculum", btn: els.tabBtnCurriculum, panel: els.tabPanelCurriculum },
     { id: "analysis", btn: els.tabBtnAnalysis, panel: els.tabPanelAnalysis },
     { id: "tuning", btn: els.tabBtnTuning, panel: els.tabPanelTuning },
     { id: "studio", btn: els.tabBtnStudio, panel: els.tabPanelStudio }
   ];
-  map.forEach((item) => {
-    const active = item.id === tabId;
-    item.btn.classList.toggle("is-active", active);
-    item.btn.setAttribute("aria-selected", String(active));
-    item.panel.hidden = !active;
+  pairs.forEach((p) => {
+    const active = p.id === tabId;
+    p.btn.classList.toggle("is-active", active);
+    p.btn.setAttribute("aria-selected", String(active));
+    p.panel.hidden = !active;
   });
 }
 
-function setSettingsPopoverOpen(open) {
-  const next = Boolean(open);
-  els.settingsPopover.hidden = !next;
-  els.btnSettingsPopover.setAttribute("aria-expanded", String(next));
-  els.btnSettingsPopover.classList.toggle("is-active", next);
+/** @param {"modal" | "tuning" | "settings" | "stage" | null} which */
+function openPopover(which) {
+  const list = [
+    { id: "modal", btn: els.btnModalPopover, pop: els.modalPopover },
+    { id: "tuning", btn: els.btnTuningPopover, pop: els.tuningPopover },
+    { id: "settings", btn: els.btnSettingsPopover, pop: els.settingsPopover },
+    { id: "stage", btn: els.btnStagePopover, pop: els.stagePopover }
+  ];
+  list.forEach((item) => {
+    const isOpen = item.id === which;
+    item.pop.hidden = !isOpen;
+    item.btn.setAttribute("aria-expanded", String(isOpen));
+    item.btn.classList.toggle("is-active", isOpen);
+  });
 }
+
+/** @param {"live" | "train" | "take"} modeId */
+function setActiveDockMode(modeId) {
+  const tabs = [
+    { id: "live", btn: els.dockTabLive, panel: els.dockPanelLive },
+    { id: "train", btn: els.dockTabTrain, panel: els.dockPanelTrain },
+    { id: "take", btn: els.dockTabTake, panel: els.dockPanelTake }
+  ];
+  tabs.forEach((t) => {
+    const on = t.id === modeId;
+    t.btn.classList.toggle("is-active", on);
+    t.btn.setAttribute("aria-selected", String(on));
+    t.panel.hidden = !on;
+  });
+}
+
+function setDrawerOpen(open) {
+  const next = Boolean(open);
+  const ws = document.getElementById("sayr-workspace") || document.querySelector(".sayr-workspace"); if (ws) ws.classList.toggle("is-drawer-closed", !next);
+  els.btnDrawerToggle.setAttribute("aria-expanded", String(next));
+  els.btnDrawerToggle.classList.toggle("is-active", next);
+  window.setTimeout(() => canvasCtrl.resize(), 40);
+}
+
+function updateCapsuleSummaries() {
+  const entName = els.selectEntity.selectedOptions?.[0]?.textContent?.trim() || activeStruct?.name_pt || activeStruct?.name || state.entityId;
+  const rootPc = PITCH_CLASSES_24[((state.rootQ % 24) + 24) % 24];
+  els.modalPillSummary.textContent = entName + " · " + (rootPc?.flat || "C");
+  const shortSys = (id) => {
+    if (id === "ottoman_53tet") return "53-TET";
+    if (id === "pythagorean_just") return "Zalzal";
+    if (id === "custom_scl") return ".scl";
+    return "24-TET";
+  };
+  const compTxt = state.compareTemperamentId ? (" vs " + shortSys(state.compareTemperamentId)) : "";
+  els.tuningPillSummary.textContent = shortSys(state.temperamentId) + compTxt;
+  const viewTxt = els.selectViewMode.value === "MICRO_ZOOM" ? "Zoom ±115¢" : (els.selectViewMode.value === "TWO_OCTAVES" ? "2 Oitavas" : "1 Oitava");
+  els.stagePillSummary.textContent = viewTxt + " · ±" + state.toleranceCents + "¢";
+}
+
+function setSettingsPopoverOpen(open) {
+  openPopover(open ? "settings" : null);
+}
+
+
 
 function loadExperimentalSclPreset(presetId) {
   const preset = getExperimentalSclById(presetId);
@@ -575,6 +736,7 @@ function loadExperimentalSclPreset(presetId) {
   els.selectTemperament.value = "custom_scl";
   els.selectCompare.value = "arabic_24tet";
   rebuildModalGrid();
+  setDrawerOpen(true);
   setActiveDrawerTab("tuning");
   showToast("Escala experimental carregada: " + preset.namePt, 3000);
 }
@@ -623,9 +785,11 @@ function renderPracticeHistory() {
   const history = loadPracticeHistory();
   els.progressBarsWrap.replaceChildren();
   if (!history.length) {
+    els.progressBarsWrap.hidden = true;
     els.progressMetaText.textContent = "Conclua um Call & Lock ou clique em Registrar para acompanhar sua evolução.";
     return;
   }
+  els.progressBarsWrap.hidden = false;
   history.slice(-12).forEach((entry) => {
     const col = document.createElement("div");
     col.className = "sayr-prog-col";
@@ -641,6 +805,263 @@ function renderPracticeHistory() {
   els.progressMetaText.textContent = history.length + " registro(s) · Último: ±" + last.meanAbsCents + "¢ (" + last.inTunePct + "% cravado)";
 }
 
+let curriculumProgress = loadCurriculumProgress();
+
+const phraseSim = createPhraseSimulator({
+  playTone: (hz, durMs) => {
+    suspendPitchDetection(durMs + 220);
+    synth.playTargetFrequency(hz, durMs);
+  },
+  onStepStart: (seg) => {
+    if (seg && Number.isInteger(seg.index)) {
+      canvasCtrl.setSayrStepProgress?.(seg.index);
+    }
+    if (seg?.degree && Number.isFinite(seg.degree.modQ)) {
+      canvasCtrl.exciteDegree?.(seg.degree.modQ, 0.95);
+    }
+  },
+  onFrame: (sample) => {
+    canvasCtrl.pushSample(sample);
+    canvasCtrl.setAmbientEnergy?.(0.52);
+    strobeHud.update(sample, { showKomas: state.temperamentId === "ottoman_53tet" || state.compareTemperamentId === "ottoman_53tet", strobeLockCents: 4 });
+  },
+  onStateChange: (playing) => {
+    els.btnMissionDemo.classList.toggle("is-active", playing);
+    els.btnMissionDemo.setAttribute("aria-pressed", String(playing));
+    setButtonLabel(els.btnMissionDemo, playing ? "Parar Demo" : "Ouvir & Ver");
+    els.btnDossierDemo.textContent = playing ? "Parar Demo" : "Ouvir & Ver";
+    const statusEl = els.stageStatusReadout || document.getElementById("stage-status-readout");
+    if (playing) {
+      if (statusEl) {
+        statusEl.textContent = "MODELO AO VIVO · Ouvir & Ver (" + getLessonById(curriculumProgress.activeLessonId).title + ")";
+        statusEl.hidden = false;
+      }
+    } else {
+      canvasCtrl.setAmbientEnergy?.(0);
+      canvasCtrl.setSayrStepProgress?.(-1);
+      if (statusEl && statusEl.textContent.startsWith("MODELO AO VIVO")) {
+        statusEl.hidden = true;
+      }
+    }
+  }
+});
+
+function resolveEntityOptionValue(desiredId) {
+  const opts = Array.from(els.selectEntity.options);
+  const exact = opts.find((o) => o.value === desiredId);
+  if (exact) return exact.value;
+  const key = String(desiredId || "").replace(/^(maqam_|jins_|scale_)/, "");
+  const fuzzy = opts.find((o) => o.value.includes(key));
+  return fuzzy ? fuzzy.value : (opts[0]?.value || desiredId);
+}
+
+function renderCurriculumUI() {
+  const lesson = getLessonById(curriculumProgress.activeLessonId);
+  const stats = getCurriculumStats(curriculumProgress);
+  const modInfo = CURRICULUM_MODULES.find((m) => m.id === lesson.moduleId) || CURRICULUM_MODULES[0];
+  const rec = curriculumProgress.completed[lesson.id];
+  const due = isLessonDueForReview(curriculumProgress, lesson.id);
+
+  els.missionCodeBadge.textContent = String(lesson.index).padStart(2, "0") + "/" + stats.total;
+  els.missionTitle.textContent = lesson.title;
+  els.missionObjective.textContent = lesson.objective;
+
+  els.curriculumProgressBadge.textContent = stats.completedCount + "/" + stats.total + (stats.dueCount ? (" · " + stats.dueCount + " revisar") : "");
+  els.curriculumProgressFill.style.setProperty("--curr-pct", stats.pct + "%");
+
+  els.dossierLessonKicker.textContent = modInfo.code + " · Lição " + String(lesson.index).padStart(2, "0");
+  els.dossierStatusBadge.textContent = due ? "Revisar" : (rec ? ("Concluída · ±" + rec.bestMeanAbsCents + "¢") : "Ativa");
+  els.dossierLessonTitle.textContent = lesson.title;
+  els.dossierWhatHear.textContent = lesson.dossier.whatToHear;
+  els.dossierCommonMistake.textContent = lesson.dossier.commonMistake;
+  els.dossierMusicalWhy.textContent = lesson.dossier.musicalWhy;
+
+  els.curriculumTracksBar.replaceChildren();
+  FOCUS_TRACKS.forEach((tr) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "sayr-track-btn" + (curriculumProgress.activeTrack === tr.id ? " is-active" : "");
+    b.dataset.trackId = tr.id;
+    b.textContent = tr.label;
+    b.addEventListener("click", () => {
+      curriculumProgress.activeTrack = /** @type {any} */ (tr.id);
+      saveCurriculumProgress(curriculumProgress);
+      const list = getLessonsForTrack(curriculumProgress.activeTrack);
+      if (list.length && !list.some((l) => l.id === curriculumProgress.activeLessonId)) {
+        applyCurriculumLesson(list[0].id, { applyStage: true });
+        return;
+      }
+      renderCurriculumUI();
+    });
+    els.curriculumTracksBar.appendChild(b);
+  });
+
+  const visibleLessons = getLessonsForTrack(curriculumProgress.activeTrack);
+  els.curriculumLessonsList.replaceChildren();
+  let lastMod = -1;
+  visibleLessons.forEach((ls) => {
+    if (ls.moduleId !== lastMod) {
+      lastMod = ls.moduleId;
+      const m = CURRICULUM_MODULES.find((x) => x.id === ls.moduleId);
+      const hdr = document.createElement("div");
+      hdr.className = "sayr-module-heading";
+      hdr.textContent = m ? (m.code + " · " + m.title) : ("M" + ls.moduleId);
+      els.curriculumLessonsList.appendChild(hdr);
+    }
+    const r = curriculumProgress.completed[ls.id];
+    const isDue = isLessonDueForReview(curriculumProgress, ls.id);
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "sayr-lesson-row" + (ls.id === lesson.id ? " is-active" : "") + (r ? " is-done" : "");
+    row.dataset.lessonId = ls.id;
+    const num = document.createElement("span");
+    num.className = "sayr-lesson-num";
+    num.textContent = String(ls.index).padStart(2, "0");
+    const ttl = document.createElement("span");
+    ttl.textContent = ls.title;
+    const tag = document.createElement("span");
+    tag.className = "sayr-lesson-tag";
+    tag.textContent = isDue ? "Revisar" : (r ? ("±" + r.bestMeanAbsCents + "¢") : "");
+    row.append(num, ttl, tag);
+    row.addEventListener("click", () => applyCurriculumLesson(ls.id, { applyStage: true }));
+    els.curriculumLessonsList.appendChild(row);
+  });
+}
+
+/** @param {string} lessonId @param {{ applyStage?: boolean, startPractice?: boolean }} [opts={}] */
+function applyCurriculumLesson(lessonId, opts = {}) {
+  phraseSim.stop();
+  const lesson = getLessonById(lessonId);
+  curriculumProgress.activeLessonId = lesson.id;
+  saveCurriculumProgress(curriculumProgress);
+
+  if (opts.applyStage !== false) {
+    const cfg = lesson.config;
+    if (cfg.customSclText) {
+      saveCustomSclFromText(cfg.customSclText);
+    }
+    state.mode = cfg.mode;
+    els.selectMode.value = cfg.mode;
+    populateEntitySelect();
+    const resolvedId = resolveEntityOptionValue(cfg.entityId);
+    state.entityId = resolvedId;
+    els.selectEntity.value = resolvedId;
+    state.rootQ = cfg.rootQ;
+    els.selectRoot.value = String(cfg.rootQ);
+    state.temperamentId = cfg.temperamentId;
+    els.selectTemperament.value = cfg.temperamentId;
+    state.compareTemperamentId = cfg.compareTemperamentId;
+    els.selectCompare.value = cfg.compareTemperamentId;
+    state.toleranceCents = cfg.toleranceCents;
+    els.selectTolerance.value = String(cfg.toleranceCents);
+    canvasCtrl.setToleranceCents(cfg.toleranceCents);
+    els.selectViewMode.value = cfg.viewMode;
+    canvasCtrl.setViewMode(cfg.viewMode);
+    els.selectCallMode.value = cfg.callMode;
+    rebuildModalGrid();
+    canvasCtrl.clear();
+    showToast("Lição " + String(lesson.index).padStart(2, "0") + ": " + lesson.title, 2000);
+  }
+  renderCurriculumUI();
+
+  if (opts.startPractice) {
+    setActiveDockMode("train");
+    if (lesson.config.droneOn && els.btnDrone.getAttribute("aria-pressed") !== "true") {
+      els.btnDrone.click();
+    }
+    if (els.btnCallLock.getAttribute("aria-pressed") !== "true") {
+      els.btnCallLock.click();
+    }
+  }
+}
+
+function toggleLessonDemo() {
+  if (phraseSim.isPlaying()) {
+    phraseSim.stop();
+    return;
+  }
+  const lesson = getLessonById(curriculumProgress.activeLessonId);
+  if (canvasCtrl.isFrozen()) {
+    canvasCtrl.setFrozen(false);
+    els.btnFreeze.classList.remove("is-active");
+  }
+  canvasCtrl.clear();
+  phraseSim.start({
+    steps: lesson.demoSteps,
+    grid: activeGrid,
+    a4Hz: state.a4Hz,
+    baseOctave: state.baseOctave,
+    toleranceCents: state.toleranceCents
+  });
+}
+
+function stepCurriculumLesson(delta) {
+  const list = getLessonsForTrack(curriculumProgress.activeTrack);
+  if (!list.length) return;
+  const curIdx = Math.max(0, list.findIndex((l) => l.id === curriculumProgress.activeLessonId));
+  const nextIdx = (curIdx + delta + list.length) % list.length;
+  applyCurriculumLesson(list[nextIdx].id, { applyStage: true });
+}
+
+function completeActiveLessonFromPractice(meanAbsCents) {
+  const lesson = getLessonById(curriculumProgress.activeLessonId);
+  curriculumProgress = recordLessonResult(curriculumProgress, lesson.id, Number(meanAbsCents) || 0);
+  renderCurriculumUI();
+}
+
+const dyadSynth = createDyadSynth();
+let intervalInspectorMode = false;
+/** @type {any | null} */
+let intervalAnchorDeg = null;
+
+function handleCanvasDegreeClick(deg, meta = {}) {
+  if (!deg) return;
+  const useDyad = intervalInspectorMode || Boolean(meta.shiftKey);
+  if (!useDyad) {
+    intervalAnchorDeg = deg;
+    playDegreeReference(deg, 880);
+    showToast(deg.degree + "º " + deg.label + " · " + deg.primaryModCents.toFixed(1) + "¢", 1500);
+    return;
+  }
+  if (!intervalAnchorDeg || intervalAnchorDeg.modQ === deg.modQ) {
+    intervalAnchorDeg = deg;
+    playDegreeReference(deg, 760);
+    showToast("Base do intervalo: " + deg.label + " · clique no 2º grau para ouvir o bicorde", 2200);
+    return;
+  }
+  const pair = analyzeIntervalPair(intervalAnchorDeg, deg, activeGrid.rootQ, state.a4Hz, state.baseOctave);
+  if (!pair) return;
+  canvasCtrl.exciteDegree?.(pair.lowDeg.modQ, 1.0);
+  canvasCtrl.exciteDegree?.(pair.highDeg.modQ, 1.0);
+  suspendPitchDetection(1700);
+  dyadSynth.playDyad(pair.freqA, pair.freqB, 1550);
+  const beatTxt = pair.consonance === "PURE" ? "PURO" : ("batimento " + pair.beatHz.toFixed(1) + " Hz");
+  const msg = pair.lowDeg.label + " + " + pair.highDeg.label + " · " + pair.deltaCents + "¢ · " + pair.ratioLabel + " (" + pair.ratioName + ") · " + beatTxt;
+  const statusEl = els.stageStatusReadout || document.getElementById("stage-status-readout");
+  if (statusEl) {
+    statusEl.textContent = "INTERVALO · " + msg;
+    statusEl.hidden = false;
+  }
+  showToast(msg, 3400);
+  intervalAnchorDeg = deg;
+}
+
+function showPhraseVerdictCard(summary = {}) {
+  const lesson = getLessonById(curriculumProgress.activeLessonId);
+  const v = buildPhraseVerdict(summary, sessionSamples, activeGrid, lesson);
+  els.verdictGrade.textContent = v.grade;
+  els.verdictHeadline.textContent = v.headline;
+  els.verdictMetrics.textContent = "Média ±" + v.meanAbsCents + "¢ · viés " + (v.biasCents >= 0 ? "+" : "") + v.biasCents + "¢ · σ " + v.stdDevCents + "¢";
+  els.verdictAdvice.textContent = v.advice;
+  if (v.dialectNote) {
+    els.verdictDialect.textContent = v.dialectNote;
+    els.verdictDialect.hidden = false;
+  } else {
+    els.verdictDialect.hidden = true;
+  }
+  els.verdictCard.hidden = false;
+}
+
 function handleGuideAction(actionId) {
   if (actionId.startsWith("scl:")) {
     loadExperimentalSclPreset(actionId.slice(4));
@@ -651,6 +1072,7 @@ function handleGuideAction(actionId) {
     els.selectViewMode.value = actionId.slice(5);
     els.selectViewMode.dispatchEvent(new Event("change"));
   } else if (actionId.startsWith("call:")) {
+    setActiveDockMode("train");
     els.selectCallMode.value = actionId.slice(5);
     els.selectCallMode.dispatchEvent(new Event("change"));
     if (!callLock.isActive()) els.btnCallLock.click();
@@ -667,12 +1089,48 @@ function handleGuideAction(actionId) {
 
 function populateThemeAndLangSelects() {
   els.selectTheme.replaceChildren();
+  const grpDark = document.createElement("optgroup");
+  grpDark.label = "Escuros (8)";
+  const grpLight = document.createElement("optgroup");
+  grpLight.label = "Claros (8)";
+  els.themeSwatchGrid.replaceChildren();
   SAYR_THEMES.forEach((th) => {
     const opt = document.createElement("option");
     opt.value = th.id;
-    opt.textContent = (th.scheme === "dark" ? "☾ " : "☀ ") + th.name;
-    els.selectTheme.appendChild(opt);
+    opt.textContent = th.name;
+    if (th.scheme === "dark") grpDark.appendChild(opt);
+    else grpLight.appendChild(opt);
+
+    const sw = document.createElement("button");
+    sw.type = "button";
+    sw.className = "sayr-swatch-btn sayr-theme-card";
+    sw.dataset.themeId = th.id;
+    sw.dataset.scheme = th.scheme;
+    sw.dataset.shape = th.shape;
+    sw.title = th.name + " — " + th.subtitlePt;
+    sw.setAttribute("aria-label", th.name + " (" + th.subtitlePt + ")");
+    sw.style.setProperty("--sw-bg", th.bgPrimary);
+    sw.style.setProperty("--sw-panel", th.bgPanel);
+    sw.style.setProperty("--sw-accent", th.accentGold);
+    sw.style.setProperty("--sw-micro", th.accentMicro);
+    sw.style.setProperty("--sw-amb1", th.ambientA);
+    sw.style.setProperty("--sw-amb2", th.ambientB);
+    sw.style.setProperty("--sw-text", th.textPrimary);
+    const emblem = document.createElement("span");
+    emblem.className = "sayr-theme-emblem";
+    emblem.appendChild(buildMiniMotifSvg(th.motifId));
+    const info = document.createElement("span");
+    info.className = "sayr-theme-card-info";
+    const nm = document.createElement("strong");
+    nm.textContent = th.name;
+    const sub = document.createElement("small");
+    sub.textContent = th.subtitlePt;
+    info.append(nm, sub);
+    sw.append(emblem, info);
+    sw.addEventListener("click", () => applyTheme(th.id));
+    els.themeSwatchGrid.appendChild(sw);
   });
+  els.selectTheme.append(grpDark, grpLight);
   els.selectTheme.value = state.themeId;
 
   els.selectLang.replaceChildren();
@@ -689,6 +1147,9 @@ function applyTheme(themeId) {
   const applied = applyThemeToDocument(themeId);
   state.themeId = applied.id;
   els.selectTheme.value = applied.id;
+  els.themeSwatchGrid.querySelectorAll(".sayr-swatch-btn").forEach((b) => {
+    b.classList.toggle("is-active", b.getAttribute("data-theme-id") === applied.id);
+  });
   canvasCtrl.refreshTheme();
 }
 
@@ -696,19 +1157,20 @@ function applyLanguage(lang) {
   state.lang = applyLangToDocument(lang);
   els.selectLang.value = state.lang;
   els.btnMicLabel.textContent = isPitchListening() ? tMelo(state.lang, "btnStop") : tMelo(state.lang, "btnListen");
-  els.btnDrone.textContent = tMelo(state.lang, "btnDrone");
-  els.btnFreeze.textContent = canvasCtrl.isFrozen() ? tMelo(state.lang, "btnResume") : tMelo(state.lang, "btnFreeze");
-  els.btnGhost.textContent = tMelo(state.lang, "btnGhost");
-  els.btnCallLock.textContent = tMelo(state.lang, "btnCallLock");
-  els.btnBlindLock.textContent = tMelo(state.lang, "btnBlind");
-  els.btnPlayTarget.textContent = tMelo(state.lang, "btnPlayTarget");
-  els.btnAbCompare.textContent = tMelo(state.lang, "btnAbCompare");
-  els.btnHistogram.textContent = tMelo(state.lang, "btnHistogram");
-  els.btnClear.textContent = tMelo(state.lang, "btnClear");
-  els.btnTakeRec.textContent = takeRecorder.isRecording() ? tMelo(state.lang, "btnStopTake") : tMelo(state.lang, "btnRecTake");
-  els.btnApplyPreset.textContent = tMelo(state.lang, "btnApply");
-  els.btnResetOffsets.textContent = tMelo(state.lang, "btnReset");
-  els.btnExportScl.textContent = tMelo(state.lang, "btnExportScl");
+  setButtonLabel(els.btnDrone, tMelo(state.lang, "btnDrone"));
+  setButtonLabel(els.btnFreeze, canvasCtrl.isFrozen() ? tMelo(state.lang, "btnResume") : tMelo(state.lang, "btnFreeze"));
+  setButtonLabel(els.btnGhost, tMelo(state.lang, "btnGhost"));
+  setButtonLabel(els.btnCallLock, tMelo(state.lang, "btnCallLock"));
+  setButtonLabel(els.btnBlindLock, tMelo(state.lang, "btnBlind"));
+  setButtonLabel(els.btnPlayTarget, tMelo(state.lang, "btnPlayTarget"));
+  setButtonLabel(els.btnAbCompare, tMelo(state.lang, "btnAbCompare"));
+  setButtonLabel(els.btnHistogram, tMelo(state.lang, "btnHistogram"));
+  setButtonLabel(els.btnClear, tMelo(state.lang, "btnClear"));
+  setButtonLabel(els.btnTakeRec, takeRecorder.isRecording() ? tMelo(state.lang, "btnStopTake") : tMelo(state.lang, "btnRecTake"));
+  updateCapsuleSummaries();
+  setButtonLabel(els.btnApplyPreset, tMelo(state.lang, "btnApply"));
+  setButtonLabel(els.btnResetOffsets, tMelo(state.lang, "btnReset"));
+  setButtonLabel(els.btnExportScl, tMelo(state.lang, "btnExportScl"));
   updateContextTip();
   guideModal?.refresh();
 }
@@ -725,6 +1187,10 @@ function copyShareableLink() {
 }
 
 function restoreFromLocationHash() {
+  if (window.location.hash && !guardDeepLinkHash(window.location.hash)) {
+    try { window.history?.replaceState?.(null, "", window.location.pathname + window.location.search); } catch {}
+    return false;
+  }
   const decoded = decodeSessionHash(window.location.hash);
   if (!decoded) return false;
   state.mode = decoded.mode;
@@ -797,7 +1263,7 @@ function buildPaletteCommands() {
     cmds.push({
       id: "th-" + th.id,
       group: "Tema",
-      label: (th.scheme === "dark" ? "☾ " : "☀ ") + th.name,
+      label: (th.scheme === "dark" ? "Escuro · " : "Claro · ") + th.name,
       keywords: "theme tema " + th.scheme + " " + th.id,
       run: () => applyTheme(th.id)
     });
@@ -1037,14 +1503,32 @@ function renderDiagnosticsPanel() {
       SHIFT_UP: "Tendência baixa ↑",
       STABILIZE: "Estabilizar emissão"
     };
+    const centerEl = document.createElement("div");
+    centerEl.className = "sayr-diag-center";
+
     const metaEl = document.createElement("span");
-    metaEl.textContent = `${actionMap[deg.adviceCode]} · σ ${deg.stdDevCents}¢`;
+    metaEl.className = "sayr-diag-meta";
+    metaEl.textContent = actionMap[deg.adviceCode] + " · σ " + deg.stdDevCents + "¢";
+
+    const meterEl = document.createElement("div");
+    meterEl.className = "sayr-diag-meter";
+    meterEl.dir = "ltr";
+    const barEl = document.createElement("div");
+    barEl.className = "sayr-diag-bar";
+    const clamped = Math.max(-35, Math.min(35, deg.avgCents));
+    const magPct = Math.max(4, (Math.abs(clamped) / 35) * 50);
+    const leftPct = clamped >= 0 ? 50 : Math.max(0, 50 - magPct);
+    barEl.style.setProperty("--bar-left", leftPct.toFixed(1) + "%");
+    barEl.style.setProperty("--bar-width", magPct.toFixed(1) + "%");
+    meterEl.appendChild(barEl);
+    centerEl.append(metaEl, meterEl);
 
     const centsEl = document.createElement("span");
+    centsEl.className = "sayr-diag-cents";
     centsEl.dir = "ltr";
-    centsEl.textContent = `${formatSignedNumber(deg.avgCents, 1)}¢`;
+    centsEl.textContent = formatSignedNumber(deg.avgCents, 1) + "¢";
 
-    row.append(noteEl, metaEl, centsEl);
+    row.append(noteEl, centerEl, centsEl);
     els.diagDegreesList.appendChild(row);
   });
 }
@@ -1071,6 +1555,7 @@ function rebuildModalGrid(opts = {}) {
   renderComparisonTable();
   renderDiagnosticsPanel();
   updateContextTip();
+  updateCapsuleSummaries();
 }
 
 // =========================================================================
@@ -1163,6 +1648,7 @@ function onPitchDetection(detection) {
 function onInputLevel(level) {
   if (!level) {
     els.vuBarFill.style.setProperty("--vu-pct", "0%");
+      canvasCtrl.setAmbientEnergy?.(parseFloat("0%") / 100);
     els.vuClipLed.classList.remove("is-clipping");
     return;
   }
@@ -1293,6 +1779,7 @@ function bindEvents() {
     const active = synth.toggleDrone(rootHz, ghammazHz);
     els.btnDrone.classList.toggle("is-active", active);
     els.btnDrone.setAttribute("aria-pressed", String(active));
+    els.btnGhammaz.hidden = !active;
     syncWakeLock();
   });
 
@@ -1310,10 +1797,8 @@ function bindEvents() {
   });
 
   els.btnDrawerToggle.addEventListener("click", () => {
-    state.drawerOpen = !state.drawerOpen;
-    els.workspace.classList.toggle("is-drawer-closed", !state.drawerOpen);
-    els.btnDrawerToggle.setAttribute("aria-expanded", String(state.drawerOpen));
-    window.setTimeout(() => canvasCtrl.resize(), 40);
+    const ws = document.getElementById("sayr-workspace") || document.querySelector(".sayr-workspace");
+    setDrawerOpen(Boolean(ws && ws.classList.contains("is-drawer-closed")));
   });
 
   els.btnFreeze.addEventListener("click", () => {
@@ -1321,7 +1806,7 @@ function bindEvents() {
     canvasCtrl.setFrozen(next);
     els.btnFreeze.classList.toggle("is-active", next);
     els.btnFreeze.setAttribute("aria-pressed", String(next));
-    els.btnFreeze.textContent = next ? "Retomar" : "Congelar";
+    setButtonLabel(els.btnFreeze, next ? tMelo(state.lang, "btnResume") : tMelo(state.lang, "btnFreeze"));
     updateStagePill(next ? "CONGELADO · Arraste sobre o gráfico para inspecionar" : "");
   });
 
@@ -1345,7 +1830,7 @@ function bindEvents() {
     if (canvasCtrl.isFrozen()) {
       canvasCtrl.setFrozen(false);
       els.btnFreeze.classList.remove("is-active");
-      els.btnFreeze.textContent = "Congelar";
+      setButtonLabel(els.btnFreeze, tMelo(state.lang, "btnFreeze"));
     }
     callLock.start(activeStruct, activeGrid.degrees, PITCH_CLASSES_24, {
       mode: state.callLockMode,
@@ -1456,7 +1941,7 @@ function bindEvents() {
       canvasCtrl.setFrozen(false);
       els.btnFreeze.classList.remove("is-active");
       els.btnFreeze.setAttribute("aria-pressed", "false");
-      els.btnFreeze.textContent = "Congelar";
+      setButtonLabel(els.btnFreeze, tMelo(state.lang, "btnFreeze"));
     }
     takeRecorder.start(stream);
   });
@@ -1512,11 +1997,11 @@ function bindEvents() {
     els.takeReplayBar.hidden = true;
     els.btnTakeRec.classList.remove("is-recording");
     els.btnTakeRec.setAttribute("aria-pressed", "false");
-    els.btnTakeRec.textContent = "● Gravar Take";
+    setButtonLabel(els.btnTakeRec, tMelo(state.lang, "btnRecTake"));
     window.setTimeout(() => canvasCtrl.resize(), 30);
     els.btnFreeze.classList.remove("is-active");
     els.btnFreeze.setAttribute("aria-pressed", "false");
-    els.btnFreeze.textContent = "Congelar";
+    setButtonLabel(els.btnFreeze, tMelo(state.lang, "btnFreeze"));
     updateStagePill("");
     renderDiagnosticsPanel();
     showToast("Sessão limpa.");
@@ -1624,15 +2109,43 @@ function bindEvents() {
     guideModal?.open(state.temperamentId === "custom_scl" ? "experimental" : "temperaments");
   });
 
+  els.btnModalPopover.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    openPopover(els.modalPopover.hidden ? "modal" : null);
+  });
+
+  els.btnTuningPopover.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    openPopover(els.tuningPopover.hidden ? "tuning" : null);
+  });
+
+  els.btnStagePopover.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    openPopover(els.stagePopover.hidden ? "stage" : null);
+  });
+
+  els.dockTabLive.addEventListener("click", () => setActiveDockMode("live"));
+  els.dockTabTrain.addEventListener("click", () => setActiveDockMode("train"));
+  els.dockTabTake.addEventListener("click", () => setActiveDockMode("take"));
+
+  els.btnDrawerClose.addEventListener("click", () => setDrawerOpen(false));
+
+  els.selectViewMode.addEventListener("change", updateCapsuleSummaries);
+  els.selectTolerance.addEventListener("change", updateCapsuleSummaries);
+
   els.btnSettingsPopover.addEventListener("click", (ev) => {
     ev.stopPropagation();
     setSettingsPopoverOpen(els.settingsPopover.hidden);
   });
 
   document.addEventListener("click", (ev) => {
-    if (!els.settingsPopover.hidden && !els.settingsPopover.contains(/** @type {Node} */ (ev.target)) && ev.target !== els.btnSettingsPopover) {
-      setSettingsPopoverOpen(false);
-    }
+    const t = /** @type {Node} */ (ev.target);
+    const insidePop =
+      els.modalPopover.contains(t) || els.btnModalPopover.contains(t) ||
+      els.tuningPopover.contains(t) || els.btnTuningPopover.contains(t) ||
+      els.settingsPopover.contains(t) || els.btnSettingsPopover.contains(t) ||
+      els.stagePopover.contains(t) || els.btnStagePopover.contains(t);
+    if (!insidePop) openPopover(null);
   });
 
   els.tabBtnAnalysis.addEventListener("click", () => setActiveDrawerTab("analysis"));
@@ -1684,6 +2197,60 @@ function bindEvents() {
     Object.entries(pack.degreeOffsets).forEach(([q, c]) => setDegreeOffsetForEntity(state.entityId, Number(q), Number(c)));
     rebuildModalGrid();
     showToast("Pacote .sayrpack carregado: " + pack.title, 2800);
+  });
+
+  els.tabBtnCurriculum.addEventListener("click", () => setActiveDrawerTab("curriculum"));
+  els.btnMissionPrev.addEventListener("click", () => stepCurriculumLesson(-1));
+  els.btnMissionNext.addEventListener("click", () => stepCurriculumLesson(1));
+  els.btnMissionDemo.addEventListener("click", () => toggleLessonDemo());
+  els.btnDossierDemo.addEventListener("click", () => toggleLessonDemo());
+  els.btnMissionPractice.addEventListener("click", () => applyCurriculumLesson(curriculumProgress.activeLessonId, { applyStage: true, startPractice: true }));
+  els.btnDossierPractice.addEventListener("click", () => applyCurriculumLesson(curriculumProgress.activeLessonId, { applyStage: true, startPractice: true }));
+  els.btnMissionDossier.addEventListener("click", () => {
+    setDrawerOpen(true);
+    setActiveDrawerTab("curriculum");
+    renderCurriculumUI();
+  });
+  els.btnMissionCollapse.addEventListener("click", () => {
+    const collapsed = els.missionHud.classList.toggle("is-collapsed");
+    els.btnMissionCollapse.setAttribute("aria-expanded", String(!collapsed));
+    window.setTimeout(() => canvasCtrl.resize(), 30);
+  });
+  els.btnDossierComplete.addEventListener("click", () => {
+    const avg = sessionSamples.length
+      ? (sessionSamples.reduce((a, s) => a + Math.abs(s.cents), 0) / sessionSamples.length)
+      : 4.0;
+    completeActiveLessonFromPractice(avg);
+    showToast("Lição marcada como concluída · revisão agendada!");
+  });
+
+  els.btnVerdictClose.addEventListener("click", () => { els.verdictCard.hidden = true; });
+  els.btnVerdictRetry.addEventListener("click", () => {
+    els.verdictCard.hidden = true;
+    applyCurriculumLesson(curriculumProgress.activeLessonId, { applyStage: true, startPractice: true });
+  });
+  els.btnVerdictNext.addEventListener("click", () => {
+    els.verdictCard.hidden = true;
+    stepCurriculumLesson(1);
+  });
+  els.btnShowVerdict.addEventListener("click", () => {
+    showPhraseVerdictCard({});
+  });
+
+  els.btnTakePinRef.addEventListener("click", () => {
+    const pinned = canvasCtrl.togglePinCurrentTakeAsReference?.();
+    els.btnTakePinRef.classList.toggle("is-active", Boolean(pinned));
+    els.btnTakePinRef.setAttribute("aria-pressed", String(Boolean(pinned)));
+    els.btnTakePinRef.textContent = pinned ? "Soltar Ref" : "Fixar Ref";
+    showToast(pinned ? "Take fixado como referência fantasma (Antes vs. Depois)!" : "Referência fantasma removida.");
+  });
+
+  els.btnIntervalMode.addEventListener("click", () => {
+    intervalInspectorMode = !intervalInspectorMode;
+    intervalAnchorDeg = null;
+    els.btnIntervalMode.classList.toggle("is-active", intervalInspectorMode);
+    els.btnIntervalMode.setAttribute("aria-pressed", String(intervalInspectorMode));
+    showToast(intervalInspectorMode ? "Inspetor ativo: clique em 2 graus na esquerda para ouvir o bicorde e a razão justa." : "Inspetor de Intervalos desativado (Shift+Clique continua disponível).", 2600);
   });
 
   els.btnPlayScale.addEventListener("click", () => {
@@ -1769,6 +2336,8 @@ function bindEvents() {
       els.btnAbCompare.click();
     } else if (k === "g") {
       guideModal?.open();
+    } else if (k === "m") {
+      toggleLessonDemo();
     } else if (k === "z") {
       toggleZenMode();
     } else if (k === "escape" && zenMode) {
@@ -1800,7 +2369,45 @@ function bindEvents() {
     showToast(tMelo(state.lang, "linkRestored"), 2600);
   });
 
+  function suspendAllActiveAudio() {
+    try { phraseSim.stop(); } catch {}
+    try { dyadSynth.stop(); } catch {}
+    try { synth.panicStop(); } catch {}
+    try { if (takeRecorder.isRecording()) takeRecorder.stopRecording(); } catch {}
+    try { wakeLock?.release?.(); } catch {}
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      suspendAllActiveAudio();
+    }
+  });
+
+  // Guardas de segurança em fase de captura para uploads .scl e .sayrpack
+  const sclInputEl = document.getElementById("input-import-scl");
+  sclInputEl?.addEventListener("change", (ev) => {
+    const inp = /** @type {HTMLInputElement} */ (ev.currentTarget);
+    const verdict = validateImportedFile(inp.files?.[0], { allowedExts: [".scl", ".txt"], maxBytes: MAX_SCL_BYTES });
+    if (!verdict.ok) {
+      ev.stopImmediatePropagation();
+      inp.value = "";
+      showToast(verdict.reason, 2800);
+    }
+  }, { capture: true });
+
+  const packInputEl = document.getElementById("input-import-pack");
+  packInputEl?.addEventListener("change", (ev) => {
+    const inp = /** @type {HTMLInputElement} */ (ev.currentTarget);
+    const verdict = validateImportedFile(inp.files?.[0], { allowedExts: [".sayrpack", ".oudpack", ".json"], maxBytes: MAX_PACK_BYTES });
+    if (!verdict.ok) {
+      ev.stopImmediatePropagation();
+      inp.value = "";
+      showToast(verdict.reason, 2800);
+    }
+  }, { capture: true });
+
   window.addEventListener("pagehide", () => {
+    suspendAllActiveAudio();
     wakeLock.setActive(false);
     takeRecorder.dispose();
     synth.panicStop();

@@ -1,6 +1,7 @@
 // @ts-check
 import { parseScalaScl } from "./scalaTuning.js";
 import { safeJsonParse, sanitizeTextField } from "./uiRuntime.js";
+import { safeParseUntrustedJson } from "./securityGuard.js";
 
 /**
  * experimentalLab.js — Gerador Xenharmônico (N-TET / Razões -> .scl) & Evolução de Autoestudo
@@ -52,7 +53,7 @@ export function generateEdoScl(divisions, customTitle = "") {
  * @returns {{ sclText: string, parsed: any } | null}
  */
 export function buildSclFromCustomList(rawInput, customTitle = "") {
-  if (!rawInput || typeof rawInput !== "string") return null;
+  if (!rawInput || typeof rawInput !== "string" || rawInput.length > 4096) return null;
   const tokens = rawInput
     .split(/[\s,;]+/)
     .map((t) => t.trim())
@@ -131,7 +132,7 @@ export function loadPracticeHistory() {
   try {
     const raw = typeof window !== "undefined" ? window.localStorage?.getItem(PRACTICE_HISTORY_KEY) : null;
     if (!raw) return [];
-    const parsed = safeJsonParse(raw, { maxBytes: 32 * 1024, fallback: [] });
+    const parsed = safeParseUntrustedJson(raw, { maxBytes: 32 * 1024, maxDepth: 5, fallback: [] }) || safeJsonParse(raw, { maxBytes: 32 * 1024, fallback: [] });
     return Array.isArray(parsed) ? parsed.slice(-MAX_HISTORY_ENTRIES) : [];
   } catch {
     return [];
