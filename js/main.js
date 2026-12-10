@@ -323,6 +323,10 @@ const els = {
   btnVerdictNext: /** @type {HTMLButtonElement} */ (document.getElementById("btn-verdict-next")),
   btnShowVerdict: /** @type {HTMLButtonElement} */ (document.getElementById("btn-show-verdict")),
   btnTakePinRef: /** @type {HTMLButtonElement} */ (document.getElementById("btn-take-pin-ref")),
+  lensBtnFlow: /** @type {HTMLButtonElement} */ (document.getElementById("lens-btn-flow")),
+  lensBtnPolar: /** @type {HTMLButtonElement} */ (document.getElementById("lens-btn-polar")),
+  lensBtnMicro: /** @type {HTMLButtonElement} */ (document.getElementById("lens-btn-micro")),
+  btnLoupeToggle: /** @type {HTMLButtonElement} */ (document.getElementById("btn-loupe-toggle")),
   btnIntervalMode: /** @type {HTMLButtonElement} */ (document.getElementById("btn-interval-mode")),
   toast: /** @type {HTMLElement} */ (document.getElementById("sayr-toast"))
 };
@@ -353,8 +357,15 @@ function computeLiveBeatInfo(sample) {
   return analyzeHarmonicBeating(sample.freqHz, rootHz, sample.targetHz);
 }
 const strobeHud = {
-  reset: () => rawStrobeHud.reset(),
-  update: (sample, opts = {}) => rawStrobeHud.update(sample, { ...opts, beatInfo: sample ? computeLiveBeatInfo(sample) : null })
+  reset: () => {
+    canvasCtrl.setBeatTelemetry?.(null);
+    rawStrobeHud.reset();
+  },
+  update: (sample, opts = {}) => {
+    const bInfo = sample ? computeLiveBeatInfo(sample) : null;
+    canvasCtrl.setBeatTelemetry?.(bInfo);
+    rawStrobeHud.update(sample, { ...opts, beatInfo: bInfo });
+  }
 };
 const canvasCtrl = createMelographCanvasController(els.canvas, {
   windowSeconds: state.windowSeconds,
@@ -717,7 +728,9 @@ function updateCapsuleSummaries() {
   };
   const compTxt = state.compareTemperamentId ? (" vs " + shortSys(state.compareTemperamentId)) : "";
   els.tuningPillSummary.textContent = shortSys(state.temperamentId) + compTxt;
-  const viewTxt = els.selectViewMode.value === "MICRO_ZOOM" ? "Zoom ±115¢" : (els.selectViewMode.value === "TWO_OCTAVES" ? "2 Oitavas" : "1 Oitava");
+  const viewTxt = activeStageLens === "POLAR"
+    ? "Astrolábio 360°"
+    : (els.selectViewMode.value === "MICRO_ZOOM" ? "Micro ±105¢" : (els.selectViewMode.value === "TWO_OCTAVES" ? "2 Oitavas" : "1 Oitava"));
   els.stagePillSummary.textContent = viewTxt + " · ±" + state.toleranceCents + "¢";
 }
 
@@ -1033,6 +1046,8 @@ function handleCanvasDegreeClick(deg, meta = {}) {
   if (!pair) return;
   canvasCtrl.exciteDegree?.(pair.lowDeg.modQ, 1.0);
   canvasCtrl.exciteDegree?.(pair.highDeg.modQ, 1.0);
+  canvasCtrl.setIntervalPairHighlight?.(pair);
+  window.setTimeout(() => canvasCtrl.setIntervalPairHighlight?.(null), 3200);
   suspendPitchDetection(1700);
   dyadSynth.playDyad(pair.freqA, pair.freqB, 1550);
   const beatTxt = pair.consonance === "PURE" ? "PURO" : ("batimento " + pair.beatHz.toFixed(1) + " Hz");
@@ -1060,6 +1075,42 @@ function showPhraseVerdictCard(summary = {}) {
     els.verdictDialect.hidden = true;
   }
   els.verdictCard.hidden = false;
+}
+
+/** @type {"FLOW" | "POLAR" | "MICRO"} */
+let activeStageLens = "FLOW";
+
+/** @param {"FLOW" | "POLAR" | "MICRO"} lensId @param {{ announce?: boolean }} [opts={}] */
+function setStageLens(lensId, opts = {}) {
+  if (lensId !== "FLOW" && lensId !== "POLAR" && lensId !== "MICRO") return;
+  activeStageLens = lensId;
+  const items = [
+    { id: "FLOW", btn: els.lensBtnFlow },
+    { id: "POLAR", btn: els.lensBtnPolar },
+    { id: "MICRO", btn: els.lensBtnMicro }
+  ];
+  items.forEach((it) => {
+    const on = it.id === lensId;
+    it.btn.classList.toggle("is-active", on);
+    it.btn.setAttribute("aria-selected", String(on));
+  });
+  canvasCtrl.setLensMode?.(lensId);
+  if (lensId === "MICRO") {
+    els.selectViewMode.value = "MICRO_ZOOM";
+  } else if (lensId === "FLOW" && els.selectViewMode.value === "MICRO_ZOOM") {
+    els.selectViewMode.value = "OCTAVE_AUTO";
+  }
+  updateCapsuleSummaries();
+  if (opts.announce) {
+    const names = { FLOW: "Lente Caligrafia Acústica", POLAR: "Lente Astrolábio Microtonal 360°", MICRO: "Lente Microscópio (±105¢ · Ataque & Hazza)" };
+    showToast(names[lensId], 1700);
+  }
+}
+
+function cycleStageLens() {
+  const order = /** @type {const} */ (["FLOW", "POLAR", "MICRO"]);
+  const next = order[(order.indexOf(activeStageLens) + 1) % order.length];
+  setStageLens(next, { announce: true });
 }
 
 function handleGuideAction(actionId) {
@@ -2224,6 +2275,17 @@ function bindEvents() {
     showToast("Lição marcada como concluída · revisão agendada!");
   });
 
+  els.lensBtnFlow.addEventListener("click", () => setStageLens("FLOW"));
+  els.lensBtnPolar.addEventListener("click", () => setStageLens("POLAR"));
+  els.lensBtnMicro.addEventListener("click", () => setStageLens("MICRO"));
+  els.selectViewMode.addEventListener("change", () => {
+    if (els.selectViewMode.value === "MICRO_ZOOM") {
+      setStageLens("MICRO");
+    } else if (activeStageLens === "MICRO") {
+      setStageLens("FLOW");
+    }
+  });
+
   els.btnVerdictClose.addEventListener("click", () => { els.verdictCard.hidden = true; });
   els.btnVerdictRetry.addEventListener("click", () => {
     els.verdictCard.hidden = true;
@@ -2243,6 +2305,14 @@ function bindEvents() {
     els.btnTakePinRef.setAttribute("aria-pressed", String(Boolean(pinned)));
     els.btnTakePinRef.textContent = pinned ? "Soltar Ref" : "Fixar Ref";
     showToast(pinned ? "Take fixado como referência fantasma (Antes vs. Depois)!" : "Referência fantasma removida.");
+  });
+
+  els.btnLoupeToggle.addEventListener("click", () => {
+    const next = !(canvasCtrl.isLoupeEnabled?.() ?? true);
+    canvasCtrl.setShowLoupe?.(next);
+    els.btnLoupeToggle.classList.toggle("is-active", next);
+    els.btnLoupeToggle.setAttribute("aria-pressed", String(next));
+    showToast(next ? "Lupa Óptica (±55¢) ativada no cabeçote." : "Lupa Óptica ocultada.", 1800);
   });
 
   els.btnIntervalMode.addEventListener("click", () => {
@@ -2336,6 +2406,8 @@ function bindEvents() {
       els.btnAbCompare.click();
     } else if (k === "g") {
       guideModal?.open();
+    } else if (k === "l") {
+      cycleStageLens();
     } else if (k === "m") {
       toggleLessonDemo();
     } else if (k === "z") {

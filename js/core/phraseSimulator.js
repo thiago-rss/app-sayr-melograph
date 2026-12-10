@@ -86,11 +86,16 @@ export function sampleDemoAtTime(timeline, elapsedMs) {
     centsFromRoot = seg.targetCents + hazza;
   }
 
+  const progress01 = Math.max(0, Math.min(1, localMs / Math.max(1, seg.durationMs)));
+  const attackEnv = Math.min(1, localMs / Math.max(35, seg.glideMs * 0.8));
+  const releaseEnv = progress01 > 0.85 ? Math.max(0.25, (1 - progress01) / 0.15) : 1;
+  const rms = Number((0.065 + 0.095 * attackEnv * releaseEnv * (0.86 + 0.14 * Math.sin(progress01 * Math.PI * 2))).toFixed(4));
   const centsOff = centsFromRoot - seg.degree.primaryAbsCents;
   return {
     seg,
     centsFromRoot,
-    centsOff
+    centsOff,
+    rms
   };
 }
 
@@ -184,6 +189,7 @@ export function createPhraseSimulator(callbacks) {
         status,
         label: pt.seg.degree.label,
         degree: pt.seg.degree,
+        rms: pt.rms,
         isDemo: true
       }, pt.seg);
     };

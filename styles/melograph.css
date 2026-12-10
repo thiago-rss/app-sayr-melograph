@@ -805,6 +805,7 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: var(--glass-inset);
 }
 
+.sayr-lens-switch .sayr-seg-btn { padding: 0 10px; }
 .sayr-dock-cluster { display: inline-flex; align-items: center; gap: 4px; }
 .sayr-dock-cluster[hidden] { display: none; }
 .sayr-dock-right { display: inline-flex; align-items: center; gap: 4px; }

@@ -113,6 +113,8 @@ const REQUIRED_FILES = [
   "scripts/smoke-browser.mjs",
   "js/ui/melographView.js",
   "js/ui/themeMotifs.js",
+  "js/ui/polarAstrolabeRenderer.js",
+  "js/ui/acousticOpticsRenderer.js",
   "js/ui/melographCanvas.js",
   "js/ui/strobeHudView.js"
 ];
@@ -731,7 +733,7 @@ if (canRunUnitTests) {
   });
 
   await check("16. Currículo Vivo", "Simulador Ouvir & Ver gera linha do tempo contínua com Zahfa e Hazza", () => {
-    const grid = compMod.buildComparativeGrid({ name: "Rast", intervals: [0, 4, 7, 10, 14, 18, 21, 24] }, 0, "arabic_24tet", "ottoman_53tet", {}, null, dbMod.PITCH_CLASSES_24);
+    const grid = compMod.buildComparativeGrid({ entity: { id: "maqam_rast", name: "Rast" }, effectiveRootQ: 0, intervals: [0, 4, 7, 10, 14, 18, 21, 24] }, dbMod.PITCH_CLASSES_24, { primaryProfileId: "arabic_24tet", compareProfileId: "ottoman_53tet", applyUserOffsets: false });
     const tl = simMod.buildDemoTimeline(currMod.CURRICULUM_LESSONS[4].demoSteps, grid);
     assert.ok(tl.length >= 6);
     const s0 = simMod.sampleDemoAtTime(tl, 40);
@@ -798,6 +800,48 @@ if (canRunUnitTests) {
     assert.equal(secMod.safeExternalHref("https://thiago-rss.github.io/app-oud-visualizer/"), "https://thiago-rss.github.io/app-oud-visualizer/");
     assert.equal(secMod.validateImportedFile({ name: "evil.exe", size: 50 }, { allowedExts: [".scl"], maxBytes: 65536 }).ok, false);
     assert.equal(secMod.validateImportedFile({ name: "huge.scl", size: 90000 }, { allowedExts: [".scl"], maxBytes: 65536 }).ok, false);
+  });
+
+  const polarMod = await loadMod("js/ui/polarAstrolabeRenderer.js");
+
+  await check("19. Lentes Ópticas v3.0", "Astrolábio 360° projeta 0¢ no zênite (-π/2), 600¢ no nadir (+π/2) e calcula arcos comparativos 24-TET vs 53-TET", () => {
+    assert.ok(Math.abs(polarMod.centsToPolarAngle(0) - (-Math.PI / 2)) < 1e-6);
+    assert.ok(Math.abs(polarMod.centsToPolarAngle(600) - (Math.PI / 2)) < 1e-6);
+    const grid = compMod.buildComparativeGrid({ entity: { id: "maqam_rast", name: "Rast" }, effectiveRootQ: 0, intervals: [0, 4, 7, 10, 14, 18, 21, 24] }, dbMod.PITCH_CLASSES_24, { primaryProfileId: "arabic_24tet", compareProfileId: "ottoman_53tet", applyUserOffsets: false });
+    const nodes = polarMod.computePolarNodes(grid, 500, 400, 200);
+    assert.equal(nodes.length, 7);
+    const third = nodes.find((n) => n.deg.offsetQ === 7);
+    assert.ok(third && third.hasCompare && Math.abs(third.deltaCents) > 25, "3º grau de Rast deve exibir arco comparativo >25¢ no Astrolábio");
+  });
+
+  const optMod = await loadMod("js/ui/acousticOpticsRenderer.js");
+
+  await check("20. Óptica Acústica v3.1", "Campo de Atração Modal (Jazb) ativa dentro de ±26¢, trava em ±8¢ e desliga fora da zona", () => {
+    const locked = optMod.computeJazbDeflection(352, 350, 8);
+    assert.equal(locked.active, true);
+    assert.equal(locked.locked, true);
+    assert.ok(locked.shimmerAmp > 1.0 && locked.pullFactor > 0.3);
+    const far = optMod.computeJazbDeflection(410, 350, 8);
+    assert.equal(far.active, false);
+    assert.equal(far.pullFactor, 0);
+  });
+
+  await check("20. Óptica Acústica v3.1", "Fita Acústica varia corpo por RMS e zera ondulação de batimento quando PURO", () => {
+    const soft = optMod.computeAcousticRibbonProfile({ ts: 100, continuousCentsFromRoot: 350, rms: 0.02, status: "IN_TUNE" }, null, { beatHz: 0.1, consonance: "PURE" }, 0.1, 3);
+    const loudBeating = optMod.computeAcousticRibbonProfile({ ts: 133, continuousCentsFromRoot: 356, rms: 0.16, status: "CLOSE" }, { ts: 100, continuousCentsFromRoot: 350 }, { beatHz: 4.2, consonance: "FAST" }, 0.7, 3);
+    assert.equal(soft.rippleActive, false);
+    assert.equal(soft.rippleAmp, 0);
+    assert.equal(loudBeating.rippleActive, true);
+    assert.ok(loudBeating.bodyHalfW > soft.bodyHalfW && loudBeating.rippleAmp > 1.5);
+  });
+
+  await check("20. Óptica Acústica v3.1", "Lupa Óptica (±55¢) resolve pinos 24-TET, 53-TET e razão justa Zalzal 11/9", () => {
+    const grid = compMod.buildComparativeGrid({ entity: { id: "maqam_rast", name: "Rast" }, effectiveRootQ: 0, intervals: [0, 4, 7, 10, 14, 18, 21, 24] }, dbMod.PITCH_CLASSES_24, { primaryProfileId: "arabic_24tet", compareProfileId: "ottoman_53tet", applyUserOffsets: false });
+    const deg3 = grid.degrees.find((d) => d.offsetQ === 7);
+    const loupe = optMod.computeLoupeMarkers({ continuousCentsFromRoot: 354, degree: deg3 }, grid, true);
+    assert.ok(loupe && loupe.markers.some((m) => m.kind === "PRIMARY"));
+    assert.ok(loupe.markers.some((m) => m.kind === "COMPARE"), "Deve exibir pino comparativo 53-TET dentro de ±55¢");
+    assert.ok(loupe.markers.some((m) => m.kind === "JUST" && m.label === "11/9"), "Deve exibir razão justa 11/9 na Lupa");
   });
 }
 

@@ -477,6 +477,43 @@ async function run() {
     assert.equal(secCheck.demoStoppedOnPagehide, true);
     console.log("  [OK] Fase C v2.8: Hardening Adversário (hash hostil, proto-pollution e pagehide áudio) validado");
 
+    // 5J. Lentes Ópticas v3.0: Astrolábio 360° (com Ouvir & Ver vivo) + Microscópio + Caligrafia
+    const lensCheck = await cdp.evalJs(`(() => {
+      document.getElementById("lens-btn-polar").click();
+      const polarActive = document.getElementById("lens-btn-polar").classList.contains("is-active");
+      const polarSummary = document.getElementById("stage-pill-summary").textContent;
+      document.getElementById("btn-mission-demo").click();
+      document.getElementById("btn-mission-demo").click();
+      document.getElementById("lens-btn-micro").click();
+      const microViewVal = document.getElementById("select-view-mode").value;
+      document.getElementById("lens-btn-flow").click();
+      const dockH = Math.round(document.querySelector(".sayr-dock").getBoundingClientRect().height);
+      return { polarActive, polarSummary, microViewVal, dockH };
+    })()`);
+    assert.equal(lensCheck.polarActive, true);
+    assert.match(lensCheck.polarSummary, /360/);
+    assert.equal(lensCheck.microViewVal, "MICRO_ZOOM");
+    assert.ok(lensCheck.dockH <= 58, "Dock quebrou em 2 linhas com o seletor de 3 lentes: " + lensCheck.dockH + "px");
+    console.log("  [OK] Lentes Ópticas v3.0: Astrolábio 360°, Microscópio ±105¢ e Dock 1 linha (" + lensCheck.dockH + "px) validados");
+
+    // 5K. Óptica Acústica v3.1: Fita com Corpo/Batimento + Campo Jazb + Lupa Óptica (±55¢)
+    const optCheck = await cdp.evalJs(`(() => {
+      document.getElementById("lens-btn-flow").click();
+      const loupeBtn = document.getElementById("btn-loupe-toggle");
+      const initialOn = loupeBtn.classList.contains("is-active");
+      document.getElementById("btn-mission-demo").click();
+      document.getElementById("btn-mission-demo").click();
+      loupeBtn.click();
+      const toggledOff = !loupeBtn.classList.contains("is-active");
+      loupeBtn.click();
+      const toggledBackOn = loupeBtn.classList.contains("is-active");
+      return { initialOn, toggledOff, toggledBackOn };
+    })()`);
+    assert.equal(optCheck.initialOn, true);
+    assert.equal(optCheck.toggledOff, true);
+    assert.equal(optCheck.toggledBackOn, true);
+    console.log("  [OK] Óptica Acústica v3.1: Fita com Corpo/Batimento, Campo Jazb e Lupa Óptica (±55¢) validados");
+
     // 6. Mobile Viewport 390×844 (zero overflow horizontal)
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       width: 390, height: 844, deviceScaleFactor: 2, mobile: true

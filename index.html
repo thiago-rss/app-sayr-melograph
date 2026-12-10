@@ -378,6 +378,15 @@
 
           <span class="sayr-pod-sep" aria-hidden="true"></span>
 
+          <!-- Seletor de 3 Lentes Ópticas (v3.0.0) -->
+          <div class="sayr-segmented sayr-lens-switch" role="tablist" aria-label="Lente do Melógrafo">
+            <button type="button" id="lens-btn-flow" class="sayr-seg-btn is-active" role="tab" aria-selected="true" title="Lente Caligrafia Acústica (atalho L)">Caligrafia</button>
+            <button type="button" id="lens-btn-polar" class="sayr-seg-btn" role="tab" aria-selected="false" title="Lente Astrolábio Microtonal 360° (atalho L)">Astrolábio</button>
+            <button type="button" id="lens-btn-micro" class="sayr-seg-btn" role="tab" aria-selected="false" title="Lente Microscópio ±105¢ · Ataque e Hazza (atalho L)">Microscópio</button>
+          </div>
+
+          <span class="sayr-pod-sep" aria-hidden="true"></span>
+
           <!-- Direita do Dock: Popover de Camadas/Palco + Zen -->
           <div class="sayr-dock-right">
             <div class="sayr-popover-anchor">
@@ -426,6 +435,9 @@
                       <span class="sayr-btn-text" data-i18n="btnHistogram">Densidade</span>
                     </button>
                   </div>
+                  <button type="button" id="btn-loupe-toggle" class="sayr-pill-btn sayr-pill-xs is-active" aria-pressed="true" title="Exibir Lupa Óptica ±55¢ acoplada ao cabeçote ao vivo">
+                    <span class="sayr-btn-text">Lupa Óptica (±55¢)</span>
+                  </button>
                   <button type="button" id="btn-interval-mode" class="sayr-pill-btn sayr-pill-xs" aria-pressed="false" title="Clique em 2 graus na esquerda para ouvir o bicorde e a razão justa (ou Shift+Clique)">
                     <span class="sayr-btn-text">Inspetor de Intervalos (Bicorde)</span>
                   </button>

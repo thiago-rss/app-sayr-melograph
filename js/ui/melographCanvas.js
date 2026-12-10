@@ -2,6 +2,13 @@
 import { formatSignedNumber } from "../core/tuningComparator.js";
 import { getThemeById } from "../core/themes.js";
 import { drawThemeArtisticStage, traceThemedKeyPath, traceThemedNode } from "./themeMotifs.js";
+import { drawPolarAstrolabe } from "./polarAstrolabeRenderer.js";
+import {
+  computeJazbDeflection,
+  traceJazbString,
+  drawAcousticRibbonCurve,
+  drawJewelerLoupe
+} from "./acousticOpticsRenderer.js";
 
 /**
  * melographCanvas.js v2.3 — Óptica Vernier, Cordas de Luz & Caligrafia do Sayr
@@ -138,6 +145,7 @@ export function createMelographCanvasController(canvasEl, options = {}) {
   let showGhostTrack = true;
   let showCompareGrid = true;
   let showHistogram = true;
+  let showLoupe = true;
   let frozen = false;
   let frozenAtTs = 0;
   let scrubRatio = 1;
@@ -163,6 +171,14 @@ export function createMelographCanvasController(canvasEl, options = {}) {
   let activeSayrStepIndex = -1;
   /** @type {{ samples: any[], startTs: number, endTs: number } | null} */
   let referenceGhostTake = null;
+  /** @type {"FLOW" | "POLAR" | "MICRO"} */
+  let lensMode = "FLOW";
+  /** @type {CanvasViewMode} */
+  let savedFlowViewMode = viewMode === "MICRO_ZOOM" ? "OCTAVE_AUTO" : viewMode;
+  /** @type {Array<{ x: number, y: number, deg: any }>} */
+  let polarNodeHits = [];
+  let beatTelemetry = null;
+  let intervalPairHighlight = null;
   /** @type {{ modQ: number, phase: "A" | "B", label: string } | null} */
   let comparisonHighlight = null;
   /** @type {{ binCents: number, binCount: number, totalHits: number, normalized: Float32Array } | null} */
@@ -527,6 +543,9 @@ export function createMelographCanvasController(canvasEl, options = {}) {
     const minOct = Math.floor(viewMinCents / 1200) - 1;
     const maxOct = Math.ceil(viewMaxCents / 1200);
     const uniqueBaseDegrees = grid.degrees.filter((d) => d.offsetQ < 24);
+    const jazbLiveHead = (!frozen && !takeReview && buffer.length && (nowTs - buffer[buffer.length - 1].ts < 320))
+      ? buffer[buffer.length - 1]
+      : null;
 
     // Guarda faixas ocupadas à direita para evitar sobreposição de etiquetas caliper
     /** @type {number[]} */
@@ -606,8 +625,17 @@ export function createMelographCanvasController(canvasEl, options = {}) {
             else ctx.lineTo(px, py);
           }
         } else {
-          ctx.moveTo(plotLeft, y);
-          ctx.lineTo(plotRight, y);
+          const jazb = jazbLiveHead
+            ? computeJazbDeflection(jazbLiveHead.continuousCentsFromRoot, lineCents, toleranceCents)
+            : null;
+          if (jazb && jazb.active) {
+            const headY = centsToY(jazbLiveHead.continuousCentsFromRoot, pads);
+            const pullPx = Math.max(-16, Math.min(16, (headY - y) * jazb.pullFactor));
+            traceJazbString(ctx, plotLeft, plotRight, y, pullPx, jazb.locked ? jazb.shimmerAmp : 0, nowTs);
+          } else {
+            ctx.moveTo(plotLeft, y);
+            ctx.lineTo(plotRight, y);
+          }
         }
         ctx.stroke();
 
@@ -1094,88 +1122,11 @@ export function createMelographCanvasController(canvasEl, options = {}) {
       ctx.restore();
       return;
     }
-
-    if (visible.length < 2) return;
-    const spanMs = Math.max(1, endTs - startTs);
-    const baseW = viewMode === "MICRO_ZOOM" ? 3.8 : 3.0;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(pads.left, pads.top - 8, plotW, plotH + 16);
-    ctx.clip();
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-
-    const traceSegment = (i) => {
-      const prev = visible[i - 1];
-      const curr = visible[i];
-      const x1 = pads.left + ((prev.ts - startTs) / spanMs) * plotW;
-      const y1 = centsToY(prev.continuousCentsFromRoot, pads);
-      const x2 = pads.left + ((curr.ts - startTs) / spanMs) * plotW;
-      const y2 = centsToY(curr.continuousCentsFromRoot, pads);
-      ctx.beginPath();
-      if (i >= 2 && (prev.ts - visible[i - 2].ts <= 260) && Math.abs(prev.continuousCentsFromRoot - visible[i - 2].continuousCentsFromRoot) <= 450) {
-        const x0 = pads.left + ((visible[i - 2].ts - startTs) / spanMs) * plotW;
-        const y0 = centsToY(visible[i - 2].continuousCentsFromRoot, pads);
-        ctx.moveTo((x0 + x1) / 2, (y0 + y1) / 2);
-        ctx.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2);
-      } else {
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-      }
-    };
-
-    for (let i = 1; i < visible.length; i++) {
-      const prev = visible[i - 1];
-      const curr = visible[i];
-      if (curr.ts - prev.ts > 260) continue;
-      if (Math.abs(curr.continuousCentsFromRoot - prev.continuousCentsFromRoot) > 450) continue;
-
-      const col = curr.status === "IN_TUNE" ? palette.ok : (curr.status === "CLOSE" ? palette.warn : palette.danger);
-
-      traceSegment(i);
-      ctx.strokeStyle = hexWithAlpha(col, 0.22);
-      ctx.lineWidth = baseW * 3.1;
-      ctx.stroke();
-
-      const dtMs = Math.max(12, curr.ts - prev.ts);
-      const glideRate = Math.abs(curr.continuousCentsFromRoot - prev.continuousCentsFromRoot) / dtMs;
-      const calligW = Math.max(2.1, Math.min(baseW * 1.95, baseW * (0.88 + glideRate * 0.42)));
-      traceSegment(i);
-      ctx.strokeStyle = col;
-      ctx.lineWidth = calligW;
-      ctx.stroke();
-
-      traceSegment(i);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
-      ctx.lineWidth = 1.05;
-      ctx.stroke();
-    }
-
-    if (!frozen && !takeReview && visible.length) {
-      const last = visible[visible.length - 1];
-      if (endTs - last.ts < 280) {
-        const lx = pads.left + ((last.ts - startTs) / spanMs) * plotW;
-        const ly = centsToY(last.continuousCentsFromRoot, pads);
-        const headCol = last.status === "IN_TUNE" ? palette.ok : (last.status === "CLOSE" ? palette.warn : palette.danger);
-
-        const glow = ctx.createRadialGradient(lx, ly, 1, lx, ly, 18);
-        glow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-        glow.addColorStop(0.32, hexWithAlpha(headCol, 0.85));
-        glow.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(lx, ly, 18, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = hexWithAlpha(headCol, 0.45);
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(lx, ly, 10 + smoothEnergy * 8, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
+    drawAcousticRibbonCurve(ctx, {
+      visible, startTs, endTs, pads, plotW, plotH,
+      centsToY: (c) => centsToY(c, pads),
+      palette, viewMode, frozen, takeReview, beatTelemetry, smoothEnergy
+    });
   }
 
   function drawComparisonHighlight(pads, plotW, plotH) {
@@ -1396,6 +1347,47 @@ export function createMelographCanvasController(canvasEl, options = {}) {
     ctx.restore();
   }
 
+  function drawMicroscopeOverlay(pads, plotW, plotH, startTs, endTs) {
+    if (lensMode !== "MICRO") return;
+    const rightAxisX = pads.left + plotW + 0.5;
+    const spanMs = Math.max(400, endTs - startTs);
+    const attackPx = Math.max(14, Math.min(84, (150 / spanMs) * plotW));
+    const ax = pads.left + plotW - attackPx;
+
+    ctx.save();
+    // Sub-ticks finos de 5¢ na régua Vernier direita
+    const first5 = Math.ceil(viewMinCents / 5) * 5;
+    ctx.strokeStyle = hexWithAlpha(palette.accent, 0.28);
+    ctx.lineWidth = 0.8;
+    for (let c = first5; c <= viewMaxCents; c += 5) {
+      if (Math.abs(c % 10) < 0.01) continue;
+      const ty = centsToY(c, pads);
+      if (ty < pads.top || ty > pads.top + plotH) continue;
+      ctx.beginPath();
+      ctx.moveTo(rightAxisX, ty);
+      ctx.lineTo(rightAxisX + 2.5, ty);
+      ctx.stroke();
+    }
+
+    // Moldura da janela crítica de ataque (0–150 ms)
+    ctx.fillStyle = hexWithAlpha(palette.accent, palette.scheme === "light" ? 0.06 : 0.055);
+    ctx.fillRect(ax, pads.top, attackPx, plotH);
+    ctx.strokeStyle = hexWithAlpha(palette.accent, 0.35);
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(ax, pads.top);
+    ctx.lineTo(ax, pads.top + plotH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = "700 8.5px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillStyle = hexWithAlpha(palette.accent, 0.78);
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    ctx.fillText("ATAQUE 150ms", pads.left + plotW - 6, pads.top + 6);
+    ctx.restore();
+  }
+
   function drawFrame(nowTs) {
     if (!frozen && !takeReview) stepCameraSmoothing();
     const pads = getLayoutPads();
@@ -1405,9 +1397,26 @@ export function createMelographCanvasController(canvasEl, options = {}) {
 
     ctx.clearRect(0, 0, width, height);
     drawSmokeAndMirrorsStage(pads, plotW, plotH, nowTs);
+
+    if (lensMode === "POLAR") {
+      leftKeyHits = [];
+      const scrubSample = frozen ? findSampleAtScrub(visible, startTs, endTs) : null;
+      polarNodeHits = drawPolarAstrolabe(ctx, {
+        width, height, pads, palette,
+        shape: getActiveShape(),
+        grid, ghostTrack, showGhostTrack, showCompareGrid, showHistogram, histogramData,
+        visible, startTs, endTs, nowTs, frozen, takeReview, scrubSample,
+        toleranceCents, hoveredModQ, excitedStrings, callLockOverlay,
+        activeSayrStepIndex, comparisonHighlight, vibratoTelemetry,
+        beatTelemetry, intervalPair: intervalPairHighlight, smoothEnergy
+      });
+      return;
+    }
+    polarNodeHits = [];
     drawTimeGrid(pads, plotW, plotH, startTs, endTs);
     drawResonantStringsAndOptics(pads, plotW, plotH, nowTs);
     drawPitchDensityHistogram(pads, plotW, plotH);
+    drawMicroscopeOverlay(pads, plotW, plotH, startTs, endTs);
     drawCalligraphicSayrTrack(pads, plotW, plotH, nowTs);
     drawReferenceTakeGhost(pads, plotW, plotH);
     drawLiquidPitchCurve(visible, startTs, endTs, pads, plotW, plotH);
@@ -1415,6 +1424,19 @@ export function createMelographCanvasController(canvasEl, options = {}) {
     drawVibratoBadge(pads, plotW);
     drawCallLockBadge(pads, plotW, plotH);
     drawFreezeCursor(visible, startTs, endTs, pads, plotW, plotH);
+    if (showLoupe && lensMode === "FLOW" && !callLockOverlay?.blindMode) {
+      const loupeSample = (!frozen && !takeReview && visible.length && (endTs - visible[visible.length - 1].ts < 320))
+        ? visible[visible.length - 1]
+        : (frozen && !takeReview ? findSampleAtScrub(visible, startTs, endTs) : null);
+      if (loupeSample) {
+        drawJewelerLoupe(ctx, {
+          sample: loupeSample, visible, startTs, endTs, pads, plotW, plotH,
+          centsToY: (c) => centsToY(c, pads),
+          palette, shape: getActiveShape(), grid, toleranceCents, showCompareGrid,
+          beatTelemetry, frozen, scrubRatio
+        });
+      }
+    }
     drawTakeReviewOverlay(visible, startTs, endTs, pads, plotW, plotH);
   }
 
@@ -1430,6 +1452,17 @@ export function createMelographCanvasController(canvasEl, options = {}) {
     const rect = canvasEl.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
+    if (lensMode === "POLAR") {
+      let bestOrb = null;
+      let bestDist2 = 24 * 24;
+      for (const item of polarNodeHits) {
+        const dx = item.x - x;
+        const dy = item.y - y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestDist2) { bestDist2 = d2; bestOrb = item.deg; }
+      }
+      return bestOrb;
+    }
     if (x < 0 || x > pads.left) return null;
     let best = null;
     let bestDist = 15;
@@ -1521,6 +1554,11 @@ export function createMelographCanvasController(canvasEl, options = {}) {
       showCompareGrid = Boolean(visible);
       drawFrame(takeReview ? takeReview.endTs : (frozen ? frozenAtTs : Date.now()));
     },
+    setShowLoupe: (visible) => {
+      showLoupe = Boolean(visible);
+      drawFrame(takeReview ? takeReview.endTs : (frozen ? frozenAtTs : Date.now()));
+    },
+    isLoupeEnabled: () => showLoupe,
     setShowHistogram: (visible) => {
       showHistogram = Boolean(visible);
       drawFrame(takeReview ? takeReview.endTs : (frozen ? frozenAtTs : Date.now()));
@@ -1567,6 +1605,38 @@ export function createMelographCanvasController(canvasEl, options = {}) {
     setComparisonHighlight: (hl) => {
       comparisonHighlight = hl || null;
       if (hl && Number.isFinite(hl.modQ)) exciteDegree(hl.modQ, 0.9);
+      drawFrame(takeReview ? takeReview.endTs : (frozen ? frozenAtTs : Date.now()));
+    },
+    /** @param {"FLOW" | "POLAR" | "MICRO"} nextLens */
+    setLensMode: (nextLens) => {
+      if (nextLens !== "FLOW" && nextLens !== "POLAR" && nextLens !== "MICRO") return;
+      if (lensMode === "FLOW" && viewMode !== "MICRO_ZOOM") {
+        savedFlowViewMode = viewMode;
+      }
+      lensMode = nextLens;
+      if (nextLens === "MICRO") {
+        viewMode = "MICRO_ZOOM";
+        const last = buffer.length ? buffer[buffer.length - 1] : null;
+        if (last?.degree) {
+          const octIdx = Math.floor((last.continuousCentsFromRoot - last.degree.primaryModCents + 600) / 1200);
+          const center = octIdx * 1200 + last.degree.primaryModCents;
+          targetMinCents = center - 105;
+          targetMaxCents = center + 105;
+        } else {
+          applyTargetCameraForMode(false);
+        }
+      } else if (nextLens === "FLOW") {
+        viewMode = savedFlowViewMode;
+        applyTargetCameraForMode(false);
+      }
+      drawFrame(takeReview ? takeReview.endTs : (frozen ? frozenAtTs : Date.now()));
+    },
+    getLensMode: () => lensMode,
+    setBeatTelemetry: (beat) => {
+      beatTelemetry = beat || null;
+    },
+    setIntervalPairHighlight: (pair) => {
+      intervalPairHighlight = pair || null;
       drawFrame(takeReview ? takeReview.endTs : (frozen ? frozenAtTs : Date.now()));
     },
     setSayrStepProgress: (stepIndex) => {
