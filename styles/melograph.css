@@ -1868,3 +1868,125 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 /* === /SAYR_UNIFIED_BRAND_HEADER_V1 === */
+
+/* === SAYR_MELO_MODULAR_MENUS_V42 === */
+/* Separação modular de popovers (Entrada & Registro · Galeria Visual · Menu & Preferências) */
+#theme-popover.sayr-popover {
+  width: min(492px, calc(100vw - 24px));
+  max-height: min(82vh, 660px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#theme-popover .sayr-gallery-head-top {
+  padding-top: 0;
+  border-top: none;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+#theme-popover #theme-swatch-grid.sayr-swatch-grid {
+  max-height: min(56vh, 420px);
+}
+
+#input-popover.sayr-popover {
+  width: min(312px, calc(100vw - 24px));
+  max-height: min(76vh, 480px);
+}
+
+#settings-popover.sayr-popover {
+  width: min(296px, calc(100vw - 24px));
+  max-height: min(80vh, 540px);
+}
+
+.sayr-menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sayr-menu-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sayr-menu-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 2px 0;
+}
+
+.sayr-lang-pills {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  direction: ltr;
+}
+
+.sayr-lang-pill {
+  appearance: none;
+  padding: 6px 2px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-control);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.sayr-lang-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.sayr-lang-pill.is-active {
+  background: color-mix(in srgb, var(--accent-gold) 18%, var(--bg-elevated));
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+.sayr-menu-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sayr-menu-row-btn {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm, 9px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.sayr-menu-row-btn:hover {
+  background: var(--bg-control);
+  border-color: var(--border-subtle);
+  color: var(--accent-gold);
+}
+
+.sayr-menu-row-btn .sayr-ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+/* === /SAYR_MELO_MODULAR_MENUS_V42 === */

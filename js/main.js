@@ -264,8 +264,13 @@ const els = {
   dockPanelTrain: /** @type {HTMLElement} */ (document.getElementById("dock-panel-train")),
   dockPanelTake: /** @type {HTMLElement} */ (document.getElementById("dock-panel-take")),
   btnDrawerClose: /** @type {HTMLButtonElement} */ (document.getElementById("btn-drawer-close")),
+  btnInputPopover: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-input-popover")),
+  inputPopover: /** @type {HTMLElement | null} */ (document.getElementById("input-popover")),
+  btnThemePopover: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-theme-popover")),
+  themePopover: /** @type {HTMLElement | null} */ (document.getElementById("theme-popover")),
   btnSettingsPopover: /** @type {HTMLButtonElement} */ (document.getElementById("btn-settings-popover")),
   settingsPopover: /** @type {HTMLElement} */ (document.getElementById("settings-popover")),
+  langPillsRow: /** @type {HTMLElement | null} */ (document.getElementById("lang-pills-row")),
   btnOpenOud: /** @type {HTMLButtonElement} */ (document.getElementById("btn-open-oud")),
   btnOpenFretlab: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-fretlab")),
   btnOpenHub: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-hub")),
@@ -688,15 +693,18 @@ function setActiveDrawerTab(tabId) {
   });
 }
 
-/** @param {"modal" | "tuning" | "settings" | "stage" | null} which */
+/** @param {"modal" | "tuning" | "input" | "theme" | "settings" | "stage" | null} which */
 function openPopover(which) {
   const list = [
     { id: "modal", btn: els.btnModalPopover, pop: els.modalPopover },
     { id: "tuning", btn: els.btnTuningPopover, pop: els.tuningPopover },
+    { id: "input", btn: els.btnInputPopover, pop: els.inputPopover },
+    { id: "theme", btn: els.btnThemePopover, pop: els.themePopover },
     { id: "settings", btn: els.btnSettingsPopover, pop: els.settingsPopover },
     { id: "stage", btn: els.btnStagePopover, pop: els.stagePopover }
   ];
   list.forEach((item) => {
+    if (!item.btn || !item.pop) return;
     const isOpen = item.id === which;
     item.pop.hidden = !isOpen;
     item.btn.setAttribute("aria-expanded", String(isOpen));
@@ -1246,6 +1254,13 @@ function populateThemeAndLangSelects() {
     els.selectLang.appendChild(opt);
   });
   els.selectLang.value = state.lang;
+  if (els.langPillsRow) {
+    els.langPillsRow.querySelectorAll("[data-set-lang]").forEach((btn) => {
+      const active = btn.getAttribute("data-set-lang") === state.lang;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
 }
 
 function applyTheme(themeId, shapeOverride = undefined) {
@@ -1274,6 +1289,13 @@ function applyTheme(themeId, shapeOverride = undefined) {
 function applyLanguage(lang) {
   state.lang = applyLangToDocument(lang);
   els.selectLang.value = state.lang;
+  if (els.langPillsRow) {
+    els.langPillsRow.querySelectorAll("[data-set-lang]").forEach((btn) => {
+      const active = btn.getAttribute("data-set-lang") === state.lang;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
   els.btnMicLabel.textContent = isPitchListening() ? tMelo(state.lang, "btnStop") : tMelo(state.lang, "btnListen");
   setButtonLabel(els.btnDrone, tMelo(state.lang, "btnDrone"));
   setButtonLabel(els.btnFreeze, canvasCtrl.isFrozen() ? tMelo(state.lang, "btnResume") : tMelo(state.lang, "btnFreeze"));
@@ -2292,6 +2314,31 @@ function bindEvents() {
   els.selectViewMode.addEventListener("change", updateCapsuleSummaries);
   els.selectTolerance.addEventListener("change", updateCapsuleSummaries);
 
+  if (els.btnInputPopover && els.inputPopover) {
+    els.btnInputPopover.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      openPopover(els.inputPopover.hidden ? "input" : null);
+    });
+  }
+
+  if (els.btnThemePopover && els.themePopover) {
+    els.btnThemePopover.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      openPopover(els.themePopover.hidden ? "theme" : null);
+    });
+  }
+
+  if (els.langPillsRow) {
+    els.langPillsRow.addEventListener("click", (ev) => {
+      const btn = ev.target instanceof Element ? ev.target.closest("[data-set-lang]") : null;
+      const code = btn?.getAttribute("data-set-lang");
+      if (code && els.selectLang) {
+        els.selectLang.value = code;
+        els.selectLang.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+  }
+
   els.btnSettingsPopover.addEventListener("click", (ev) => {
     ev.stopPropagation();
     setSettingsPopoverOpen(els.settingsPopover.hidden);
@@ -2302,6 +2349,8 @@ function bindEvents() {
     const insidePop =
       els.modalPopover.contains(t) || els.btnModalPopover.contains(t) ||
       els.tuningPopover.contains(t) || els.btnTuningPopover.contains(t) ||
+      Boolean(els.inputPopover?.contains(t) || els.btnInputPopover?.contains(t)) ||
+      Boolean(els.themePopover?.contains(t) || els.btnThemePopover?.contains(t)) ||
       els.settingsPopover.contains(t) || els.btnSettingsPopover.contains(t) ||
       els.stagePopover.contains(t) || els.btnStagePopover.contains(t);
     if (!insidePop) openPopover(null);
@@ -2451,6 +2500,13 @@ function bindEvents() {
   els.btnZenMode.addEventListener("click", () => {
     toggleZenMode();
   });
+
+  const btnMenuZen = document.getElementById("btn-menu-zen");
+  if (btnMenuZen) {
+    btnMenuZen.addEventListener("click", () => {
+      toggleZenMode();
+    });
+  }
 
   els.btnGenEdo.addEventListener("click", () => {
     const n = Number(els.selectEdoGen.value) || 19;
