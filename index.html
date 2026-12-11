@@ -263,7 +263,7 @@
         <section id="strobe-hud" aria-live="polite" aria-label="Leitura instantânea de entonação"></section>
 
         <!-- Faixa de Missão Ativa & Simulador "Ouvir & Ver" (Direção Pedagógica no Palco) -->
-        <section id="mission-hud" class="sayr-mission-hud" aria-label="Missão pedagógica ativa">
+        <section id="mission-hud" class="sayr-mission-hud is-collapsed" aria-label="Missão pedagógica ativa">
           <div class="sayr-mission-nav">
             <button type="button" id="btn-mission-prev" class="sayr-icon-btn sayr-icon-xs" title="Lição anterior" aria-label="Lição anterior">
               <svg class="sayr-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
@@ -288,7 +288,7 @@
             <button type="button" id="btn-mission-dossier" class="sayr-chip-btn" title="Abrir dossiê e trilha de 16 lições">
               <span class="sayr-btn-text">Dossiê</span>
             </button>
-            <button type="button" id="btn-mission-collapse" class="sayr-icon-btn sayr-icon-xs" aria-expanded="true" title="Recolher ou expandir barra de missão" aria-label="Recolher missão">
+            <button type="button" id="btn-mission-collapse" class="sayr-icon-btn sayr-icon-xs" aria-expanded="false" title="Recolher ou expandir barra de missão" aria-label="Recolher missão">
               <svg class="sayr-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15" /></svg>
             </button>
           </div>
@@ -312,12 +312,6 @@
                 <rect x="14" y="5" width="4" height="14" rx="1.2" />
               </svg>
               <span class="sayr-btn-text" data-i18n="btnFreeze">Congelar</span>
-            </button>
-            <button type="button" id="btn-ab-compare" class="sayr-pill-btn sayr-pill-ghost" title="Ouvir comparação A/B entre os dois sistemas ativos (atalho A)">
-              <span class="sayr-btn-text" data-i18n="btnAbCompare">Ouvir A/B</span>
-            </button>
-            <button type="button" id="btn-play-scale" class="sayr-pill-btn sayr-pill-ghost" title="Ouvir a escala completa (teclas 1–8 tocam cada grau)">
-              <span class="sayr-btn-text">Escala</span>
             </button>
           </div>
 
@@ -401,6 +395,14 @@
                   <small>Vista vertical, tolerância, guias e limpeza</small>
                 </div>
                 <div class="sayr-pop-grid">
+                  <div class="sayr-pop-actions" role="group" aria-label="Audição rápida">
+                    <button type="button" id="btn-ab-compare" class="sayr-pill-btn sayr-pill-xs" title="Ouvir comparação A/B entre os dois sistemas ativos (atalho A)">
+                      <span class="sayr-btn-text" data-i18n="btnAbCompare">Ouvir A/B</span>
+                    </button>
+                    <button type="button" id="btn-play-scale" class="sayr-pill-btn sayr-pill-xs" title="Ouvir a escala completa (teclas 1–8 tocam cada grau)">
+                      <span class="sayr-btn-text">Escala</span>
+                    </button>
+                  </div>
                   <label class="sayr-field-stack">
                     <span data-i18n="lblView">Vista Vertical</span>
                     <select id="select-view-mode" class="sayr-select" aria-label="Modo de visão vertical">

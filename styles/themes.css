@@ -341,7 +341,8 @@
    ========================================================================= */
 
 /* 1. FLUIDO (Liquid Glass Orgânico — Damasco, Cairo, Nilo, Bósforo) */
-:root[data-shape="pill_liquid"] {
+:root[data-shape="pill_liquid"] ,
+:root[data-shape="fluid"]  {
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
@@ -349,25 +350,30 @@
 }
 
 /* 2. FACETADO (Hardware Chanfrado em 45° — Bagdá, Isfahan, Samarqand, Fez) */
-:root[data-shape="chamfer_architectural"] {
+:root[data-shape="chamfer_architectural"] ,
+:root[data-shape="faceted"]  {
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-pill: 6px;
 }
 
-:root[data-shape="chamfer_architectural"] .sayr-strobe-hud {
+:root[data-shape="chamfer_architectural"] .sayr-strobe-hud ,
+:root[data-shape="faceted"] .sayr-strobe-hud  {
   clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
   border-radius: 0;
   border-color: var(--border-strong);
 }
 
-:root[data-shape="chamfer_architectural"] .sayr-glass-pod {
+:root[data-shape="chamfer_architectural"] .sayr-glass-pod ,
+:root[data-shape="faceted"] .sayr-glass-pod  {
   position: relative;
 }
 
 :root[data-shape="chamfer_architectural"] .sayr-glass-pod,
-:root[data-shape="chamfer_architectural"] .sayr-dock {
+:root[data-shape="faceted"] .sayr-glass-pod,
+:root[data-shape="chamfer_architectural"] .sayr-dock ,
+:root[data-shape="faceted"] .sayr-dock  {
   clip-path: none;
   border-radius: 0;
   background: none;
@@ -378,7 +384,9 @@
 }
 
 :root[data-shape="chamfer_architectural"] .sayr-glass-pod::before,
-:root[data-shape="chamfer_architectural"] .sayr-dock::before {
+:root[data-shape="faceted"] .sayr-glass-pod::before,
+:root[data-shape="chamfer_architectural"] .sayr-dock::before ,
+:root[data-shape="faceted"] .sayr-dock::before  {
   content: "";
   position: absolute;
   inset: 0;
@@ -392,17 +400,21 @@
 }
 
 :root[data-shape="chamfer_architectural"] .sayr-popover,
-:root[data-shape="chamfer_architectural"] .sayr-drawer {
+:root[data-shape="faceted"] .sayr-popover,
+:root[data-shape="chamfer_architectural"] .sayr-drawer ,
+:root[data-shape="faceted"] .sayr-drawer  {
   border-radius: 6px;
   box-shadow: inset 0 0 0 1px var(--border-subtle), var(--glass-shadow);
 }
 
-:root[data-shape="chamfer_architectural"] .sayr-hud-track {
+:root[data-shape="chamfer_architectural"] .sayr-hud-track ,
+:root[data-shape="faceted"] .sayr-hud-track  {
   border-radius: 3px;
 }
 
 /* 3. EDITORIAL (Manuscrito Iluminado & Tipografia Serifada — Istambul, Tezhip, Andalus, Córdoba) */
-:root[data-shape="arch_editorial"] {
+:root[data-shape="arch_editorial"] ,
+:root[data-shape="editorial"]  {
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -411,23 +423,32 @@
 }
 
 :root[data-shape="arch_editorial"] .sayr-brand strong,
+:root[data-shape="editorial"] .sayr-brand strong,
 :root[data-shape="arch_editorial"] .sayr-hud-note-main,
+:root[data-shape="editorial"] .sayr-hud-note-main,
 :root[data-shape="arch_editorial"] #modal-pill-summary,
+:root[data-shape="editorial"] #modal-pill-summary,
 :root[data-shape="arch_editorial"] .sayr-card-head h2,
-:root[data-shape="arch_editorial"] .sayr-guide-title {
+:root[data-shape="editorial"] .sayr-card-head h2,
+:root[data-shape="arch_editorial"] .sayr-guide-title ,
+:root[data-shape="editorial"] .sayr-guide-title  {
   font-family: var(--font-display);
   letter-spacing: 0.01em;
 }
 
 :root[data-shape="arch_editorial"] .sayr-glass-pod,
+:root[data-shape="editorial"] .sayr-glass-pod,
 :root[data-shape="arch_editorial"] .sayr-dock,
-:root[data-shape="arch_editorial"] .sayr-strobe-hud {
+:root[data-shape="editorial"] .sayr-dock,
+:root[data-shape="arch_editorial"] .sayr-strobe-hud ,
+:root[data-shape="editorial"] .sayr-strobe-hud  {
   border: 1px solid var(--border-strong);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bg-primary) 55%, transparent), inset 0 0 0 3px var(--border-subtle), var(--glass-shadow);
 }
 
 /* 4. MONOLITO (Galeria Contemporânea / Osciloscópio Suíço — Chiaroscuro, Alepo, Kufic, Levante) */
-:root[data-shape="monolith_swiss"] {
+:root[data-shape="monolith_swiss"] ,
+:root[data-shape="monolith"]  {
   --radius-sm: 2px;
   --radius-md: 3px;
   --radius-lg: 4px;
@@ -435,18 +456,26 @@
 }
 
 :root[data-shape="monolith_swiss"] .sayr-glass-pod,
+:root[data-shape="monolith"] .sayr-glass-pod,
 :root[data-shape="monolith_swiss"] .sayr-dock,
+:root[data-shape="monolith"] .sayr-dock,
 :root[data-shape="monolith_swiss"] .sayr-strobe-hud,
+:root[data-shape="monolith"] .sayr-strobe-hud,
 :root[data-shape="monolith_swiss"] .sayr-popover,
-:root[data-shape="monolith_swiss"] .sayr-drawer {
+:root[data-shape="monolith"] .sayr-popover,
+:root[data-shape="monolith_swiss"] .sayr-drawer ,
+:root[data-shape="monolith"] .sayr-drawer  {
   border: 1px solid var(--border-strong);
   background: var(--glass-bg-strong);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
 :root[data-shape="monolith_swiss"] .sayr-brand strong,
+:root[data-shape="monolith"] .sayr-brand strong,
 :root[data-shape="monolith_swiss"] .sayr-seg-btn,
-:root[data-shape="monolith_swiss"] .sayr-tab {
+:root[data-shape="monolith"] .sayr-seg-btn,
+:root[data-shape="monolith_swiss"] .sayr-tab ,
+:root[data-shape="monolith"] .sayr-tab  {
   font-family: var(--font-mono);
   text-transform: uppercase;
   font-size: 11px;
@@ -454,43 +483,52 @@
 }
 
 /* INTEGRAÇÃO DA FAIXA DE MISSÃO NAS 4 ARQUITETURAS DE FORMA */
-:root[data-shape="chamfer_architectural"] .sayr-mission-hud {
+:root[data-shape="chamfer_architectural"] .sayr-mission-hud ,
+:root[data-shape="faceted"] .sayr-mission-hud  {
   clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
   border-radius: 0;
   border-color: var(--border-strong);
 }
 
-:root[data-shape="arch_editorial"] .sayr-mission-hud {
+:root[data-shape="arch_editorial"] .sayr-mission-hud ,
+:root[data-shape="editorial"] .sayr-mission-hud  {
   border: 1px solid var(--border-strong);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bg-primary) 55%, transparent), inset 0 0 0 3px var(--border-subtle), var(--glass-shadow);
 }
 
 :root[data-shape="arch_editorial"] #mission-title,
-:root[data-shape="arch_editorial"] .sayr-dossier-title {
+:root[data-shape="editorial"] #mission-title,
+:root[data-shape="arch_editorial"] .sayr-dossier-title ,
+:root[data-shape="editorial"] .sayr-dossier-title  {
   font-family: var(--font-display);
 }
 
-:root[data-shape="monolith_swiss"] .sayr-mission-hud {
+:root[data-shape="monolith_swiss"] .sayr-mission-hud ,
+:root[data-shape="monolith"] .sayr-mission-hud  {
   border: 1px solid var(--border-strong);
   background: var(--glass-bg-strong);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
 /* INTEGRAÇÃO DO CARTÃO DE VEREDITO NAS 4 ARQUITETURAS DE FORMA */
-:root[data-shape="chamfer_architectural"] .sayr-verdict-card {
+:root[data-shape="chamfer_architectural"] .sayr-verdict-card ,
+:root[data-shape="faceted"] .sayr-verdict-card  {
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px var(--border-subtle), var(--glass-shadow);
 }
 
-:root[data-shape="arch_editorial"] .sayr-verdict-card {
+:root[data-shape="arch_editorial"] .sayr-verdict-card ,
+:root[data-shape="editorial"] .sayr-verdict-card  {
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bg-primary) 55%, transparent), inset 0 0 0 3px var(--border-subtle), var(--glass-shadow);
 }
 
-:root[data-shape="arch_editorial"] #verdict-headline {
+:root[data-shape="arch_editorial"] #verdict-headline ,
+:root[data-shape="editorial"] #verdict-headline  {
   font-family: var(--font-display);
 }
 
-:root[data-shape="monolith_swiss"] .sayr-verdict-card {
+:root[data-shape="monolith_swiss"] .sayr-verdict-card ,
+:root[data-shape="monolith"] .sayr-verdict-card  {
   border-radius: 3px;
   background: var(--glass-bg-strong);
 }

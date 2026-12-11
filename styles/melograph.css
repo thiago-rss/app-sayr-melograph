@@ -1526,3 +1526,112 @@ input[type="range"]::-moz-range-thumb {
   .sayr-guide-nav { border-inline-end: none; border-bottom: 1px solid var(--border-subtle); flex-direction: row; overflow-x: auto; }
   .sayr-guide-nav-btn { min-width: 170px; }
 }
+
+/* === SAYR_MELOGRAPH_ATELIER_SCULPTURAL_V4 === */
+/* Estrobo contextual: filete silencioso quando ocioso; expande com destaque ao ouvir/tocar */
+.sayr-strobe-hud {
+  transition: padding 180ms ease, opacity 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.sayr-strobe-hud[data-state="idle"] {
+  padding: 4px 12px;
+  min-height: 28px;
+  gap: 10px;
+  opacity: 0.72;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.sayr-strobe-hud[data-state="idle"]:hover {
+  opacity: 0.96;
+}
+
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-note-main {
+  display: none;
+}
+
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-dir-badge,
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-scale,
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-readouts {
+  display: none;
+}
+
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-degree-meta {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  opacity: 0.78;
+}
+
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-meter-wrap {
+  min-width: 140px;
+  max-width: 200px;
+}
+
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-track {
+  height: 6px;
+}
+
+/* Missão pedagógica em pílula compacta quando recolhida (libera o palco) */
+.sayr-mission-hud {
+  top: 94px;
+  max-width: min(760px, calc(100vw - 32px));
+  transition: top 180ms ease, padding 180ms ease, opacity 180ms ease;
+}
+
+.sayr-strobe-hud[data-state="idle"] + .sayr-mission-hud {
+  top: 92px;
+}
+
+.sayr-mission-hud.is-collapsed {
+  padding: 4px 10px;
+  gap: 8px;
+  opacity: 0.86;
+}
+
+.sayr-mission-hud.is-collapsed:hover {
+  opacity: 1;
+}
+
+.sayr-mission-hud.is-collapsed #btn-mission-prev,
+.sayr-mission-hud.is-collapsed #btn-mission-next,
+.sayr-mission-hud.is-collapsed #mission-objective,
+.sayr-mission-hud.is-collapsed #btn-mission-practice,
+.sayr-mission-hud.is-collapsed #btn-mission-dossier {
+  display: none;
+}
+
+.sayr-mission-hud.is-collapsed .sayr-mission-copy {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.sayr-mission-hud.is-collapsed #mission-title {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sayr-mission-hud.is-collapsed #btn-mission-collapse svg {
+  transform: rotate(180deg);
+}
+
+/* Dock inferior mais calmo e leve (mesma contenção do Oud Visualizer e FretLab) */
+.sayr-dock {
+  padding: 4px 8px;
+  gap: 6px;
+  opacity: 0.92;
+  transition: opacity 160ms ease, box-shadow 160ms ease;
+}
+
+.sayr-dock:hover,
+.sayr-dock:focus-within {
+  opacity: 1;
+}
+
+@media (max-width: 959px) {
+  .sayr-mission-hud,
+  .sayr-strobe-hud[data-state="idle"] + .sayr-mission-hud {
+    top: auto;
+    max-width: calc(100vw - 16px);
+  }
+}
+/* === /SAYR_MELOGRAPH_ATELIER_SCULPTURAL_V4 === */

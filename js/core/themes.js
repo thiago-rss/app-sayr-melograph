@@ -4,6 +4,7 @@
  */
 
 export const THEME_STORAGE_KEY = "sayr_melo_theme_v1";
+export const THEME_PALETTE_STORAGE_KEY = "sayr_theme_palette_v1";
 
 /**
  * @typedef {"pill_liquid" | "chamfer_architectural" | "arch_editorial" | "monolith_swiss"} SayrShapeSystem
@@ -466,7 +467,7 @@ export function getThemeById(id) {
 
 export function loadSavedThemeId() {
   try {
-    const saved = typeof window !== "undefined" ? window.localStorage?.getItem(THEME_STORAGE_KEY) : null;
+    const saved = typeof window !== "undefined" ? (window.localStorage?.getItem(THEME_PALETTE_STORAGE_KEY) || window.localStorage?.getItem(THEME_STORAGE_KEY)) : null;
     if (saved && SAYR_THEMES.some((t) => t.id === saved)) return saved;
   } catch {}
   return SAYR_THEMES[0].id;
@@ -488,6 +489,9 @@ export function applyThemeToDocument(id) {
   }
   try {
     window.localStorage?.setItem(THEME_STORAGE_KEY, theme.id);
+    window.localStorage?.setItem(THEME_PALETTE_STORAGE_KEY, theme.id);
   } catch {}
   return theme;
 }
+
+export const THEMES = SAYR_THEMES;

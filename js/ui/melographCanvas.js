@@ -1,7 +1,7 @@
 // @ts-check
 import { formatSignedNumber } from "../core/tuningComparator.js";
 import { getThemeById } from "../core/themes.js";
-import { drawThemeArtisticStage, traceThemedKeyPath, traceThemedNode } from "./themeMotifs.js";
+import { drawThemeArtisticStage, drawSculpturalDegreeJewel, traceThemedKeyPath, traceThemedNode } from "./themeMotifs.js";
 import { drawPolarAstrolabe } from "./polarAstrolabeRenderer.js";
 import {
   computeJazbDeflection,
@@ -332,100 +332,6 @@ export function createMelographCanvasController(canvasEl, options = {}) {
 
     const activeTheme = getThemeById(typeof document !== "undefined" ? (document.documentElement.dataset.theme || "damascus_oud") : "damascus_oud");
     drawThemeArtisticStage(ctx, { width, height, pads, plotW, plotH, theme: activeTheme, nowTs, smoothEnergy });
-    if (false) { // legado substituido por drawThemeArtisticStage
-    const gx1 = pads.left + plotW * (0.42 + Math.sin(t) * 0.07);
-    const gy1 = pads.top + plotH * (0.66 + Math.cos(t * 0.8) * 0.05);
-    const gr1 = Math.max(plotW, plotH) * (0.54 + smoothEnergy * 0.08);
-    const g1 = ctx.createRadialGradient(gx1, gy1, 8, gx1, gy1, gr1);
-    g1.addColorStop(0, hexWithAlpha(palette.accent, (isLight ? 0.14 : 0.12) + energyBoost));
-    g1.addColorStop(0.5, hexWithAlpha(palette.accent, isLight ? 0.038 : 0.028));
-    g1.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g1;
-    ctx.fillRect(0, 0, width, height);
-
-    const gx2 = pads.left + plotW * (0.64 + Math.cos(t * 0.72) * 0.07);
-    const gy2 = pads.top + plotH * (0.32 + Math.sin(t * 0.65) * 0.06);
-    const gr2 = Math.max(plotW, plotH) * 0.46;
-    const g2 = ctx.createRadialGradient(gx2, gy2, 8, gx2, gy2, gr2);
-    g2.addColorStop(0, hexWithAlpha(palette.micro, (isLight ? 0.11 : 0.10) + energyBoost * 0.7));
-    g2.addColorStop(0.5, hexWithAlpha(palette.compare, isLight ? 0.025 : 0.022));
-    g2.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g2;
-    ctx.fillRect(0, 0, width, height);
-
-    // 2. Brilho especular diagonal de vidro fumê
-    const sheen = ctx.createLinearGradient(0, 0, width * 0.85, height * 0.72);
-    if (isLight) {
-      sheen.addColorStop(0, "rgba(255, 255, 255, 0.36)");
-      sheen.addColorStop(0.32, "rgba(255, 255, 255, 0.05)");
-      sheen.addColorStop(1, "rgba(24, 18, 12, 0.055)");
-    } else {
-      sheen.addColorStop(0, "rgba(255, 255, 255, 0.038)");
-      sheen.addColorStop(0.3, "rgba(255, 255, 255, 0.008)");
-      sheen.addColorStop(1, "rgba(0, 0, 0, 0.34)");
-    }
-    ctx.fillStyle = sheen;
-    ctx.fillRect(0, 0, width, height);
-
-    // 3. Roseta Octagrama Sadaf gravada no espelho central
-    const cx = pads.left + plotW * 0.5;
-    const cy = pads.top + plotH * 0.5;
-    const r = Math.min(plotW, plotH) * (0.30 + smoothEnergy * 0.014);
-    if (r > 52) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      const breath = 0.078 + Math.sin(t * 2.0) * 0.015 + smoothEnergy * 0.08;
-
-      const halo = ctx.createRadialGradient(0, 0, r * 0.12, 0, 0, r * 1.12);
-      halo.addColorStop(0, hexWithAlpha(palette.accent, isLight ? 0.06 : 0.055 + smoothEnergy * 0.045));
-      halo.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 1.12, 0, Math.PI * 2);
-      ctx.fill();
-
-      const etchGrad = ctx.createLinearGradient(-r, -r, r, r);
-      etchGrad.addColorStop(0, hexWithAlpha(palette.accent, breath * 1.55));
-      etchGrad.addColorStop(0.5, hexWithAlpha(palette.text, breath * 0.55));
-      etchGrad.addColorStop(1, hexWithAlpha(palette.micro, breath * 1.25));
-      ctx.strokeStyle = etchGrad;
-      ctx.lineWidth = 1.15;
-
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.save();
-      ctx.setLineDash([2.2, 6]);
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.89, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      const rotDrift = Math.sin(t * 0.38) * 0.035;
-      const side = r * 1.18;
-      for (let i = 0; i < 2; i++) {
-        ctx.save();
-        ctx.rotate((i * Math.PI) / 4 + rotDrift);
-        traceRoundedRect(ctx, -side / 2, -side / 2, side, side, 8);
-        ctx.stroke();
-        ctx.restore();
-      }
-      const innerSide = r * 0.56;
-      for (let i = 0; i < 2; i++) {
-        ctx.save();
-        ctx.rotate((i * Math.PI) / 4 + Math.PI / 8 - rotDrift);
-        traceRoundedRect(ctx, -innerSide / 2, -innerSide / 2, innerSide, innerSide, 4);
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    } // fim legado
     // 4. Trilho de ancoragem esquerdo & Régua Vernier óptica direita
     const vFade = ctx.createLinearGradient(0, pads.top - 14, 0, pads.top + plotH + 14);
     vFade.addColorStop(0, "rgba(255,255,255,0)");
@@ -696,100 +602,76 @@ export function createMelographCanvasController(canvasEl, options = {}) {
         }
         ctx.restore();
 
-        // --- EIXO ESQUERDO: TECLADO ÓPTICO UNIFICADO (ZERO TEXTO SOLTO) ---
+        // --- EIXO ESQUERDO: JOALHERIA EM 3 CAMADAS SOBRE O CABEÇOTE ESCULTÓRICO ---
         const degNum = oct === 1 && deg.modQ === 0 ? "8" : String(deg.degree).replace(/-$/, "");
         const cleanNote = formatCleanNoteLabel(deg.label);
-        const keyW = pads.left - 24;
-        const keyH = (isQarar || deg.micro || isCallTarget) ? 26 : 22;
+        const keyW = pads.left - 28;
+        const keyH = (isQarar || deg.micro || isCallTarget) ? 24 : 20;
         const keyX = 12;
         const keyY = y - keyH / 2;
         const prominent = isQarar || deg.micro || isCallTarget || isHovered || exEnv > 0.08;
-
         const activeShape = getActiveShape();
+
         ctx.save();
-        traceThemedKeyPath(ctx, activeShape, keyX, keyY, keyW, keyH);
+        // Apenas Qarar, Microtons ou graus ativos/hover recebem filete translúcido; diatônicos flutuam limpos sobre o cabeçote
         if (prominent) {
-          const glassFill = ctx.createLinearGradient(keyX, keyY, keyX, keyY + keyH);
-          if (isLight) {
-            glassFill.addColorStop(0, "rgba(255, 255, 255, 0.92)");
-            glassFill.addColorStop(1, hexWithAlpha(baseCol, 0.16));
-          } else {
-            glassFill.addColorStop(0, "rgba(255, 255, 255, 0.11)");
-            glassFill.addColorStop(0.55, hexWithAlpha(baseCol, 0.14 + exEnv * 0.2));
-            glassFill.addColorStop(1, "rgba(0, 0, 0, 0.28)");
+          traceThemedKeyPath(ctx, activeShape, keyX, keyY, keyW, keyH);
+          ctx.fillStyle = isLight
+            ? hexWithAlpha(baseCol, isQarar ? 0.11 : 0.09)
+            : hexWithAlpha(baseCol, isQarar ? 0.14 : 0.12);
+          ctx.fill();
+          ctx.strokeStyle = hexWithAlpha(baseCol, 0.42 + exEnv * 0.42);
+          ctx.lineWidth = 0.95;
+          ctx.stroke();
+
+          if (activeShape === "monolith_swiss" || activeShape === "monolith") {
+            ctx.fillStyle = baseCol;
+            ctx.fillRect(keyX, keyY + 3, 2, keyH - 6);
           }
-          ctx.fillStyle = glassFill;
-          ctx.fill();
-          ctx.strokeStyle = hexWithAlpha(baseCol, 0.52 + exEnv * 0.42);
-          ctx.lineWidth = 1;
-          ctx.stroke();
-
-          // Brilho especular superior
-          ctx.beginPath();
-          ctx.strokeStyle = isLight ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.26)";
-          ctx.lineWidth = 0.9;
-          ctx.moveTo(keyX + 12, keyY + 1);
-          ctx.lineTo(keyX + keyW - 12, keyY + 1);
-          ctx.stroke();
-        } else {
-          // Cápsula Ghost Glass nos graus diatônicos (coerência visual com leveza)
-          ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.34)" : "rgba(255, 255, 255, 0.028)";
-          ctx.fill();
-          ctx.strokeStyle = isLight ? "rgba(0, 0, 0, 0.08)" : "rgba(255, 255, 255, 0.075)";
-          ctx.lineWidth = 0.85;
-          ctx.stroke();
         }
 
-        if (activeShape === "monolith_swiss" && prominent) {
-          ctx.fillStyle = baseCol;
-          ctx.fillRect(keyX, keyY + 3, 2.5, keyH - 6);
-        }
+        // Joalheria de grau ancorada na ponte esquerda (Qarar octógono, Micro Sadaf, Ghammaz duplo anel, Fixo ponto)
+        const jewelKind = isQarar ? "QARAR" : (deg.micro ? "MICRO" : (isGhammaz ? "GHAMMAZ" : "FIXED"));
+        const jewelR = isQarar ? 5.8 : (deg.micro ? 4.9 : (isGhammaz ? 4.3 : (isHovered || isCallTarget ? 3.4 : 2.3)));
+        const jewelCol = (isCallTarget || exEnv > 0.15)
+          ? palette.ok
+          : (prominent || isGhammaz ? baseCol : hexWithAlpha(palette.muted, 0.56));
+        drawSculpturalDegreeJewel(ctx, jewelKind, activeShape, plotLeft + 0.5, y, jewelR, jewelCol, palette.bg, isLight);
 
-        // Pino de ancoragem coerente com a forma do tema
-        ctx.fillStyle = prominent ? baseCol : hexWithAlpha(palette.muted, 0.48);
-        if (isQarar || deg.micro) {
-          traceThemedNode(ctx, activeShape, plotLeft + 0.5, y, prominent ? 3.2 : 2.2);
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.arc(plotLeft + 0.5, y, 1.9, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Hierarquia tipográfica interna da tecla: grau discreto à esquerda · nota limpa em destaque
+        // Tipografia editorial limpa no cabeçote
         ctx.textBaseline = "middle";
-        ctx.font = "600 9.5px ui-monospace, SFMono-Regular, monospace";
+        ctx.font = "600 9px ui-monospace, SFMono-Regular, monospace";
         ctx.textAlign = "left";
-        ctx.fillStyle = prominent ? hexWithAlpha(baseCol, 0.82) : hexWithAlpha(palette.muted, 0.65);
-        ctx.fillText(degNum + "º", keyX + 11, y + 0.5);
+        ctx.fillStyle = prominent ? hexWithAlpha(baseCol, 0.84) : hexWithAlpha(palette.muted, 0.56);
+        ctx.fillText(degNum + "º", keyX + 9, y + 0.5);
 
-        const keyFontFamily = activeShape === "arch_editorial" ? "Georgia, serif" : (activeShape === "monolith_swiss" ? "ui-monospace, monospace" : "system-ui, sans-serif");
-        ctx.font = (prominent ? "700 12px " : "600 11px ") + keyFontFamily;
+        const keyFontFamily = (activeShape === "arch_editorial" || activeShape === "editorial")
+          ? "Georgia, serif"
+          : ((activeShape === "monolith_swiss" || activeShape === "monolith") ? "ui-monospace, monospace" : "system-ui, sans-serif");
+        ctx.font = (prominent ? "700 12px " : (isGhammaz ? "650 11.2px " : "500 10.6px ")) + keyFontFamily;
         ctx.textAlign = "right";
         ctx.fillStyle = prominent
           ? (isCallTarget || exEnv > 0.15 ? palette.ok : (isQarar ? palette.accent : (deg.micro ? palette.micro : palette.text)))
-          : hexWithAlpha(palette.text, 0.78);
-        const noteRightX = keyX + keyW - (octTag ? 21 : 11);
+          : hexWithAlpha(palette.text, isGhammaz ? 0.84 : 0.62);
+        const noteRightX = keyX + keyW - (octTag ? 20 : 8);
         ctx.fillText(cleanNote, noteRightX, y + 0.5);
 
         if (octTag) {
-          ctx.font = "600 8.5px ui-monospace, SFMono-Regular, monospace";
-          ctx.fillStyle = hexWithAlpha(palette.muted, 0.72);
-          ctx.fillText(octTag, keyX + keyW - 9, y - 3);
+          ctx.font = "600 8px ui-monospace, SFMono-Regular, monospace";
+          ctx.fillStyle = hexWithAlpha(palette.muted, 0.66);
+          ctx.fillText(octTag, keyX + keyW - 7, y - 3);
         }
         ctx.restore();
 
-        // --- EIXO DIREITO: VERNIER ÓPTICO + CALIPER COMPARATIVO ---
+        // --- EIXO DIREITO: VERNIER INTEGRADO AO CORPO RESSONADOR + CALIPER LIMPO ---
         ctx.save();
-        // Traço de registro longo no vernier
-        ctx.strokeStyle = prominent ? hexWithAlpha(baseCol, 0.8) : hexWithAlpha(palette.muted, 0.45);
-        ctx.lineWidth = prominent ? 1.4 : 1;
+        ctx.strokeStyle = prominent ? hexWithAlpha(baseCol, 0.72) : hexWithAlpha(palette.muted, 0.34);
+        ctx.lineWidth = prominent ? 1.3 : 0.85;
         ctx.beginPath();
         ctx.moveTo(plotRight, y);
-        ctx.lineTo(plotRight + 10, y);
+        ctx.lineTo(plotRight + (prominent ? 10 : 6), y);
         ctx.stroke();
 
-        // Tipografia hierárquica do valor primário (ex: 342 + ¢ menor, ou 17 + H)
         const is53 = grid.primaryProfileId === "ottoman_53tet";
         const valStr = is53 ? deg.primaryKomas53.toFixed(0) : String(Math.round(deg.primaryModCents));
         const unitStr = is53 ? "H" : "¢";
@@ -797,61 +679,45 @@ export function createMelographCanvasController(canvasEl, options = {}) {
         ctx.textBaseline = "middle";
         ctx.textAlign = "right";
         ctx.font = prominent
-          ? "700 11px ui-monospace, SFMono-Regular, monospace"
-          : "500 10px ui-monospace, SFMono-Regular, monospace";
-        ctx.fillStyle = prominent ? baseCol : hexWithAlpha(palette.muted, 0.74);
-        ctx.fillText(valStr, plotRight + 46, y + 0.5);
+          ? "700 10.5px ui-monospace, SFMono-Regular, monospace"
+          : "500 9.5px ui-monospace, SFMono-Regular, monospace";
+        ctx.fillStyle = prominent ? baseCol : hexWithAlpha(palette.muted, 0.66);
+        ctx.fillText(valStr, plotRight + 44, y + 0.5);
 
         ctx.textAlign = "left";
-        ctx.font = "600 8.5px ui-monospace, SFMono-Regular, monospace";
-        ctx.fillStyle = hexWithAlpha(palette.muted, 0.58);
-        ctx.fillText(unitStr, plotRight + 48, y + 0.5);
+        ctx.font = "600 8px ui-monospace, SFMono-Regular, monospace";
+        ctx.fillStyle = hexWithAlpha(palette.muted, 0.52);
+        ctx.fillText(unitStr, plotRight + 46, y + 0.5);
 
-        // Caliper Comparativo (Colchete técnico entre a linha primária e a linha comparativa + chip delta)
+        // Caliper comparativo silencioso (filete técnico + leitura limpa sem caixinhas azuis pesadas)
         if (cy !== null) {
           const deltaVal = -(deg.deltaCompareCents || 0);
           const absDelta = Math.abs(deltaVal);
-          // Mostra caliper completo quando o delta é relevante (>= 4¢) ou no modo Zoom
           if (absDelta >= 4 || viewMode === "MICRO_ZOOM") {
-            const brX = plotRight + 62;
-            const yTop = Math.min(y, cy);
-            const yBot = Math.max(y, cy);
-            const midY = (yTop + yBot) / 2;
+            const brX = plotRight + 60;
+            const midY = (Math.min(y, cy) + Math.max(y, cy)) / 2;
 
-            // Colchete vertical ligando primário <-> comparativo
-            ctx.strokeStyle = hexWithAlpha(palette.compare, 0.72);
-            ctx.lineWidth = 1.1;
+            ctx.strokeStyle = hexWithAlpha(palette.compare, 0.62);
+            ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(brX - 4, y);
+            ctx.moveTo(brX - 3, y);
             ctx.lineTo(brX, y);
             ctx.lineTo(brX, cy);
-            ctx.lineTo(brX - 4, cy);
+            ctx.lineTo(brX - 3, cy);
             ctx.stroke();
 
-            // Evita colisão vertical entre chips vizinhos
             let chipY = midY;
-            if (usedRightChipYs.some((uy) => Math.abs(uy - chipY) < 16)) {
+            if (usedRightChipYs.some((uy) => Math.abs(uy - chipY) < 14)) {
               chipY = cy < y ? cy - 2 : cy + 2;
             }
             usedRightChipYs.push(chipY);
 
             const chipTxt = formatSignedNumber(deltaVal, 0) + "¢";
-            ctx.font = "700 9px ui-monospace, SFMono-Regular, monospace";
-            const chipW = Math.max(34, ctx.measureText(chipTxt).width + 10);
-            const chipH = 15;
-            const chipX = brX + 5;
-
-            traceRoundedRect(ctx, chipX, chipY - chipH / 2, chipW, chipH, 7.5);
-            ctx.fillStyle = hexWithAlpha(palette.compare, isLight ? 0.14 : 0.16);
-            ctx.fill();
-            ctx.strokeStyle = hexWithAlpha(palette.compare, 0.48);
-            ctx.lineWidth = 0.9;
-            ctx.stroke();
-
+            ctx.font = "600 9px ui-monospace, SFMono-Regular, monospace";
             ctx.fillStyle = palette.compare;
-            ctx.textAlign = "center";
+            ctx.textAlign = "left";
             ctx.textBaseline = "middle";
-            ctx.fillText(chipTxt, chipX + chipW / 2, chipY + 0.5);
+            ctx.fillText(chipTxt, brX + 5, chipY + 0.5);
           }
         }
         ctx.restore();
