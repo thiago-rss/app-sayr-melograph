@@ -44,7 +44,9 @@ export function encodeSessionHash(state) {
     i: sanitizeTextField(String(state?.instrumentProfileId || "oud"), 32),
     tol: Math.max(5, Math.min(12, Math.round(Number(state?.toleranceCents) || 8))),
     th: sanitizeTextField(String(state?.themeId || "damascus_oud"), 32),
-    l: sanitizeTextField(String(state?.lang || "pt"), 4)
+    arch: sanitizeTextField(String(state?.arch || ""), 24) || undefined,
+    l: sanitizeTextField(String(state?.lang || "pt"), 4),
+    lang: sanitizeTextField(String(state?.lang || "pt"), 4)
   };
   return "#s=" + toBase64Url(JSON.stringify(payload));
 }
@@ -73,9 +75,23 @@ export function decodeSessionHash(hashStr) {
     const a4Num = Number(raw.a ?? raw.a4Hz);
     const tolNum = Number(raw.tol ?? raw.toleranceCents);
 
+    const rawI = sanitizeTextField(String(raw.i ?? ""), 48);
+    const iLooksLikeEntity = /^(maqam_|jins_|scale_)/.test(rawI);
+    const resolvedEntity = sanitizeTextField(
+      String(raw.e ?? raw.entityId ?? raw.s ?? (iLooksLikeEntity ? rawI : "")),
+      48
+    ) || null;
+    const resolvedInstrument = !iLooksLikeEntity
+      ? (sanitizeTextField(String(raw.i ?? raw.instrumentProfileId ?? ""), 32) || null)
+      : null;
+    const rawArch = sanitizeTextField(String(raw.arch ?? ""), 24);
+    const arch = /^(fluid|faceted|editorial|monolith|pill_liquid|chamfer_architectural|arch_editorial|monolith_swiss)$/.test(rawArch)
+      ? rawArch
+      : null;
+
     return {
       mode,
-      entityId: sanitizeTextField(String(raw.e ?? raw.entityId ?? ""), 48) || null,
+      entityId: resolvedEntity,
       rootQ: Number.isFinite(rootNum) ? ((Math.trunc(rootNum) % 24) + 24) % 24 : null,
       jinsFilter,
       temperamentId: sanitizeTextField(String(raw.t ?? raw.temperamentId ?? ""), 32) || null,
@@ -83,10 +99,11 @@ export function decodeSessionHash(hashStr) {
         ? (sanitizeTextField(String(raw.c), 32) || null)
         : undefined,
       a4Hz: Number.isFinite(a4Num) ? Math.max(415, Math.min(446, Math.round(a4Num))) : null,
-      instrumentProfileId: sanitizeTextField(String(raw.i ?? raw.instrumentProfileId ?? ""), 32) || null,
+      instrumentProfileId: resolvedInstrument,
       toleranceCents: Number.isFinite(tolNum) ? Math.max(5, Math.min(12, Math.round(tolNum))) : null,
       themeId: sanitizeTextField(String(raw.th ?? raw.theme ?? ""), 32) || null,
-      lang: sanitizeTextField(String(raw.l ?? raw.lang ?? ""), 4) || null
+      arch,
+      lang: sanitizeTextField(String(raw.lang ?? raw.l ?? ""), 4) || null
     };
   } catch {
     return null;

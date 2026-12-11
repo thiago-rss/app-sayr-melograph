@@ -38,8 +38,12 @@ import {
 import { createExpressiveAnalyzer } from "./core/expressiveAnalyzer.js";
 import { createTakeRecorder } from "./audio/takeRecorder.js";
 import {
+  ARCHITECTURES,
   SAYR_THEMES,
   loadSavedThemeId,
+  loadSavedShapeOverride,
+  saveShapeOverride,
+  toCanonicalArchId,
   applyThemeToDocument
 } from "./core/themes.js";
 import {
@@ -54,7 +58,7 @@ import {
 } from "./core/stateCodec.js";
 import { createCommandPalette } from "./ui/commandPalette.js";
 import { createGuideModalView } from "./ui/guideModalView.js";
-import { buildMiniMotifSvg } from "./ui/themeMotifs.js";
+import { buildMiniMotifSvg, buildBrandMedallionSvg } from "./ui/themeMotifs.js";
 import {
   FOCUS_TRACKS,
   CURRICULUM_MODULES,
@@ -234,6 +238,9 @@ const els = {
   comparisonTableBody: /** @type {HTMLElement} */ (document.getElementById("comparison-table-body")),
   selectTheme: /** @type {HTMLSelectElement} */ (document.getElementById("select-theme")),
   themeSwatchGrid: /** @type {HTMLElement} */ (document.getElementById("theme-swatch-grid")),
+  brandMedallion: /** @type {HTMLElement | null} */ (document.getElementById("brand-medallion")),
+  themeShapeBar: /** @type {HTMLElement | null} */ (document.getElementById("theme-shape-bar")),
+  btnThemeCycle: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-theme-cycle")),
   selectLang: /** @type {HTMLSelectElement} */ (document.getElementById("select-lang")),
   btnShareLink: /** @type {HTMLButtonElement} */ (document.getElementById("btn-share-link")),
   btnCmdK: /** @type {HTMLButtonElement} */ (document.getElementById("btn-cmd-k")),
@@ -260,6 +267,8 @@ const els = {
   btnSettingsPopover: /** @type {HTMLButtonElement} */ (document.getElementById("btn-settings-popover")),
   settingsPopover: /** @type {HTMLElement} */ (document.getElementById("settings-popover")),
   btnOpenOud: /** @type {HTMLButtonElement} */ (document.getElementById("btn-open-oud")),
+  btnOpenFretlab: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-fretlab")),
+  btnOpenHub: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-hub")),
   contextTipText: /** @type {HTMLElement} */ (document.getElementById("context-tip-text")),
   btnContextGuide: /** @type {HTMLButtonElement} */ (document.getElementById("btn-context-guide")),
   tabBtnAnalysis: /** @type {HTMLButtonElement} */ (document.getElementById("tab-btn-analysis")),
@@ -648,6 +657,8 @@ let cmdPalette = null;
 let guideModal = null;
 
 const OUD_VISUALIZER_URL = "https://thiago-rss.github.io/app-oud-visualizer/";
+const SAYR_FRETLAB_URL = "https://thiago-rss.github.io/app-sayr-fretlab/";
+const SAYR_HUB_PORTAL_URL = "https://thiago-rss.github.io/app-sayr-fretlab/hub.html";
 
 const wakeLock = createWakeLockGuard((locked) => {
   els.wakeLockBadge.textContent = locked ? "Tela: Ativa" : "Tela: Auto";
@@ -1145,7 +1156,32 @@ function populateThemeAndLangSelects() {
   const grpLight = document.createElement("optgroup");
   grpLight.label = "Claros (8)";
   els.themeSwatchGrid.replaceChildren();
-  SAYR_THEMES.forEach((th) => {
+
+  if (els.themeShapeBar) {
+    els.themeShapeBar.replaceChildren();
+    ARCHITECTURES.forEach((arch) => {
+      const sb = document.createElement("button");
+      sb.type = "button";
+      sb.className = "sayr-shape-btn";
+      sb.dataset.selectShape = arch.id;
+      sb.textContent = state.lang === "en" ? arch.labelEn : arch.labelPt;
+      sb.setAttribute("aria-pressed", "false");
+      sb.addEventListener("click", () => {
+        saveShapeOverride(arch.id);
+        applyTheme(state.themeId, arch.id);
+      });
+      els.themeShapeBar.appendChild(sb);
+    });
+  }
+
+  const appendSectionLabel = (text) => {
+    const lbl = document.createElement("div");
+    lbl.className = "sayr-gallery-section-label";
+    lbl.textContent = text;
+    els.themeSwatchGrid.appendChild(lbl);
+  };
+
+  const appendThemeCard = (th) => {
     const opt = document.createElement("option");
     opt.value = th.id;
     opt.textContent = th.name;
@@ -1161,26 +1197,44 @@ function populateThemeAndLangSelects() {
     sw.title = th.name + " — " + th.subtitlePt;
     sw.setAttribute("aria-label", th.name + " (" + th.subtitlePt + ")");
     sw.style.setProperty("--sw-bg", th.bgPrimary);
-    sw.style.setProperty("--sw-panel", th.bgPanel);
+    sw.style.setProperty("--sw-panel", th.bgElevated || th.bgPanel);
+    sw.style.setProperty("--sw-ink", th.textPrimary);
+    sw.style.setProperty("--sw-muted", th.textMuted);
     sw.style.setProperty("--sw-accent", th.accentGold);
-    sw.style.setProperty("--sw-micro", th.accentMicro);
-    sw.style.setProperty("--sw-amb1", th.ambientA);
-    sw.style.setProperty("--sw-amb2", th.ambientB);
-    sw.style.setProperty("--sw-text", th.textPrimary);
+
     const emblem = document.createElement("span");
     emblem.className = "sayr-theme-emblem";
     emblem.appendChild(buildMiniMotifSvg(th.motifId));
+
     const info = document.createElement("span");
     info.className = "sayr-theme-card-info";
     const nm = document.createElement("strong");
     nm.textContent = th.name;
     const sub = document.createElement("small");
-    sub.textContent = th.subtitlePt;
-    info.append(nm, sub);
+    sub.textContent = state.lang === "en" ? th.subtitleEn : th.subtitlePt;
+
+    const dots = document.createElement("span");
+    dots.className = "sayr-theme-swatches";
+    [th.bgPrimary, th.bgElevated || th.bgPanel, th.accentGold, th.accentCompare || th.accentMicro].forEach((hex) => {
+      const dot = document.createElement("span");
+      dot.className = "sayr-theme-dot";
+      dot.style.backgroundColor = hex;
+      dots.appendChild(dot);
+    });
+
+    info.append(nm, sub, dots);
     sw.append(emblem, info);
-    sw.addEventListener("click", () => applyTheme(th.id));
+    sw.addEventListener("click", () => {
+      saveShapeOverride(null);
+      applyTheme(th.id, null);
+    });
     els.themeSwatchGrid.appendChild(sw);
-  });
+  };
+
+  appendSectionLabel(state.lang === "en" ? "Dark Atmospheres (8)" : "Temas Escuros (8)");
+  SAYR_THEMES.filter((th) => th.scheme === "dark").forEach(appendThemeCard);
+  appendSectionLabel(state.lang === "en" ? "Light Atmospheres (8)" : "Temas Claros (8)");
+  SAYR_THEMES.filter((th) => th.scheme === "light").forEach(appendThemeCard);
   els.selectTheme.append(grpDark, grpLight);
   els.selectTheme.value = state.themeId;
 
@@ -1194,13 +1248,26 @@ function populateThemeAndLangSelects() {
   els.selectLang.value = state.lang;
 }
 
-function applyTheme(themeId) {
-  const applied = applyThemeToDocument(themeId);
+function applyTheme(themeId, shapeOverride = undefined) {
+  const resolvedOverride = shapeOverride === undefined ? loadSavedShapeOverride() : shapeOverride;
+  const applied = applyThemeToDocument(themeId, resolvedOverride);
   state.themeId = applied.id;
   els.selectTheme.value = applied.id;
+  if (els.brandMedallion && els.brandMedallion.dataset.renderedMotif !== applied.motifId) {
+    els.brandMedallion.replaceChildren(buildBrandMedallionSvg(applied.motifId));
+    els.brandMedallion.dataset.renderedMotif = applied.motifId;
+  }
   els.themeSwatchGrid.querySelectorAll(".sayr-swatch-btn").forEach((b) => {
     b.classList.toggle("is-active", b.getAttribute("data-theme-id") === applied.id);
   });
+  if (els.themeShapeBar) {
+    const activeArch = toCanonicalArchId(document.documentElement.dataset.shape);
+    els.themeShapeBar.querySelectorAll("[data-select-shape]").forEach((b) => {
+      const isAct = b.getAttribute("data-select-shape") === activeArch;
+      b.classList.toggle("is-active", isAct);
+      b.setAttribute("aria-pressed", isAct ? "true" : "false");
+    });
+  }
   canvasCtrl.refreshTheme();
 }
 
@@ -1226,8 +1293,15 @@ function applyLanguage(lang) {
   guideModal?.refresh();
 }
 
+function getSharePayloadState() {
+  return {
+    ...state,
+    arch: toCanonicalArchId(typeof document !== "undefined" ? document.documentElement.dataset.shape : "fluid")
+  };
+}
+
 function copyShareableLink() {
-  const hash = encodeSessionHash(state);
+  const hash = encodeSessionHash(getSharePayloadState());
   els.btnShareLink.dataset.lastHash = hash;
   const fullUrl = window.location.origin + window.location.pathname + hash;
   if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
@@ -1245,7 +1319,12 @@ function restoreFromLocationHash() {
   const decoded = decodeSessionHash(window.location.hash);
   if (!decoded) return false;
   state.mode = decoded.mode;
-  if (decoded.entityId) state.entityId = decoded.entityId;
+  if (decoded.entityId) {
+    const list = state.mode === "JINS" ? (DB.ajnas || []) : (state.mode === "SCALE" ? (DB.scales || []) : (DB.maqamat || []));
+    const bare = decoded.entityId.replace(/^(maqam_|jins_|scale_)/, "");
+    const found = list.find((x) => x.id === decoded.entityId || x.id === bare || x.id === "maqam_" + bare);
+    state.entityId = found ? found.id : decoded.entityId;
+  }
   if (decoded.rootQ !== null) state.rootQ = decoded.rootQ;
   state.jinsFilter = decoded.jinsFilter;
   if (decoded.temperamentId) state.temperamentId = decoded.temperamentId;
@@ -1254,6 +1333,7 @@ function restoreFromLocationHash() {
   if (decoded.instrumentProfileId) state.instrumentProfileId = decoded.instrumentProfileId;
   if (decoded.toleranceCents !== null) state.toleranceCents = decoded.toleranceCents;
   if (decoded.themeId) state.themeId = decoded.themeId;
+  if (decoded.arch) saveShapeOverride(decoded.arch);
   if (decoded.lang) state.lang = decoded.lang;
   try {
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -1272,6 +1352,9 @@ function buildPaletteCommands() {
     { id: "act-lock", group: "Treino", label: "Iniciar / Parar Call & Lock", keywords: "call lock qafla", run: () => els.btnCallLock.click() },
     { id: "act-blind", group: "Treino", label: "Alternar Modo Cego (Blind Lock)", keywords: "blind cego", run: () => els.btnBlindLock.click() },
     { id: "act-share", group: "Hub", label: "Copiar Link Compartilhável (#s=...)", keywords: "share url link", run: () => copyShareableLink() },
+    { id: "act-hub-oud", group: "Hub", label: "Abrir no Oud Visualizer (com Tema & Maqam)", keywords: "oud hub studio", run: () => els.btnOpenOud.click() },
+    { id: "act-hub-fretlab", group: "Hub", label: "Abrir no Sayr FretLab (com Tema & Escala)", keywords: "fretlab guitar hub studio", run: () => els.btnOpenFretlab?.click() },
+    { id: "act-hub-portal", group: "Hub", label: "Abrir Portal Sayr Audio Labs Hub", keywords: "portal hub sayr", run: () => els.btnOpenHub?.click() },
     { id: "act-zoom", group: "Palco", label: "Ativar Zoom Microscópico ±115¢", keywords: "zoom micro", run: () => { els.selectViewMode.value = "MICRO_ZOOM"; els.selectViewMode.dispatchEvent(new Event("change")); } }
   ];
   (DB.maqamat || []).forEach((m) => {
@@ -1316,7 +1399,22 @@ function buildPaletteCommands() {
       group: "Tema",
       label: (th.scheme === "dark" ? "Escuro · " : "Claro · ") + th.name,
       keywords: "theme tema " + th.scheme + " " + th.id,
-      run: () => applyTheme(th.id)
+      run: () => {
+        saveShapeOverride(null);
+        applyTheme(th.id, null);
+      }
+    });
+  });
+  ARCHITECTURES.forEach((arch) => {
+    cmds.push({
+      id: "arch-" + arch.id,
+      group: "Arquitetura",
+      label: "Forma · " + arch.labelPt,
+      keywords: "shape forma arquitetura " + arch.id + " " + arch.labelPt + " " + arch.labelEn,
+      run: () => {
+        saveShapeOverride(arch.id);
+        applyTheme(state.themeId, arch.id);
+      }
     });
   });
   SUPPORTED_LANGS.forEach((lg) => {
@@ -2140,8 +2238,18 @@ function bindEvents() {
   });
 
   els.selectTheme.addEventListener("change", () => {
-    applyTheme(els.selectTheme.value);
+    saveShapeOverride(null);
+    applyTheme(els.selectTheme.value, null);
   });
+
+  if (els.btnThemeCycle) {
+    els.btnThemeCycle.addEventListener("click", () => {
+      const idx = SAYR_THEMES.findIndex((th) => th.id === state.themeId);
+      const next = SAYR_THEMES[(idx + 1) % SAYR_THEMES.length];
+      saveShapeOverride(null);
+      applyTheme(next.id, null);
+    });
+  }
 
   els.selectLang.addEventListener("change", () => {
     applyLanguage(els.selectLang.value);
@@ -2204,9 +2312,22 @@ function bindEvents() {
   els.tabBtnStudio.addEventListener("click", () => setActiveDrawerTab("studio"));
 
   els.btnOpenOud.addEventListener("click", () => {
-    const targetUrl = OUD_VISUALIZER_URL + encodeSessionHash(state);
+    const targetUrl = OUD_VISUALIZER_URL + encodeSessionHash(getSharePayloadState());
     window.open(targetUrl, "_blank", "noopener,noreferrer");
   });
+
+  if (els.btnOpenFretlab) {
+    els.btnOpenFretlab.addEventListener("click", () => {
+      const targetUrl = SAYR_FRETLAB_URL + encodeSessionHash(getSharePayloadState());
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  if (els.btnOpenHub) {
+    els.btnOpenHub.addEventListener("click", () => {
+      window.open(SAYR_HUB_PORTAL_URL, "_blank", "noopener,noreferrer");
+    });
+  }
 
   els.btnExportPack.addEventListener("click", () => {
     const offsets = activeGrid ? getDegreeOffsetsForEntity(activeGrid.entityId) : {};

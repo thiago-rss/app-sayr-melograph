@@ -22,8 +22,11 @@
       <!-- Ilha 1: Identidade + Cápsula Modal/Afinação -->
       <div class="sayr-glass-pod sayr-pod-identity">
         <div class="sayr-brand">
-          <img class="sayr-brand-rosette" src="./assets/rosette.svg" width="26" height="26" alt="" aria-hidden="true" />
-          <strong>Melograph</strong>
+          <span id="brand-medallion" class="sayr-brand-rosette sayr-brand-medallion" aria-hidden="true"></span>
+          <div class="sayr-brand-titles">
+            <span class="sayr-brand-kicker">Sayr Audio Labs</span>
+            <strong>Sayr Melograph</strong>
+          </div>
         </div>
 
         <span class="sayr-pod-sep" aria-hidden="true"></span>
@@ -198,10 +201,23 @@
                 <option value="CH2">Canal 2</option>
               </select>
 
-              <label class="sayr-field-stack">
-                <span>Paleta Visual (16 Temas WCAG)</span>
-                <select id="select-theme" class="sayr-select" aria-label="Tema visual (16 paletas WCAG)"></select>
-              </label>
+              <div class="sayr-gallery-head">
+                <div class="sayr-gallery-title">
+                  <span>Galeria Visual</span>
+                  <span class="sayr-wcag-badge">16 Sayr · WCAG AA/AAA</span>
+                </div>
+                <button type="button" id="btn-theme-cycle" class="sayr-pill-btn sayr-pill-xs" title="Alternar para o próximo tema">
+                  <svg class="sayr-ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <polyline points="21 3 21 9 15 9" />
+                  </svg>
+                  <span class="sayr-btn-text">Alternar</span>
+                </button>
+              </div>
+
+              <div id="theme-shape-bar" class="sayr-shape-bar" role="group" aria-label="Arquitetura de Forma"></div>
+
+              <select id="select-theme" class="sayr-select sayr-sr-only" aria-label="Tema visual (16 paletas WCAG)"></select>
 
               <div id="theme-swatch-grid" class="sayr-swatch-grid" role="group" aria-label="Galeria rápida de 16 temas"></div>
 
@@ -210,7 +226,13 @@
                   <span class="sayr-btn-text" data-i18n="btnShare">Link</span>
                 </button>
                 <button type="button" id="btn-open-oud" class="sayr-pill-btn sayr-pill-xs" title="Abrir este Maqam no Oud Visualizer">
-                  <span class="sayr-btn-text" data-i18n="btnOpenOud">Abrir no Oud Visualizer</span>
+                  <span class="sayr-btn-text" data-i18n="btnOpenOud">Oud Visualizer</span>
+                </button>
+                <button type="button" id="btn-open-fretlab" class="sayr-pill-btn sayr-pill-xs" title="Abrir esta escala no Sayr FretLab">
+                  <span class="sayr-btn-text">Sayr FretLab</span>
+                </button>
+                <button type="button" id="btn-open-hub" class="sayr-pill-btn sayr-pill-xs" title="Abrir Portal Sayr Audio Labs Hub">
+                  <span class="sayr-btn-text">Sayr Hub</span>
                 </button>
               </div>
             </div>

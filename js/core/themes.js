@@ -461,6 +461,79 @@ export const SAYR_THEMES = Object.freeze([
  * @param {string} id
  * @returns {SayrTheme}
  */
+export const SHAPE_STORAGE_KEY = "sayr_arch_shape_v1";
+
+export const ARCHITECTURES = Object.freeze([
+  Object.freeze({ id: "fluid", meloShape: "pill_liquid", labelPt: "Fluido", labelEn: "Fluid" }),
+  Object.freeze({ id: "faceted", meloShape: "chamfer_architectural", labelPt: "Facetado", labelEn: "Faceted" }),
+  Object.freeze({ id: "editorial", meloShape: "arch_editorial", labelPt: "Editorial", labelEn: "Editorial" }),
+  Object.freeze({ id: "monolith", meloShape: "monolith_swiss", labelPt: "Monolito", labelEn: "Monolith" })
+]);
+
+const CANONICAL_TO_MELO_SHAPE = Object.freeze({
+  fluid: "pill_liquid",
+  faceted: "chamfer_architectural",
+  editorial: "arch_editorial",
+  monolith: "monolith_swiss",
+  pill_liquid: "pill_liquid",
+  chamfer_architectural: "chamfer_architectural",
+  arch_editorial: "arch_editorial",
+  monolith_swiss: "monolith_swiss"
+});
+
+const MELO_TO_CANONICAL_SHAPE = Object.freeze({
+  pill_liquid: "fluid",
+  chamfer_architectural: "faceted",
+  arch_editorial: "editorial",
+  monolith_swiss: "monolith",
+  fluid: "fluid",
+  faceted: "faceted",
+  editorial: "editorial",
+  monolith: "monolith"
+});
+
+/** @param {string | null | undefined} shapeId */
+export function normalizeShapeId(shapeId) {
+  const key = String(shapeId || "").trim();
+  if (!key) return null;
+  return Object.prototype.hasOwnProperty.call(CANONICAL_TO_MELO_SHAPE, key)
+    ? CANONICAL_TO_MELO_SHAPE[/** @type {keyof typeof CANONICAL_TO_MELO_SHAPE} */ (key)]
+    : null;
+}
+
+/** @param {string | null | undefined} shapeId */
+export function toCanonicalArchId(shapeId) {
+  const key = String(shapeId || "").trim();
+  if (!key) return "fluid";
+  return Object.prototype.hasOwnProperty.call(MELO_TO_CANONICAL_SHAPE, key)
+    ? MELO_TO_CANONICAL_SHAPE[/** @type {keyof typeof MELO_TO_CANONICAL_SHAPE} */ (key)]
+    : "fluid";
+}
+
+export function loadSavedShapeOverride() {
+  try {
+    const saved = typeof window !== "undefined" ? window.localStorage?.getItem(SHAPE_STORAGE_KEY) : null;
+    return normalizeShapeId(saved);
+  } catch {}
+  return null;
+}
+
+/** @param {string | null | undefined} shapeId */
+export function saveShapeOverride(shapeId) {
+  const norm = normalizeShapeId(shapeId);
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      if (norm) window.localStorage.setItem(SHAPE_STORAGE_KEY, toCanonicalArchId(norm));
+      else window.localStorage.removeItem(SHAPE_STORAGE_KEY);
+    }
+  } catch {}
+  return norm;
+}
+
+/**
+ * @param {string} id
+ * @returns {SayrTheme}
+ */
 export function getThemeById(id) {
   return SAYR_THEMES.find((t) => t.id === id) || SAYR_THEMES[0];
 }
@@ -475,13 +548,15 @@ export function loadSavedThemeId() {
 
 /**
  * @param {string} id
+ * @param {string | null} [shapeOverride=null]
  */
-export function applyThemeToDocument(id) {
+export function applyThemeToDocument(id, shapeOverride = null) {
   const theme = getThemeById(id);
+  const effectiveShape = normalizeShapeId(shapeOverride) || theme.shape;
   if (typeof document !== "undefined") {
     document.documentElement.dataset.theme = theme.id;
     document.documentElement.dataset.colorScheme = theme.scheme;
-    document.documentElement.dataset.shape = theme.shape;
+    document.documentElement.dataset.shape = effectiveShape;
     document.documentElement.dataset.motif = theme.motifId;
     document.documentElement.dataset.material = theme.material;
     const meta = document.querySelector('meta[name="theme-color"]');
