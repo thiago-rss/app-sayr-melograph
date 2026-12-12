@@ -2243,3 +2243,117 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 6px;
   border: 1px solid var(--border-subtle);
 }
+
+
+/* === ONDA M2: MOBILE LAYOUT ALIGNMENT, COMPACT MISSION & CLEAN CANVAS === */
+@media (max-width: 768px) {
+  .sayr-app {
+    gap: 6px;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Barra superior em largura total limpa, eliminando blocos deslocados e espaços vazios */
+  .sayr-topbar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    width: 100%;
+    align-items: stretch;
+  }
+  .sayr-glass-pod,
+  .sayr-topbar > div,
+  .sayr-topbar .sayr-popover-anchor {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .sayr-glass-pod {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 16px;
+  }
+  .sayr-brand-kicker {
+    display: none;
+  }
+  .sayr-brand-titles strong {
+    font-size: 0.92rem;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  /* Faixa de missão pedagógica compacta em linha única (sem cartão alto espremendo o palco) */
+  .sayr-mission-hud,
+  #mission-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 8px;
+    width: 100%;
+    max-height: none;
+    padding: 7px 10px;
+    border-radius: 14px;
+    box-sizing: border-box;
+  }
+  .sayr-mission-copy {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+  .sayr-mission-copy span,
+  #mission-objective {
+    display: none;
+  }
+  .sayr-mission-copy strong,
+  #mission-title {
+    display: block;
+    font-size: 0.84rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sayr-mission-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  /* Palco e dock alinhados em largura total sem deslocamento lateral */
+  .sayr-stage-shell,
+  .sayr-canvas-wrap,
+  .sayr-dock,
+  .sayr-dock-cluster {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .sayr-canvas-wrap {
+    min-height: 290px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .sayr-dock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 16px;
+  }
+
+  /* Popovers ancorados com largura segura e sem estourar a viewport */
+  .sayr-popover {
+    left: 10px !important;
+    right: 10px !important;
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: 70dvh;
+    overflow-y: auto;
+  }
+}

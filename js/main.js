@@ -2745,18 +2745,27 @@ function bindEvents() {
     showToast(tMelo(state.lang, "linkRestored"), 2600);
   });
 
-  function suspendAllActiveAudio() {
+  // === ONDA M2: RELEASE IOS AUDIO SESSION ON HIDE/FREEZE ===
+  function suspendAllActiveAudio({ releaseMic = false } = {}) {
     try { phraseSim.stop(); } catch {}
     try { dyadSynth.stop(); } catch {}
     try { synth.panicStop(); } catch {}
     try { if (takeRecorder.isRecording()) takeRecorder.stopRecording(); } catch {}
+    try { wakeLock?.setActive?.(false); } catch {}
     try { wakeLock?.release?.(); } catch {}
+    if (releaseMic) {
+      try { stopPitchListening(); } catch {}
+      try { if (typeof setMicSessionActive === "function") setMicSessionActive(false); } catch {}
+    }
   }
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      suspendAllActiveAudio();
+      suspendAllActiveAudio({ releaseMic: true });
     }
+  });
+  window.addEventListener("freeze", () => {
+    suspendAllActiveAudio({ releaseMic: true });
   });
 
   // Guardas de segurança em fase de captura para uploads .scl e .sayrpack
@@ -2783,11 +2792,8 @@ function bindEvents() {
   }, { capture: true });
 
   window.addEventListener("pagehide", () => {
-    suspendAllActiveAudio();
-    wakeLock.setActive(false);
-    takeRecorder.dispose();
-    synth.panicStop();
-    stopPitchListening();
+    suspendAllActiveAudio({ releaseMic: true });
+    try { takeRecorder.dispose(); } catch {}
   });
 }
 
