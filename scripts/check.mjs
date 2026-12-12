@@ -846,6 +846,40 @@ if (canRunUnitTests) {
 }
 
 // =========================================================================
+// 21. MOTOR DE ÁUDIO UNIVERSAL & CADEIA DE SINAL (PONTO 6)
+// =========================================================================
+{
+  const regMod = await import("file://" + path.join(ROOT, "js/audio/instrumentAudioRegistry.js"));
+  const chainMod = await import("file://" + path.join(ROOT, "js/audio/audioSignalChain.js"));
+
+  await check("21. Motor Universal", "Registro extensível de instrumentos (>= 10 nativos + registro dinâmico)", () => {
+    const all = regMod.listInstrumentAudioProfiles();
+    assert.ok(all.length >= 10, "Esperados >= 10 perfis instrumentais nativos");
+    regMod.registerInstrumentAudioProfile({ id: "kamancha_test", family: "bowed", namePt: "Kamancha", minHz: 160, maxHz: 1450, baseOctave: 4 });
+    assert.equal(regMod.getInstrumentAudioProfile("kamancha_test").id, "kamancha_test");
+    assert.equal(regMod.unregisterInstrumentAudioProfile("kamancha_test"), true);
+    const hfp = regMod.resolveInstrumentCaptureSettings("ney", 16000);
+    assert.ok(hfp.lpfHz <= 7040, "LPF deve respeitar Nyquist 16kHz HFP");
+  });
+
+  await check("21. Motor Universal", "Auto-calibração de piso de ruído e round-trip zero-JSON.parse da cadeia", () => {
+    const silent = chainMod.analyzeNoiseFloorSamples([0.0004, 0.0006, 0.0005]);
+    const noisy = chainMod.analyzeNoiseFloorSamples([0.03, 0.034, 0.028, 0.038]);
+    assert.equal(silent.quality, "SILENT");
+    assert.equal(noisy.quality, "NOISY");
+    assert.ok(noisy.suggestedGate > silent.suggestedGate);
+    const raw = chainMod.serializeSignalChainState({
+      capture: { ...chainMod.CAPTURE_PRESETS.VOCAL_AIR, trimGain: 1.5 },
+      master: { ...chainMod.MASTER_FX_PRESETS.WARM_WOOD, roomMix: 0.3 }
+    });
+    const parsed = chainMod.parseSignalChainState(raw);
+    assert.equal(parsed.capture.presetId, "VOCAL_AIR");
+    assert.equal(parsed.capture.trimGain, 1.5);
+    assert.equal(parsed.master.roomMix, 0.3);
+  });
+}
+
+// =========================================================================
 // RELATÓRIO FINAL
 // =========================================================================
 console.log(`\nSayr Melograph Check — ${passedChecks}/${totalChecks} verificações aprovadas.`);

@@ -29,6 +29,7 @@ import {
 import { createMelographCanvasController } from "./ui/melographCanvas.js";
 import { createStrobeHudView } from "./ui/strobeHudView.js";
 import { createReferenceSynth } from "./audio/referenceSynth.js";
+import { mountAudioCalibrationPanel } from "./ui/audioCalibrationPanel.js";
 import {
   INSTRUMENT_PROFILES,
   getInstrumentProfileById,
@@ -111,6 +112,10 @@ import {
   setPitchInputChannel,
   setPitchInputDeviceId,
   setPitchNoiseGate,
+  setCaptureSignalConfig,
+  getCaptureSignalConfig,
+  applyCapturePreset,
+  calibrateCaptureNoiseFloor,
   setPitchReferenceA4Hz,
   getPitchReferenceA4Hz,
   setBassSubHarmonicBias,
@@ -2711,6 +2716,26 @@ function init() {
     showToast(tMelo(state.lang, "linkRestored"), 2600);
   }
   listAudioInputDevices().then(populateAudioDevices).catch(() => {});
+  const meloCalibSlot = document.getElementById("melo-audio-calib-slot");
+  if (meloCalibSlot) {
+    mountAudioCalibrationPanel(meloCalibSlot, {
+      lang: state.lang || "pt",
+      showRoomControl: true,
+      getCaptureConfig: getCaptureSignalConfig,
+      setCaptureConfig: setCaptureSignalConfig,
+      applyCapturePreset,
+      getMasterConfig: () => synth.getMasterSignalConfig(),
+      setMasterConfig: (p) => synth.setMasterSignalConfig(p),
+      applyMasterPreset: (id) => synth.applyMasterFxPreset(id),
+      isListening: isPitchListening,
+      calibrateNoiseFloor: calibrateCaptureNoiseFloor,
+      onCalibrationResult: (res) => {
+        if (els.inputNoiseGate) els.inputNoiseGate.value = String(res.suggestedGate);
+        if (els.noiseGateValue) els.noiseGateValue.textContent = Number(res.suggestedGate).toFixed(3);
+      },
+      onNotify: (msg) => { showToast(msg, 2600); }
+    });
+  }
   try {
     if (typeof BroadcastChannel === "function") {
       const syncCh = new BroadcastChannel("sayr-audio-labs-sync");

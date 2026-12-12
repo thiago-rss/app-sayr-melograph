@@ -1,4 +1,5 @@
 // @ts-check
+import { createMasterOutputRack, loadSavedSignalChainState, saveSignalChainState, normalizeMasterConfig } from "./audioSignalChain.js";
 /**
  * referenceSynth.js — Drone Contínuo (Qarar / Ghammaz) & Gerador de Nota Alvo Microtonal
  * Zero dependências externas, seguro contra cliques e com panicStop atômico.
@@ -9,6 +10,8 @@ export function createReferenceSynth() {
   let ctx = null;
   /** @type {GainNode | null} */
   let masterGain = null;
+  let masterSignalRack = null;
+  let masterSignalConfig = loadSavedSignalChainState().master;
   /** @type {GainNode | null} */
   let droneGain = null;
   /** @type {Array<{ osc: OscillatorNode, gain: GainNode }>} */
@@ -32,7 +35,9 @@ export function createReferenceSynth() {
       ctx = new AudioCtx();
       masterGain = ctx.createGain();
       masterGain.gain.value = 0.85;
-      masterGain.connect(ctx.destination);
+      masterSignalRack = createMasterOutputRack(ctx, masterSignalConfig, { includeRoom: true, includeLimiter: true });
+      masterGain.connect(masterSignalRack.input);
+      masterSignalRack.output.connect(ctx.destination);
     }
     if (ctx.state === "suspended") {
       ctx.resume().catch(() => {});
@@ -272,6 +277,26 @@ export function createReferenceSynth() {
     playComparisonSequence,
     playScaleSequence,
     cancelComparison,
+    setMasterSignalConfig(patch = {}) {
+      masterSignalConfig = normalizeMasterConfig(patch, masterSignalConfig);
+      if (masterSignalRack) masterSignalRack.applyConfig(masterSignalConfig);
+      const saved = loadSavedSignalChainState();
+      saveSignalChainState({ capture: saved.capture, master: masterSignalConfig }, { broadcast: true });
+      return { ...masterSignalConfig };
+    },
+    getMasterSignalConfig() {
+      return { ...masterSignalConfig };
+    },
+    applyMasterFxPreset(presetId) {
+      if (masterSignalRack) {
+        masterSignalConfig = masterSignalRack.applyPreset(presetId);
+      } else {
+        masterSignalConfig = normalizeMasterConfig({ presetId }, masterSignalConfig);
+      }
+      const saved = loadSavedSignalChainState();
+      saveSignalChainState({ capture: saved.capture, master: masterSignalConfig }, { broadcast: true });
+      return { ...masterSignalConfig };
+    },
     panicStop,
     isDroneActive: () => droneActive
   };

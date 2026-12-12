@@ -16,6 +16,8 @@ const PRECACHE_ASSETS = [
   "./styles/themes.css",
   "./js/main.js",
   "./js/audio/pitchEngine.js",
+  "./js/audio/instrumentAudioRegistry.js",
+  "./js/audio/audioSignalChain.js",
   "./js/audio/synthEngine.js",
   "./js/audio/referenceSynth.js",
   "./js/audio/takeRecorder.js",
@@ -50,7 +52,8 @@ const PRECACHE_ASSETS = [
   "./js/ui/melographCanvas.js",
   "./js/ui/strobeHudView.js",
   "./js/ui/icons.js",
-  "./js/ui/toastView.js"
+  "./js/ui/toastView.js",
+  "./js/ui/audioCalibrationPanel.js"
 ];
 
 self.addEventListener("install", (event) => {

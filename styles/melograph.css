@@ -1990,3 +1990,143 @@ input[type="range"]::-moz-range-thumb {
   opacity: 0.85;
 }
 /* === /SAYR_MELO_MODULAR_MENUS_V42 === */
+
+
+/* === Sayr Audio Labs · Painel Unificado de Calibração, Pré-Ganho & EQ (Ponto 6B) === */
+.sayr-calib-details {
+  margin-top: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  overflow: hidden;
+}
+.sayr-calib-summary {
+  cursor: pointer;
+  padding: 7px 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.sayr-calib-summary::-webkit-details-marker {
+  display: none;
+}
+.sayr-calib-summary::after {
+  content: "+";
+  font-size: 0.9rem;
+  opacity: 0.72;
+}
+.sayr-calib-details[open] > .sayr-calib-summary::after {
+  content: "-";
+}
+.sayr-calib-body {
+  padding: 8px 11px 10px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  display: grid;
+  gap: 10px;
+}
+.sayr-calib-section {
+  display: grid;
+  gap: 7px;
+}
+.sayr-calib-heading {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.76;
+}
+.sayr-calib-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.74rem;
+}
+.sayr-calib-select {
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: inherit;
+  font: inherit;
+}
+.sayr-calib-preset-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+.sayr-calib-eq-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sayr-calib-slider {
+  display: grid;
+  gap: 3px;
+  font-size: 0.72rem;
+}
+.sayr-calib-slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: baseline;
+}
+.sayr-calib-val {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.7rem;
+  opacity: 0.88;
+}
+.sayr-calib-range {
+  width: 100%;
+  margin: 0;
+  accent-color: currentColor;
+}
+.sayr-calib-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sayr-calib-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.sayr-calib-btn {
+  padding: 5px 11px;
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sayr-calib-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.sayr-calib-btn-ghost {
+  background: transparent;
+}
+.sayr-calib-status {
+  font-size: 0.72rem;
+  opacity: 0.84;
+  min-height: 1em;
+}
+@media (max-width: 560px) {
+  .sayr-calib-eq-grid {
+    grid-template-columns: 1fr;
+  }
+}
