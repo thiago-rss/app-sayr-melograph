@@ -90,6 +90,7 @@ export function decodeSessionHash(hashStr) {
       : null;
 
     return {
+      src: sanitizeTextField(String(raw.src ?? ""), 24) || null,
       mode,
       entityId: resolvedEntity,
       rootQ: Number.isFinite(rootNum) ? ((Math.trunc(rootNum) % 24) + 24) % 24 : null,

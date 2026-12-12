@@ -2711,6 +2711,48 @@ function init() {
     showToast(tMelo(state.lang, "linkRestored"), 2600);
   }
   listAudioInputDevices().then(populateAudioDevices).catch(() => {});
+  try {
+    if (typeof BroadcastChannel === "function") {
+      const syncCh = new BroadcastChannel("sayr-audio-labs-sync");
+      syncCh.addEventListener("message", (ev) => {
+        const msg = ev?.data;
+        if (!msg || msg.type !== "SAYR_SYNC_STATE") return;
+        let changed = false;
+        if (msg.mode === "MAQAM" || msg.mode === "JINS") {
+          state.mode = msg.mode;
+          els.selectMode.value = state.mode;
+          populateEntitySelect();
+          changed = true;
+        }
+        if (typeof msg.entityId === "string" && msg.entityId) {
+          const bare = msg.entityId.replace(/^(maqam_|jins_|scale_)/, "");
+          const opts = Array.from(els.selectEntity.options);
+          const match = opts.find((o) => o.value === msg.entityId || o.value === bare || o.value === "maqam_" + bare);
+          if (match) {
+            state.entityId = match.value;
+            els.selectEntity.value = match.value;
+            changed = true;
+          }
+        }
+        if (Number.isFinite(Number(msg.rootQ))) {
+          state.rootQ = ((Math.trunc(Number(msg.rootQ)) % 24) + 24) % 24;
+          els.selectRoot.value = String(state.rootQ);
+          changed = true;
+        }
+        if (Number.isFinite(Number(msg.a4Hz))) {
+          state.a4Hz = setPitchReferenceA4Hz(Number(msg.a4Hz));
+          els.inputA4.value = String(state.a4Hz);
+          changed = true;
+        }
+        if (typeof msg.instrumentProfileId === "string" && msg.instrumentProfileId) {
+          applyInstrumentProfile(msg.instrumentProfileId, false);
+          els.selectInstrument.value = state.instrumentProfileId;
+          changed = true;
+        }
+        if (changed) rebuildModalGrid();
+      });
+    }
+  } catch {}
 }
 
   if ("serviceWorker" in navigator && window.isSecureContext) {

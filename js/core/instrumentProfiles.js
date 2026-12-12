@@ -33,6 +33,17 @@ export const INSTRUMENT_PROFILES = Object.freeze([
     rangeLabel: "C2–G5"
   },
   {
+    id: "guitar",
+    namePt: "Guitarra / Baixo Modal (6/7/8c)",
+    nameEn: "Modal Guitar / Bass (6/7/8-str)",
+    minHz: 41,
+    maxHz: 1320,
+    baseOctave: 3,
+    bassBias: "BALANCED",
+    suggestedGate: 0.008,
+    rangeLabel: "E1–E6"
+  },
+  {
     id: "cello",
     namePt: "Cello / Baixo Acústico",
     nameEn: "Cello / Acoustic Bass",
