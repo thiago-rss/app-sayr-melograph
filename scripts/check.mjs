@@ -196,7 +196,8 @@ await check("4. Integridade DOM", "Todos os IDs buscados em js/main.js existem e
   const mainJs = readUtf8("js/main.js");
   const idsInMain = [...mainJs.matchAll(/getElementById\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]);
   assert.ok(idsInMain.length > 0, "Nenhum getElementById encontrado em js/main.js");
-  const missing = idsInMain.filter((id) => !new RegExp(`\\bid=["']${id}["']`).test(indexHtml));
+  const DYNAMIC_RUNTIME_IDS = new Set(["sayr-melo-util-backdrop"]);
+  const missing = idsInMain.filter((id) => !DYNAMIC_RUNTIME_IDS.has(id) && !new RegExp(`\\bid=["']${id}["']`).test(indexHtml));
   assert.deepEqual(missing, [], `IDs ausentes no index.html: ${missing.join(", ")}`);
 });
 

@@ -5,6 +5,7 @@
  */
 
 const ICON_PATHS = Object.freeze({
+  guitar: '<path d="M19.5 4.5 14 10"/><path d="M17.5 3.5 20.5 6.5"/><path d="M11 10.5c-2-1-4.8-.2-6.2 1.8-1.6 2.3-1 5.6 1.2 7.2 2.2 1.6 5.4 1.2 7.1-1.1 1.4-1.9 1.3-4.4.1-6.1"/><circle cx="9.2" cy="15.2" r="1.4"/>',
   oud: '<ellipse cx="9.5" cy="14.5" rx="5.5" ry="6.2"/><circle cx="9.5" cy="14" r="1.7"/><path d="M13.5 10.2 20 3.7"/><path d="M18.2 3.2 21 5.9"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M8 7h8"/><path d="M8 11h6"/>',
   books: '<path d="M4 4h4v16H4z"/><path d="M10 4h4v16h-4z"/><path d="M16 5l4 1-2.5 14-4-1z"/>',

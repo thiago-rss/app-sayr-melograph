@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
+import os from "node:os";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -156,10 +157,13 @@ async function run() {
 
   const { server, url } = await startStaticServer();
   const debugPort = 9222 + Math.floor(Math.random() * 400);
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "sayr-melo-smoke-"));
   const chromeProc = spawn(chromeBin, [
     "--headless=new",
     "--disable-gpu",
     "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--user-data-dir=" + userDataDir,
     "--remote-debugging-port=" + debugPort,
     "about:blank"
   ], { stdio: "ignore" });
@@ -198,7 +202,11 @@ async function run() {
       width: 1366, height: 840, deviceScaleFactor: 1, mobile: false
     });
     await cdp.send("Page.navigate", { url });
-    await new Promise((r) => setTimeout(r, 900));
+    for (let attempt = 0; attempt < 25; attempt++) {
+      await new Promise((r) => setTimeout(r, 200));
+      const ready = await cdp.evalJs(`(document.getElementById("comparison-table-body")?.children?.length || 0) >= 7`);
+      if (ready) break;
+    }
 
     const desktopInfo = await cdp.evalJs(`(() => {
       const canvas = document.getElementById("melograph-canvas");
@@ -536,6 +544,7 @@ async function run() {
   } finally {
     cdp?.close();
     try { chromeProc.kill("SIGTERM"); } catch {}
+    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
     server.close();
   }
 }

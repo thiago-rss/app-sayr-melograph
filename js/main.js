@@ -1291,6 +1291,39 @@ function applyTheme(themeId, shapeOverride = undefined) {
   canvasCtrl.refreshTheme();
 }
 
+// === SAYR MELO MENU 6-LANG I18N (Lote 2) ===
+const MELO_MENU_COPY = {
+  pt: { head: "MENU & PREFERÊNCIAS", lang: "Idioma", view: "Visual & Sessão", studio: "Estúdio & Ajuda", zen: "Modo Imersivo (Zen)", guide: "Guia", shortcuts: "Atalhos (?)", diag: "Diagnóstico", rearm: "Reativar Áudio", rearmToast: "Motor de áudio reativado (Panic Stop aplicado)." },
+  en: { head: "MENU & PREFERENCES", lang: "Language", view: "View & Session", studio: "Studio & Help", zen: "Immersive Mode (Zen)", guide: "Guide", shortcuts: "Shortcuts (?)", diag: "Diagnostics", rearm: "Reset Audio", rearmToast: "Audio engine reset (Panic Stop applied)." },
+  es: { head: "MENÚ Y PREFERENCIAS", lang: "Idioma", view: "Vista y Sesión", studio: "Estudio y Ayuda", zen: "Modo Inmersivo (Zen)", guide: "Guía", shortcuts: "Atajos (?)", diag: "Diagnóstico", rearm: "Reiniciar Audio", rearmToast: "Motor de audio reiniciado (Panic Stop aplicado)." },
+  fr: { head: "MENU ET PRÉFÉRENCES", lang: "Langue", view: "Vue et Session", studio: "Studio et Aide", zen: "Mode Immersif (Zen)", guide: "Guide", shortcuts: "Raccourcis (?)", diag: "Diagnostic", rearm: "Réarmer Audio", rearmToast: "Moteur audio réinitialisé (Panic Stop appliqué)." },
+  ar: { head: "القائمة والتفضيلات", lang: "اللغة", view: "العرض والجلسة", studio: "الاستوديو والمساعدة", zen: "الوضع الغامر (Zen)", guide: "الدليل", shortcuts: "الاختصارات (?)", diag: "التشخيص", rearm: "إعادة تفعيل الصوت", rearmToast: "تمت إعادة تفعيل محرك الصوت." },
+  tr: { head: "MENÜ VE TERCİHLER", lang: "Dil", view: "Görünüm ve Oturum", studio: "Stüdyo ve Yardım", zen: "Odak Modu (Zen)", guide: "Rehber", shortcuts: "Kısayollar (?)", diag: "Tanılama", rearm: "Sesi Sıfırla", rearmToast: "Ses motoru sıfırlandı (Panic Stop)." }
+};
+function syncMeloSettingsMenuI18n(lang) {
+  const c = MELO_MENU_COPY[lang] || MELO_MENU_COPY.pt;
+  const pop = els.settingsPopover;
+  if (!pop) return;
+  const ey = pop.querySelector(".sayr-eyebrow");
+  if (ey) ey.textContent = c.head;
+  const labels = pop.querySelectorAll(".sayr-menu-label");
+  if (labels[0]) labels[0].textContent = c.lang;
+  if (labels[1]) labels[1].textContent = c.view;
+  if (labels[2]) labels[2].textContent = c.studio;
+  const zenSpan = pop.querySelector("#btn-menu-zen .sayr-btn-text");
+  if (zenSpan) zenSpan.textContent = c.zen;
+  const map = [
+    ["#btn-menu-guide span", c.guide],
+    ["#btn-menu-shortcuts span", c.shortcuts],
+    ["#btn-menu-diagnostics span", c.diag],
+    ["#btn-menu-rearm-audio span", c.rearm]
+  ];
+  for (const [sel, txt] of map) {
+    const node = pop.querySelector(sel);
+    if (node) node.textContent = txt;
+  }
+}
+
 function applyLanguage(lang) {
   state.lang = applyLangToDocument(lang);
   els.selectLang.value = state.lang;
@@ -1318,6 +1351,7 @@ function applyLanguage(lang) {
   setButtonLabel(els.btnExportScl, tMelo(state.lang, "btnExportScl"));
   updateContextTip();
   guideModal?.refresh();
+  syncMeloSettingsMenuI18n(state.lang);
 }
 
 function getSharePayloadState() {
@@ -2504,6 +2538,94 @@ function bindEvents() {
 
   els.btnZenMode.addEventListener("click", () => {
     toggleZenMode();
+  });
+
+  // === SAYR UNIFIED MENU UTILITIES (Lote 1) ===
+  function openMeloUtilityDialog(title, rows) {
+    document.getElementById("sayr-melo-util-backdrop")?.remove();
+    const backdrop = document.createElement("div");
+    backdrop.id = "sayr-melo-util-backdrop";
+    backdrop.className = "sayr-melo-util-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", title);
+
+    const card = document.createElement("div");
+    card.className = "sayr-melo-util-card";
+
+    const head = document.createElement("div");
+    head.className = "sayr-melo-util-head";
+    const h = document.createElement("strong");
+    h.textContent = title;
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "sayr-pill-btn";
+    closeBtn.textContent = "✕";
+    closeBtn.setAttribute("aria-label", "Fechar");
+    const closeModal = () => {
+      backdrop.remove();
+      window.removeEventListener("keydown", onEsc);
+    };
+    const onEsc = (e) => { if (e.key === "Escape") closeModal(); };
+    closeBtn.addEventListener("click", closeModal);
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+    window.addEventListener("keydown", onEsc);
+    head.append(h, closeBtn);
+
+    const list = document.createElement("div");
+    list.className = "sayr-melo-util-list";
+    for (const [k, v] of rows) {
+      const row = document.createElement("div");
+      row.className = "sayr-melo-util-row";
+      const sp = document.createElement("span");
+      sp.textContent = k;
+      const val = document.createElement("code");
+      val.textContent = String(v);
+      row.append(sp, val);
+      list.appendChild(row);
+    }
+    card.append(head, list);
+    backdrop.appendChild(card);
+    document.body.appendChild(backdrop);
+  }
+
+  document.getElementById("btn-menu-guide")?.addEventListener("click", () => {
+    setSettingsPopoverOpen(false);
+    els.btnGuide?.click();
+  });
+
+  document.getElementById("btn-menu-shortcuts")?.addEventListener("click", () => {
+    setSettingsPopoverOpen(false);
+    openMeloUtilityDialog("Atalhos de Teclado · Sayr Melograph", [
+      ["Ligar / Parar Microfone", "M"],
+      ["Alternar Drone na Tônica", "D"],
+      ["Congelar / Descongelar Curva (Freeze)", "F"],
+      ["Tocar Nota Alvo", "Espaço"],
+      ["Paleta de Comandos", "⌘K / Ctrl+K"],
+      ["Fechar Popovers / Parar Som", "Esc"]
+    ]);
+  });
+
+  document.getElementById("btn-menu-diagnostics")?.addEventListener("click", () => {
+    setSettingsPopoverOpen(false);
+    const diag = typeof getPitchEngineDiagnostics === "function" ? getPitchEngineDiagnostics() : {};
+    openMeloUtilityDialog("Diagnóstico do Estúdio · Sayr Melograph", [
+      ["Temperamento Ativo", state.temperamentId || "24tet"],
+      ["Referência A4", (state.a4Hz || 440) + " Hz"],
+      ["Perfil de Instrumento", state.instrumentProfileId || "oud"],
+      ["Perfil de Entrada", state.inputProfile || "mic"],
+      ["Captura Ativa (YIN)", diag.listening ? "SIM" : "NÃO"],
+      ["Noise Gate", typeof diag.noiseGate === "number" ? diag.noiseGate.toFixed(4) : "auto"],
+      ["Tema / Idioma", (state.themeId || "—") + " · " + (state.lang || "pt").toUpperCase()],
+      ["PWA / Online", (navigator.onLine ? "Online" : "Offline") + ("serviceWorker" in navigator ? " · SW OK" : "")]
+    ]);
+  });
+
+  document.getElementById("btn-menu-rearm-audio")?.addEventListener("click", () => {
+    setSettingsPopoverOpen(false);
+    try { synth.panicStop(); } catch {}
+    try { resetPitchStabilizer(); } catch {}
+    showToast((MELO_MENU_COPY[state.lang] || MELO_MENU_COPY.pt).rearmToast);
   });
 
   const btnMenuZen = document.getElementById("btn-menu-zen");

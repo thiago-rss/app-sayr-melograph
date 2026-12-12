@@ -38,80 +38,196 @@ function ensureSharedSyncChannel() {
  * @param {string} lang
  */
 function getLabels(lang) {
-  const isEn = String(lang || "pt").toLowerCase().startsWith("en");
-  return isEn
-    ? {
-        summary: "Audio Calibration, Pre-Gain & EQ",
-        captureTitle: "Capture Chain (Mic / DI)",
-        capturePreset: "Input Preset",
-        trimGain: "Pre-Gain",
-        low: "Low",
-        mid: "Mid",
-        high: "High",
-        compressor: "Soft Anti-Clip Compressor",
-        calibrateBtn: "Auto-Calibrate Noise",
-        calibrating: "Measuring room noise...",
-        needMic: "Start microphone capture first to calibrate noise floor.",
-        masterTitle: "Master Output EQ & Room",
-        masterPreset: "Output Preset",
-        room: "Room Ambience",
-        resetBtn: "Reset Flat",
-        presetsCapture: {
-          FLAT: "Flat (Transparent)",
-          ACOUSTIC_MIC: "Acoustic Mic",
-          PIEZO_DI: "Piezo / Acoustic DI",
-          ELECTRIC_DI: "Electric Guitar / Bass DI",
-          VOCAL_AIR: "Voice / Wind Air"
-        },
-        presetsMaster: {
-          STUDIO_BALANCED: "Studio Balanced",
-          WARM_WOOD: "Warm Wood",
-          STAGE_CLARITY: "Stage Clarity",
-          DRY_MONITOR: "Dry Monitor"
-        },
-        qualities: {
-          SILENT: "Quiet",
-          CLEAN: "Clean",
-          NOISY: "Noisy",
-          HOT_CLIP: "Hot Signal"
-        }
-      }
-    : {
-        summary: "Calibração de Áudio, Pré-Ganho & EQ",
-        captureTitle: "Cadeia de Captura (Mic / DI)",
-        capturePreset: "Preset de Entrada",
-        trimGain: "Pré-Ganho",
-        low: "Graves",
-        mid: "Médios",
-        high: "Agudos",
-        compressor: "Compressor Suave Anti-Clip",
-        calibrateBtn: "Auto-Calibrar Ruído",
-        calibrating: "Medindo piso de ruído...",
-        needMic: "Ative o microfone antes de auto-calibrar o ruído.",
-        masterTitle: "Saída Master (EQ & Ambiência)",
-        masterPreset: "Preset de Saída",
-        room: "Ambiência / Room",
-        resetBtn: "Zerar EQ",
-        presetsCapture: {
-          FLAT: "Flat (Transparente)",
-          ACOUSTIC_MIC: "Mic Acústico",
-          PIEZO_DI: "Piezo / Linha Acústica",
-          ELECTRIC_DI: "Guitarra / Baixo DI",
-          VOCAL_AIR: "Voz / Sopro"
-        },
-        presetsMaster: {
-          STUDIO_BALANCED: "Estúdio Equilibrado",
-          WARM_WOOD: "Madeira Quente",
-          STAGE_CLARITY: "Clareza de Palco",
-          DRY_MONITOR: "Monitor Seco"
-        },
-        qualities: {
-          SILENT: "Silencioso",
-          CLEAN: "Limpo",
-          NOISY: "Ruidoso",
-          HOT_CLIP: "Sinal Alto"
-        }
-      };
+  const code = String(lang || "pt").toLowerCase().slice(0, 2);
+  const DICTS = {
+    en: {
+      summary: "Audio Calibration, Pre-Gain & EQ",
+      captureTitle: "Capture Chain (Mic / DI)",
+      capturePreset: "Input Preset",
+      trimGain: "Pre-Gain",
+      low: "Low",
+      mid: "Mid",
+      high: "High",
+      compressor: "Soft Anti-Clip Compressor",
+      calibrateBtn: "Auto-Calibrate Noise",
+      calibrating: "Measuring room noise...",
+      needMic: "Start microphone capture first to calibrate noise floor.",
+      masterTitle: "Master Output EQ & Room",
+      masterPreset: "Output Preset",
+      room: "Room Ambience",
+      resetBtn: "Reset Flat",
+      presetsCapture: {
+        FLAT: "Flat (Transparent)",
+        ACOUSTIC_MIC: "Acoustic Mic",
+        PIEZO_DI: "Piezo / Acoustic DI",
+        ELECTRIC_DI: "Electric Guitar / Bass DI",
+        VOCAL_AIR: "Voice / Wind Air"
+      },
+      presetsMaster: {
+        STUDIO_BALANCED: "Studio Balanced",
+        WARM_WOOD: "Warm Wood",
+        STAGE_CLARITY: "Stage Clarity",
+        DRY_MONITOR: "Dry Monitor"
+      },
+      qualities: { SILENT: "Quiet", CLEAN: "Clean", NOISY: "Noisy", HOT_CLIP: "Hot Signal" }
+    },
+    pt: {
+      summary: "Calibração de Áudio, Pré-Ganho & EQ",
+      captureTitle: "Cadeia de Captura (Mic / DI)",
+      capturePreset: "Preset de Entrada",
+      trimGain: "Pré-Ganho",
+      low: "Graves",
+      mid: "Médios",
+      high: "Agudos",
+      compressor: "Compressor Suave Anti-Clip",
+      calibrateBtn: "Auto-Calibrar Ruído",
+      calibrating: "Medindo piso de ruído...",
+      needMic: "Ative o microfone antes de auto-calibrar o ruído.",
+      masterTitle: "Saída Master (EQ & Ambiência)",
+      masterPreset: "Preset de Saída",
+      room: "Ambiência / Room",
+      resetBtn: "Zerar EQ",
+      presetsCapture: {
+        FLAT: "Flat (Transparente)",
+        ACOUSTIC_MIC: "Mic Acústico",
+        PIEZO_DI: "Piezo / Linha Acústica",
+        ELECTRIC_DI: "Guitarra / Baixo DI",
+        VOCAL_AIR: "Voz / Sopro"
+      },
+      presetsMaster: {
+        STUDIO_BALANCED: "Estúdio Equilibrado",
+        WARM_WOOD: "Madeira Quente",
+        STAGE_CLARITY: "Clareza de Palco",
+        DRY_MONITOR: "Monitor Seco"
+      },
+      qualities: { SILENT: "Silencioso", CLEAN: "Limpo", NOISY: "Ruidoso", HOT_CLIP: "Sinal Alto" }
+    },
+    es: {
+      summary: "Calibración de Audio, Pre-Ganancia y EQ",
+      captureTitle: "Cadena de Captura (Mic / DI)",
+      capturePreset: "Preset de Entrada",
+      trimGain: "Pre-Ganancia",
+      low: "Graves",
+      mid: "Medios",
+      high: "Agudos",
+      compressor: "Compresor Suave Anti-Clip",
+      calibrateBtn: "Auto-Calibrar Ruido",
+      calibrating: "Midiendo piso de ruido...",
+      needMic: "Activa el micrófono antes de calibrar el ruido ambiente.",
+      masterTitle: "Salida Master (EQ y Ambiente)",
+      masterPreset: "Preset de Salida",
+      room: "Ambiente / Sala",
+      resetBtn: "Reiniciar EQ",
+      presetsCapture: {
+        FLAT: "Plano (Transparente)",
+        ACOUSTIC_MIC: "Mic Acústico",
+        PIEZO_DI: "Piezo / Línea Acústica",
+        ELECTRIC_DI: "Guitarra / Bajo DI",
+        VOCAL_AIR: "Voz / Viento"
+      },
+      presetsMaster: {
+        STUDIO_BALANCED: "Estudio Equilibrado",
+        WARM_WOOD: "Madera Cálida",
+        STAGE_CLARITY: "Claridad de Escenario",
+        DRY_MONITOR: "Monitor Seco"
+      },
+      qualities: { SILENT: "Silencioso", CLEAN: "Limpio", NOISY: "Ruidoso", HOT_CLIP: "Señal Alta" }
+    },
+    fr: {
+      summary: "Calibrage Audio, Pré-Gain et EQ",
+      captureTitle: "Chaîne de Capture (Micro / DI)",
+      capturePreset: "Préréglage d'Entrée",
+      trimGain: "Pré-Gain",
+      low: "Graves",
+      mid: "Médiums",
+      high: "Aigus",
+      compressor: "Compresseur Doux Anti-Clip",
+      calibrateBtn: "Auto-Calibrer le Bruit",
+      calibrating: "Mesure du bruit de fond...",
+      needMic: "Activez d'abord le microphone pour calibrer le bruit ambiant.",
+      masterTitle: "Sortie Master (EQ et Salle)",
+      masterPreset: "Préréglage de Sortie",
+      room: "Ambiance / Salle",
+      resetBtn: "Réinitialiser EQ",
+      presetsCapture: {
+        FLAT: "Plat (Transparent)",
+        ACOUSTIC_MIC: "Micro Acoustique",
+        PIEZO_DI: "Piézo / Ligne Acoustique",
+        ELECTRIC_DI: "Guitare / Basse DI",
+        VOCAL_AIR: "Voix / Vent"
+      },
+      presetsMaster: {
+        STUDIO_BALANCED: "Studio Équilibré",
+        WARM_WOOD: "Bois Chaleureux",
+        STAGE_CLARITY: "Clarté de Scène",
+        DRY_MONITOR: "Retour Sec"
+      },
+      qualities: { SILENT: "Silencieux", CLEAN: "Propre", NOISY: "Bruyant", HOT_CLIP: "Signal Fort" }
+    },
+    ar: {
+      summary: "معايرة الصوت، الكسب المسبق والمعادل",
+      captureTitle: "سلسلة الالتقاط (ميكروفون / DI)",
+      capturePreset: "إعداد الإدخال",
+      trimGain: "الكسب المسبق",
+      low: "الجهير",
+      mid: "الوسطى",
+      high: "الحادة",
+      compressor: "ضاغط ناعم لمنع التشويه",
+      calibrateBtn: "معايرة الضوضاء تلقائياً",
+      calibrating: "جاري قياس ضوضاء الغرفة...",
+      needMic: "فعّل الميكروفون أولاً لمعايرة مستوى الضوضاء.",
+      masterTitle: "المخرج الرئيسي (المعادل والصدى)",
+      masterPreset: "إعداد الإخراج",
+      room: "صدى الغرفة",
+      resetBtn: "إعادة ضبط المعادل",
+      presetsCapture: {
+        FLAT: "مسطح (شفاف)",
+        ACOUSTIC_MIC: "ميكروفون صوتي",
+        PIEZO_DI: "بيزو / خط صوتي",
+        ELECTRIC_DI: "غيتار / باس DI",
+        VOCAL_AIR: "صوت / آلات نفخ"
+      },
+      presetsMaster: {
+        STUDIO_BALANCED: "استوديو متوازن",
+        WARM_WOOD: "خشب دافئ",
+        STAGE_CLARITY: "وضوح المسرح",
+        DRY_MONITOR: "مراقبة جافة"
+      },
+      qualities: { SILENT: "هادئ", CLEAN: "نقي", NOISY: "صاخب", HOT_CLIP: "إشارة عالية" }
+    },
+    tr: {
+      summary: "Ses Kalibrasyonu, Ön Kazanç ve EQ",
+      captureTitle: "Yakalama Zinciri (Mikrofon / DI)",
+      capturePreset: "Giriş Ön Ayarı",
+      trimGain: "Ön Kazanç",
+      low: "Bas",
+      mid: "Orta",
+      high: "Tiz",
+      compressor: "Yumuşak Anti-Clip Kompresör",
+      calibrateBtn: "Gürültüyü Oto-Kalibre Et",
+      calibrating: "Ortam gürültüsü ölçülüyor...",
+      needMic: "Gürültü tabanını kalibre etmek için önce mikrofonu açın.",
+      masterTitle: "Ana Çıkış (EQ ve Oda)",
+      masterPreset: "Çıkış Ön Ayarı",
+      room: "Oda Akustiği",
+      resetBtn: "EQ Sıfırla",
+      presetsCapture: {
+        FLAT: "Düz (Şeffaf)",
+        ACOUSTIC_MIC: "Akustik Mikrofon",
+        PIEZO_DI: "Piezo / Akustik DI",
+        ELECTRIC_DI: "Elektro Gitar / Bas DI",
+        VOCAL_AIR: "Vokal / Üflemeli"
+      },
+      presetsMaster: {
+        STUDIO_BALANCED: "Dengeli Stüdyo",
+        WARM_WOOD: "Sıcak Ahşap",
+        STAGE_CLARITY: "Sahne Netliği",
+        DRY_MONITOR: "Kuru Monitör"
+      },
+      qualities: { SILENT: "Sessiz", CLEAN: "Temiz", NOISY: "Gürültülü", HOT_CLIP: "Yüksek Sinyal" }
+    }
+  };
+  return DICTS[code] || DICTS.pt;
 }
 
 /**

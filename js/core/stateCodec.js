@@ -44,7 +44,7 @@ export function encodeSessionHash(state) {
     i: sanitizeTextField(String(state?.instrumentProfileId || "oud"), 32),
     tol: Math.max(5, Math.min(12, Math.round(Number(state?.toleranceCents) || 8))),
     th: sanitizeTextField(String(state?.themeId || "damascus_oud"), 32),
-    arch: sanitizeTextField(String(state?.arch || ""), 24) || undefined,
+    arch: sanitizeTextField(String(state?.arch || state?.archId || ""), 24) || undefined,
     l: sanitizeTextField(String(state?.lang || "pt"), 4),
     lang: sanitizeTextField(String(state?.lang || "pt"), 4)
   };
