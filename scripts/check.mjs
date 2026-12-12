@@ -717,9 +717,20 @@ if (canRunUnitTests) {
   const currMod = await loadMod("js/core/curriculum.js");
   const simMod = await loadMod("js/core/phraseSimulator.js");
 
-  await check("16. Currículo Vivo", "16 lições em 4 módulos, 3 trilhas, dossiês completos e revisão espaçada", () => {
-    assert.equal(currMod.CURRICULUM_LESSONS.length, 16);
-    assert.equal(currMod.CURRICULUM_MODULES.length, 4);
+  await check("16. Currículo Vivo", "32 lições em 8 módulos, 3 trilhas, dossiês completos, entidades válidas e revisão espaçada", () => {
+    assert.equal(currMod.CURRICULUM_LESSONS.length, 32);
+    assert.equal(currMod.CURRICULUM_MODULES.length, 8);
+    const validEntityIds = new Set([
+      ...dbMod.DB.maqamat.map((x) => x.id),
+      ...dbMod.DB.ajnas.map((x) => x.id),
+      ...dbMod.DB.scales.map((x) => x.id)
+    ]);
+    const seenLessonIds = new Set();
+    for (const l of currMod.CURRICULUM_LESSONS) {
+      assert.ok(!seenLessonIds.has(l.id), "lesson.id duplicado: " + l.id);
+      seenLessonIds.add(l.id);
+      assert.ok(validEntityIds.has(l.config.entityId), "entityId inválido em " + l.id + ": " + l.config.entityId);
+    }
     assert.equal(currMod.FOCUS_TRACKS.length, 4);
     for (const l of currMod.CURRICULUM_LESSONS) {
       assert.ok(l.dossier.whatToHear.length > 20 && l.dossier.commonMistake.length > 20 && l.dossier.musicalWhy.length > 20);

@@ -11,7 +11,7 @@ export const CURRICULUM_STORAGE_KEY = "sayr_melo_curriculum_v1";
 /** @typedef {"all" | "maqam" | "strings_voice" | "xenharmonic"} FocusTrackId */
 
 export const FOCUS_TRACKS = Object.freeze([
-  { id: "all", label: "Todas (16)", short: "Todas" },
+  { id: "all", label: "Todas (32)", short: "Todas" },
   { id: "maqam", label: "Maqam & Microtons", short: "Maqam" },
   { id: "strings_voice", label: "Voz & Cordas", short: "Voz/Cordas" },
   { id: "xenharmonic", label: "Lab Experimental", short: "Lab Xen" }
@@ -21,7 +21,11 @@ export const CURRICULUM_MODULES = Object.freeze([
   { id: 1, code: "M1", title: "Centro & Ressonância" },
   { id: 2, code: "M2", title: "Alma dos Ajnas" },
   { id: 3, code: "M3", title: "Dialetos Regionais" },
-  { id: 4, code: "M4", title: "Mundos Microtonais" }
+  { id: 4, code: "M4", title: "Mundos Microtonais" },
+  { id: 5, code: "M5", title: "Maqamat Expressivos & Compostos" },
+  { id: 6, code: "M6", title: "Fraseado (Sayr), Formas Clássicas & Taqsim" },
+  { id: 7, code: "M7", title: "Blues, Flamenco, Jazz Modal & Brasil" },
+  { id: 8, code: "M8", title: "Rota da Seda, Simetrias & Fronteira Espectral" }
 ]);
 
 const SCL_PURE_MAJOR = [
@@ -574,7 +578,481 @@ export const CURRICULUM_LESSONS = Object.freeze([
       checkpointGoal: "Explorar os harmônicos 11/8 e 13/8 e exportar o .scl."
     },
     checkpoint: { maxMeanAbsCents: 9 }
+  }  ,
+  // ==================== M5: MAQAMAT EXPRESSIVOS & COMPOSTOS ====================
+  {
+    id: "m5_hijaz_augmented",
+    index: 17,
+    moduleId: 5,
+    tracks: ["maqam", "strings_voice"],
+    title: "Hijaz: A 2ª Aumentada Equilibrada",
+    objective: "Equilibre o salto característico entre Eb (2º grau) e F# (3º grau) sem achatar a 3ª maior nem alargar demais o salto.",
+    config: {
+      mode: "MAQAM", entityId: "maqam_hijaz", rootQ: 4,
+      temperamentId: "arabic_24tet", compareTemperamentId: "ottoman_53tet",
+      toleranceCents: 10, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 700, glideMs: 70, vibratoCents: 3 },
+      { offsetQ: 2, durationMs: 850, glideMs: 110, vibratoCents: 4 },
+      { offsetQ: 8, durationMs: 1000, glideMs: 140, vibratoCents: 6 },
+      { offsetQ: 10, durationMs: 850, glideMs: 90, vibratoCents: 4 },
+      { offsetQ: 8, durationMs: 750, glideMs: 110, vibratoCents: 5 },
+      { offsetQ: 2, durationMs: 800, glideMs: 120, vibratoCents: 4 },
+      { offsetQ: 0, durationMs: 900, glideMs: 100, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "No Hijaz tradicional (comparação 53-TET), o 2º grau (Eb) é ligeiramente mais alto e o 3º (F#) ligeiramente mais doce que no 12-TET rígido, suavizando o abismo da 2ª aumentada.",
+      commonMistake: "Tocar a 2ª aumentada de forma mecânica e áspera, sem deixar o 2º grau resolver por gravidade sobre o Qarar (D).",
+      musicalWhy: "O Jins Hijaz é um dos pilares dramáticos do repertório árabe, otomano, sefardita e andaluz.",
+      checkpointGoal: "Subir e descer o Jins Hijaz (D–Eb–F#–G) com média de desvio <= 10¢."
+    },
+    checkpoint: { maxMeanAbsCents: 10 }
+  },
+  {
+    id: "m5_nahawand_kurd",
+    index: 18,
+    moduleId: 5,
+    tracks: ["maqam", "strings_voice"],
+    title: "Kurd & Nahawand: O Peso da 2ª Menor",
+    objective: "Contraste a gravidade descendente do 2º grau bemol do Maqam Kurd com a estabilidade diatônica do Nahawand.",
+    config: {
+      mode: "MAQAM", entityId: "maqam_kurd", rootQ: 4,
+      temperamentId: "arabic_24tet", compareTemperamentId: "ottoman_53tet",
+      toleranceCents: 10, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 700, glideMs: 60, vibratoCents: 3 },
+      { offsetQ: 2, durationMs: 900, glideMs: 110, vibratoCents: 5 },
+      { offsetQ: 6, durationMs: 850, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 10, durationMs: 950, glideMs: 110, vibratoCents: 4 },
+      { offsetQ: 6, durationMs: 750, glideMs: 95, vibratoCents: 4 },
+      { offsetQ: 2, durationMs: 900, glideMs: 120, vibratoCents: 5 },
+      { offsetQ: 0, durationMs: 950, glideMs: 100, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "No Kurd, o 2º grau (Eb) puxa fortemente para o D, criando melancolia urbana sem usar quartos de tom.",
+      commonMistake: "Cantar ou tocar o Eb alto demais, transformando o Kurd acidentalmente em um Bayati mal definido.",
+      musicalWhy: "Kurd e Nahawand são a ponte natural entre a música ocidental menor e o universo modal do Oriente Médio.",
+      checkpointGoal: "Manter o 2º grau (Eb) firme dentro da zona verde do Kurd sem derivar para o ¼ de tom."
+    },
+    checkpoint: { maxMeanAbsCents: 10 }
+  },
+  {
+    id: "m5_nawa_athar_nikriz",
+    index: 19,
+    moduleId: 5,
+    tracks: ["maqam", "strings_voice"],
+    title: "Nikriz & Nawa Athar: Dupla 2ª Aumentada",
+    objective: "Domine a arquitetura simétrica de Nawa Athar com duas segundas aumentadas (Eb–F# e Ab–B) mantendo o centro C inabalável.",
+    config: {
+      mode: "MAQAM", entityId: "maqam_nawa_athar", rootQ: 0,
+      temperamentId: "arabic_24tet", compareTemperamentId: "ottoman_53tet",
+      toleranceCents: 11, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 700, glideMs: 60, vibratoCents: 3 },
+      { offsetQ: 6, durationMs: 850, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 12, durationMs: 950, glideMs: 130, vibratoCents: 5 },
+      { offsetQ: 14, durationMs: 850, glideMs: 90, vibratoCents: 4 },
+      { offsetQ: 16, durationMs: 850, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 22, durationMs: 950, glideMs: 130, vibratoCents: 5 },
+      { offsetQ: 24, durationMs: 900, glideMs: 90, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "A 4ª aumentada (F#) cria atração magnética imediata para o 5º grau (G), espelhada na parte superior pela sensível B puxando para o C agudo.",
+      commonMistake: "Perder a referência da 5ª justa (G) ao cruzar a 4ª aumentada (F#).",
+      musicalWhy: "Nawa Athar e Nikriz inspiram peças clássicas de concerto (Longas e Sama'is) e fusões cinematográficas.",
+      checkpointGoal: "Cravar F# -> G e B -> C com precisão e retorno estável ao Qarar."
+    },
+    checkpoint: { maxMeanAbsCents: 11 }
+  },
+  {
+    id: "m5_compound_suznak_shuri",
+    index: 20,
+    moduleId: 5,
+    tracks: ["maqam"],
+    title: "Maqamat Compostos: Suznak (Rast + Hijaz)",
+    objective: "Sinta a costura entre o Jins Rast inferior (C–D–E½♭–F–G) e o Jins Hijaz superior a partir do Ghammaz (G–Ab–B–C).",
+    config: {
+      mode: "MAQAM", entityId: "maqam_suznak", rootQ: 0,
+      temperamentId: "arabic_24tet", compareTemperamentId: "ottoman_53tet",
+      toleranceCents: 10, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 650, glideMs: 60, vibratoCents: 3 },
+      { offsetQ: 7, durationMs: 900, glideMs: 110, vibratoCents: 5 },
+      { offsetQ: 14, durationMs: 950, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 16, durationMs: 850, glideMs: 110, vibratoCents: 5 },
+      { offsetQ: 22, durationMs: 950, glideMs: 130, vibratoCents: 5 },
+      { offsetQ: 24, durationMs: 950, glideMs: 90, vibratoCents: 4 },
+      { offsetQ: 14, durationMs: 850, glideMs: 100, vibratoCents: 4 }
+    ],
+    dossier: {
+      whatToHear: "Abaixo do G, o clima é solar e neutro (E½♭); acima do G, o Ab e o B natural acendem o fogo do Jins Hijaz.",
+      commonMistake: "Contaminar o E½♭ inferior com o brilho da metade superior, ou esquecer de apoiar a frase no Ghammaz (G) como pivô.",
+      musicalWhy: "Dominar a junção de dois Ajnas distintos no Ghammaz é a chave para modular fluentemente em qualquer Maqam composto.",
+      checkpointGoal: "Sustentar o pivô G e alternar E½♭ (inferior) com Ab–B (superior) com erro <= 10¢."
+    },
+    checkpoint: { maxMeanAbsCents: 10 }
+  },
+
+  // ==================== M6: FRASEADO (SAYR), FORMAS CLÁSSICAS & TAQSIM ====================
+  {
+    id: "m6_dulab_entry",
+    index: 21,
+    moduleId: 6,
+    tracks: ["maqam", "strings_voice"],
+    title: "Abertura em Dulab: Instalando o Maqam",
+    objective: "Pratique uma frase de abertura (Dulab) que percorre Qarar -> 3ª Neutra -> Ghammaz e volta em arco limpo ao repouso.",
+    config: {
+      mode: "MAQAM", entityId: "maqam_rast", rootQ: 0,
+      temperamentId: "arabic_24tet", compareTemperamentId: "ottoman_53tet",
+      toleranceCents: 9, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 700, glideMs: 60, vibratoCents: 3 },
+      { offsetQ: 4, durationMs: 550, glideMs: 80, vibratoCents: 3 },
+      { offsetQ: 7, durationMs: 850, glideMs: 110, vibratoCents: 5 },
+      { offsetQ: 10, durationMs: 650, glideMs: 90, vibratoCents: 4 },
+      { offsetQ: 14, durationMs: 1050, glideMs: 110, vibratoCents: 5 },
+      { offsetQ: 10, durationMs: 600, glideMs: 85, vibratoCents: 3 },
+      { offsetQ: 7, durationMs: 750, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 0, durationMs: 1000, glideMs: 110, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "O Dulab não é uma escala mecânica: ele respira no 5º grau (Ghammaz) antes de devolver a melodia à tônica com autoridade.",
+      commonMistake: "Correr todas as notas com a mesma duração, apagando o peso estrutural do Qarar e do Ghammaz.",
+      musicalWhy: "No concerto tradicional, o Dulab prepara o ouvido do público e do solista para todo o Maqam que virá em seguida.",
+      checkpointGoal: "Executar o arco do Dulab mantendo o E½♭ e o G cravados no centro."
+    },
+    checkpoint: { maxMeanAbsCents: 9 }
+  },
+  {
+    id: "m6_samai_melodic_contour",
+    index: 22,
+    moduleId: 6,
+    tracks: ["maqam", "strings_voice"],
+    title: "Contorno de Sama'i: Khana & Taslim",
+    objective: "Trabalhe o fraseado lírico típico do Sama'i Bayati, entrando pelo 4º grau (G) e descendo com doçura pelo E½♭ até o D.",
+    config: {
+      mode: "MAQAM", entityId: "maqam_bayati", rootQ: 4,
+      temperamentId: "arabic_24tet", compareTemperamentId: "ottoman_53tet",
+      toleranceCents: 10, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 10, durationMs: 900, glideMs: 80, vibratoCents: 5 },
+      { offsetQ: 6, durationMs: 700, glideMs: 90, vibratoCents: 4 },
+      { offsetQ: 3, durationMs: 950, glideMs: 130, vibratoCents: 6 },
+      { offsetQ: 6, durationMs: 650, glideMs: 85, vibratoCents: 4 },
+      { offsetQ: 3, durationMs: 850, glideMs: 115, vibratoCents: 5 },
+      { offsetQ: 0, durationMs: 1050, glideMs: 110, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "Repare como a descida F -> E½♭ -> D no Bayati pede um leve deslize descendente (Zahfa), acomodando a 2ª neutra no colo da tônica.",
+      commonMistake: "Pular o E½♭ rápido demais na descida, perdendo o sabor característico do Taslim.",
+      musicalWhy: "O Sama'i (em compasso 10/8) é a grande escola de fraseado e modulação controlada da música árabe e otomana.",
+      checkpointGoal: "Desenhar a curva descendente G–F–E½♭–D com E½♭ estável dentro da tolerância."
+    },
+    checkpoint: { maxMeanAbsCents: 10 }
+  },
+  {
+    id: "m6_taqsim_four_acts",
+    index: 23,
+    moduleId: 6,
+    tracks: ["maqam"],
+    title: "Arco do Taqsim: Istihlal, Dhirwa & Qafla",
+    objective: "Construa um mini-Taqsim em Huzam: abertura suave (Istihlal), clímax no agudo (Dhirwa) e fechamento resolutivo (Qafla).",
+    config: {
+      mode: "MAQAM", entityId: "maqam_huzam", rootQ: 7,
+      temperamentId: "arabic_24tet", compareTemperamentId: "ottoman_53tet",
+      toleranceCents: 11, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 900, glideMs: 80, vibratoCents: 5 },
+      { offsetQ: 3, durationMs: 750, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 7, durationMs: 950, glideMs: 120, vibratoCents: 5 },
+      { offsetQ: 13, durationMs: 1100, glideMs: 140, vibratoCents: 6 },
+      { offsetQ: 7, durationMs: 800, glideMs: 110, vibratoCents: 5 },
+      { offsetQ: 3, durationMs: 750, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 0, durationMs: 1100, glideMs: 120, vibratoCents: 5 }
+    ],
+    dossier: {
+      whatToHear: "O Maqam Huzam nasce sobre a nota Sikah (E½♭): a tônica já é microtonal e o Hijaz no G cria o clímax apaixonado (Dhirwa).",
+      commonMistake: "Atingir o agudo logo nos primeiros segundos sem construir silêncio, respiração e retorno ao centro.",
+      musicalWhy: "O Taqsim em 4 atos transforma técnica de afinação em narrativa musical viva.",
+      checkpointGoal: "Apoiar o repouso final na nota Sikah (E½♭) com estabilidade emocional e métrica livre."
+    },
+    checkpoint: { maxMeanAbsCents: 11 }
+  },
+  {
+    id: "m6_qafla_cadence_gravity",
+    index: 24,
+    moduleId: 6,
+    tracks: ["maqam", "strings_voice"],
+    title: "Gravidade da Qafla: Tensão em Saba",
+    objective: "Controle a 4ª diminuta (Gb) do Maqam Saba e resolva a cadência final (Qafla) sem perder o eixo do Qarar.",
+    config: {
+      mode: "MAQAM", entityId: "maqam_saba", rootQ: 4,
+      temperamentId: "arabic_24tet", compareTemperamentId: "ottoman_53tet",
+      toleranceCents: 11, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 750, glideMs: 70, vibratoCents: 4 },
+      { offsetQ: 3, durationMs: 900, glideMs: 120, vibratoCents: 6 },
+      { offsetQ: 6, durationMs: 850, glideMs: 100, vibratoCents: 5 },
+      { offsetQ: 8, durationMs: 1050, glideMs: 135, vibratoCents: 6 },
+      { offsetQ: 6, durationMs: 800, glideMs: 110, vibratoCents: 5 },
+      { offsetQ: 3, durationMs: 850, glideMs: 120, vibratoCents: 5 },
+      { offsetQ: 0, durationMs: 1100, glideMs: 110, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "No Saba, o 4º grau (Gb) cria uma dor suspensa quase vocal sobre o F e o E½♭ — é a mais intensa gravidade cadencial do sistema.",
+      commonMistake: "Subir o Gb até o G natural por hábito ocidental, quebrando o feitiço do Maqam Saba.",
+      musicalWhy: "Dominar a Qafla no Saba dá ao músico controle fino de micro-tensões em qualquer estilo expressivo.",
+      checkpointGoal: "Sustentar o Gb sem deriva para o G natural e fechar a Qafla em D."
+    },
+    checkpoint: { maxMeanAbsCents: 11 }
+  },
+
+  // ==================== M7: BLUES, FLAMENCO, JAZZ MODAL & BRASIL ====================
+  {
+    id: "m7_blues_micro_bends",
+    index: 25,
+    moduleId: 7,
+    tracks: ["strings_voice", "xenharmonic"],
+    title: "Micro-Bends de Blues: A Zona da 3ª Neutra",
+    objective: "Deslize continuamente da 3ª menor (300¢) até a região da 3ª neutra (~350¢) no Blues Microtonal, observando a fita no Melógrafo.",
+    config: {
+      mode: "SCALE", entityId: "scale_blues_micro", rootQ: 0,
+      temperamentId: "arabic_24tet", compareTemperamentId: "just_5limit",
+      toleranceCents: 12, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 750, glideMs: 60, vibratoCents: 3 },
+      { offsetQ: 6, durationMs: 650, glideMs: 90, vibratoCents: 5 },
+      { offsetQ: 7, durationMs: 1050, glideMs: 160, vibratoCents: 7 },
+      { offsetQ: 10, durationMs: 750, glideMs: 90, vibratoCents: 4 },
+      { offsetQ: 12, durationMs: 900, glideMs: 130, vibratoCents: 6 },
+      { offsetQ: 14, durationMs: 850, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 0, durationMs: 950, glideMs: 110, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "A 'terça de blues' raramente é uma 3ª menor ou maior estática: ela vive justamente na fronteira do quarto de tom (+340¢ a +360¢).",
+      commonMistake: "Fazer o bend ultrapassar até a 3ª maior (400¢) sem perceber, perdendo a ambiguidade bluesy.",
+      musicalWhy: "Conecta a tradição afro-americana do Delta Blues à mesma família de intervalos neutros do Maqam.",
+      checkpointGoal: "Controlar o bend de +50¢ (Eb -> E½♭) e sustentar por 1 segundo na zona alvo."
+    },
+    checkpoint: { maxMeanAbsCents: 12 }
+  },
+  {
+    id: "m7_andalusia_flamenco",
+    index: 26,
+    moduleId: 7,
+    tracks: ["strings_voice", "maqam"],
+    title: "Andaluzia & Flamenco: Frígio Dominante",
+    objective: "Sinta a tensão da Cadência Andaluza (Am–G–F–E) sobre o Frígio Dominante em E, focando no F natural e no G# incisivo.",
+    config: {
+      mode: "SCALE", entityId: "scale_phrygian_dom", rootQ: 8,
+      temperamentId: "arabic_24tet", compareTemperamentId: "just_5limit",
+      toleranceCents: 10, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 700, glideMs: 60, vibratoCents: 3 },
+      { offsetQ: 2, durationMs: 800, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 8, durationMs: 950, glideMs: 120, vibratoCents: 5 },
+      { offsetQ: 10, durationMs: 800, glideMs: 90, vibratoCents: 4 },
+      { offsetQ: 14, durationMs: 850, glideMs: 90, vibratoCents: 4 },
+      { offsetQ: 2, durationMs: 850, glideMs: 120, vibratoCents: 5 },
+      { offsetQ: 0, durationMs: 1000, glideMs: 95, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "O Frígio Dominante em E compartilha a espinha dorsal do Jins Hijaz, mas com ataque percussivo e resolução forte F -> E.",
+      commonMistake: "Deixar o G# baixo ou hesitante em passagens rápidas de falseta.",
+      musicalWhy: "Une a herança mourisca de Al-Andalus ao toque flamenco, à guitarra modal e ao Oud mediterrâneo.",
+      checkpointGoal: "Cravar a descida A–G#–F–E mantendo o F colado sobre a tônica E."
+    },
+    checkpoint: { maxMeanAbsCents: 10 }
+  },
+  {
+    id: "m7_modal_jazz_dorian",
+    index: 27,
+    moduleId: 7,
+    tracks: ["strings_voice"],
+    title: "Jazz Modal: A 6ª Maior Dórica sobre Pedal",
+    objective: "Explore o brilho da 6ª maior (B natural em D Dórico) sobre o drone em D, evitando o reflexo automático de tocar Bb.",
+    config: {
+      mode: "SCALE", entityId: "scale_dorian", rootQ: 4,
+      temperamentId: "arabic_24tet", compareTemperamentId: "just_5limit",
+      toleranceCents: 9, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 700, glideMs: 60, vibratoCents: 2 },
+      { offsetQ: 6, durationMs: 750, glideMs: 85, vibratoCents: 3 },
+      { offsetQ: 10, durationMs: 700, glideMs: 80, vibratoCents: 3 },
+      { offsetQ: 14, durationMs: 800, glideMs: 85, vibratoCents: 3 },
+      { offsetQ: 18, durationMs: 1050, glideMs: 110, vibratoCents: 4 },
+      { offsetQ: 20, durationMs: 750, glideMs: 90, vibratoCents: 3 },
+      { offsetQ: 14, durationMs: 850, glideMs: 95, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "A 6ª maior (B = 900¢) em meio a uma sonoridade menor (F e C) cria a cor luminosa de 'So What' e do jazz modal contemporâneo.",
+      commonMistake: "Tocar a 6ª maior alta demais ou escorregar para o Bb da menor natural.",
+      musicalWhy: "O pensamento modal do Jazz conversa diretamente com a improvisação sobre drone do Oriente Médio.",
+      checkpointGoal: "Apoiar frases na tríade superior (A–B–C) com precisão <= 9¢."
+    },
+    checkpoint: { maxMeanAbsCents: 9 }
+  },
+  {
+    id: "m7_brazilian_armorial_mixolydian",
+    index: 28,
+    moduleId: 7,
+    tracks: ["strings_voice", "xenharmonic"],
+    title: "Nordeste Armorial (Lídio b7) & Fraseado Brasileiro",
+    objective: "Ouça a magia da 4ª aumentada (F#) combinada com a 7ª menor (Bb) — a assinatura acústica da rabeca, da viola e do baião modal.",
+    config: {
+      mode: "SCALE", entityId: "scale_lydian_b7", rootQ: 0,
+      temperamentId: "arabic_24tet", compareTemperamentId: "just_5limit",
+      toleranceCents: 10, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 650, glideMs: 60, vibratoCents: 3 },
+      { offsetQ: 4, durationMs: 650, glideMs: 80, vibratoCents: 3 },
+      { offsetQ: 8, durationMs: 750, glideMs: 90, vibratoCents: 4 },
+      { offsetQ: 12, durationMs: 1050, glideMs: 125, vibratoCents: 5 },
+      { offsetQ: 14, durationMs: 850, glideMs: 95, vibratoCents: 4 },
+      { offsetQ: 20, durationMs: 950, glideMs: 115, vibratoCents: 5 },
+      { offsetQ: 24, durationMs: 900, glideMs: 95, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "A escala Lídio b7 (Acústica) aproxima os harmônicos naturais 8–14 da série harmônica, explicando o magnetismo da música nordestina armorial.",
+      commonMistake: "Corrigir a 4ª aumentada para F natural ou subir a 7ª menor para B natural por hábito tonal.",
+      musicalWhy: "Conecta a rabeca sertaneja, Hermeto Pascoal e a música armorial diretamente à física da série harmônica.",
+      checkpointGoal: "Acertar o salto E -> F# -> G e o retorno Bb -> G -> C dentro da tolerância."
+    },
+    checkpoint: { maxMeanAbsCents: 10 }
+  },
+
+  // ==================== M8: ROTA DA SEDA, SIMETRIAS & FRONTEIRA ESPECTRAL ====================
+  {
+    id: "m8_silk_road_shur_bhairav",
+    index: 29,
+    moduleId: 8,
+    tracks: ["maqam", "xenharmonic"],
+    title: "Rota da Seda: Dastgah Shur (Koron)",
+    objective: "Explore o 2º grau Koron (rebaixado ~40–50¢) do Dastgah Shur persa, comparando sua doçura com o Bayati árabe.",
+    config: {
+      mode: "SCALE", entityId: "scale_persian_shur", rootQ: 4,
+      temperamentId: "arabic_24tet", compareTemperamentId: "ottoman_53tet",
+      toleranceCents: 10, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 750, glideMs: 70, vibratoCents: 4 },
+      { offsetQ: 3, durationMs: 1000, glideMs: 130, vibratoCents: 6 },
+      { offsetQ: 6, durationMs: 850, glideMs: 100, vibratoCents: 5 },
+      { offsetQ: 10, durationMs: 950, glideMs: 110, vibratoCents: 4 },
+      { offsetQ: 14, durationMs: 850, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 3, durationMs: 900, glideMs: 130, vibratoCents: 6 },
+      { offsetQ: 0, durationMs: 1000, glideMs: 105, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "No sistema Radif persa, o intervalo Koron cria uma intimidade contemplativa que se articula com pequenos ornamentos rápidos (Tahrir).",
+      commonMistake: "Tratar o Koron como um semitom ocidental fixo em vez de deixar o intervalo respirar sobre o pedal.",
+      musicalWhy: "Expande seu ouvido pela Rota da Seda (Irã, Azerbaijão, Ásia Central e Índia), unindo famílias modais irmãs.",
+      checkpointGoal: "Manter o 2º grau Koron coerente tanto na subida quanto na descida."
+    },
+    checkpoint: { maxMeanAbsCents: 10 }
+  },
+  {
+    id: "m8_symmetries_messiaen",
+    index: 30,
+    moduleId: 8,
+    tracks: ["xenharmonic", "strings_voice"],
+    title: "Simetrias Pós-Tonais & Modos de Messiaen",
+    objective: "Navegue pela escala octatônica simétrica (tom–semitom, Modo 2 de Messiaen) preservando a pureza de cada eixo de terça menor.",
+    config: {
+      mode: "SCALE", entityId: "scale_melodic_minor", rootQ: 0,
+      temperamentId: "custom_scl", compareTemperamentId: "arabic_24tet",
+      toleranceCents: 9, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true,
+      customSclText: "! sayr_messiaen_mode2.scl\n! Modo 2 de Messiaen (Octatônica Simétrica)\nMessiaen Modo 2 (Octatônica)\n 8\n!\n 100.0\n 300.0\n 400.0\n 600.0\n 700.0\n 900.0\n 1000.0\n 2/1"
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 650, glideMs: 60, vibratoCents: 2, centsOverride: 0 },
+      { offsetQ: 2, durationMs: 650, glideMs: 75, vibratoCents: 2, centsOverride: 100 },
+      { offsetQ: 6, durationMs: 750, glideMs: 85, vibratoCents: 3, centsOverride: 300 },
+      { offsetQ: 8, durationMs: 750, glideMs: 85, vibratoCents: 3, centsOverride: 400 },
+      { offsetQ: 12, durationMs: 900, glideMs: 100, vibratoCents: 3, centsOverride: 600 },
+      { offsetQ: 18, durationMs: 900, glideMs: 100, vibratoCents: 3, centsOverride: 900 },
+      { offsetQ: 24, durationMs: 900, glideMs: 95, vibratoCents: 2, centsOverride: 1200 }
+    ],
+    dossier: {
+      whatToHear: "Os modos de transposição limitada eliminam o puxão tonal único e criam uma arquitetura cristalina em quatro eixos simétricos (0, 300, 600, 900¢).",
+      commonMistake: "Perder o centro ao atravessar o trítono (600¢) por falta de apoio visual nos eixos simétricos.",
+      musicalWhy: "Conecta a composição contemporânea (Messiaen, Slonimsky, Takemitsu) à disciplina de ouvido fino do Melógrafo.",
+      checkpointGoal: "Acertar os quatro polos simétricos (C–Eb–F#–A) com desvio médio <= 9¢."
+    },
+    checkpoint: { maxMeanAbsCents: 9 }
+  },
+  {
+    id: "m8_quartal_spectral_31tet",
+    index: 31,
+    moduleId: 8,
+    tracks: ["xenharmonic"],
+    title: "Fronteira 31-TET: Terças Puras & 7ª Harmônica",
+    objective: "Experimente o temperamento 31-TET (Huygens/Fokker), onde a terça maior (387.1¢) e a sétima harmônica 7/4 (967.7¢) soam quase sem batimento.",
+    config: {
+      mode: "MAQAM", entityId: "maqam_rast", rootQ: 0,
+      temperamentId: "custom_scl", compareTemperamentId: "just_5limit",
+      toleranceCents: 8, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true,
+      customSclText: "! sayr_31tet_septimal.scl\n! Subconjunto 31-TET (Terça Pura 10/31 e Sétima Harmônica 25/31)\n31-TET Septimal (387¢ e 968¢)\n 7\n!\n 193.55\n 387.10\n 503.23\n 696.77\n 890.32\n 967.74\n 2/1"
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 700, glideMs: 60, vibratoCents: 2, centsOverride: 0 },
+      { offsetQ: 4, durationMs: 700, glideMs: 80, vibratoCents: 2, centsOverride: 193.55 },
+      { offsetQ: 8, durationMs: 1000, glideMs: 110, vibratoCents: 2, centsOverride: 387.10 },
+      { offsetQ: 14, durationMs: 850, glideMs: 90, vibratoCents: 2, centsOverride: 696.77 },
+      { offsetQ: 19, durationMs: 1100, glideMs: 130, vibratoCents: 3, centsOverride: 967.74 },
+      { offsetQ: 24, durationMs: 900, glideMs: 95, vibratoCents: 2, centsOverride: 1200 }
+    ],
+    dossier: {
+      whatToHear: "Em 31-TET, o batimento da terça maior e da 7ª dominante quase desaparece: o acorde parece 'congelar' no ar em consonância septimal.",
+      commonMistake: "Tocar a 7ª harmônica (967.7¢) alta como a 7ª menor do piano (1000¢), perdendo a doçura septimal.",
+      musicalWhy: "31-TET é o elo histórico entre o mesotônico renascentista, a harmonia septimal e a música microtonal moderna.",
+      checkpointGoal: "Atingir a terça 387¢ e a 7ª septimal 968¢ com batimento mínimo no Estrobo."
+    },
+    checkpoint: { maxMeanAbsCents: 8 }
+  },
+  {
+    id: "m8_recital_synthesis_53tet",
+    index: 32,
+    moduleId: 8,
+    tracks: ["maqam", "strings_voice", "xenharmonic"],
+    title: "Recital de Síntese: Precisão 24-TET × 53-TET",
+    objective: "Prova final de maestria: fraseie livremente em Maqam Rast comparando os pinos 53-TET na Lupa Óptica e sustentando erro médio <= 8¢.",
+    config: {
+      mode: "MAQAM", entityId: "maqam_rast", rootQ: 0,
+      temperamentId: "ottoman_53tet", compareTemperamentId: "arabic_24tet",
+      toleranceCents: 8, viewMode: "OCTAVE_AUTO", callMode: "SCALE", droneOn: true
+    },
+    demoSteps: [
+      { offsetQ: 0, durationMs: 750, glideMs: 65, vibratoCents: 3 },
+      { offsetQ: 4, durationMs: 700, glideMs: 85, vibratoCents: 3 },
+      { offsetQ: 7, durationMs: 1050, glideMs: 130, vibratoCents: 5 },
+      { offsetQ: 10, durationMs: 750, glideMs: 90, vibratoCents: 3 },
+      { offsetQ: 14, durationMs: 950, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 21, durationMs: 1050, glideMs: 130, vibratoCents: 5 },
+      { offsetQ: 24, durationMs: 950, glideMs: 100, vibratoCents: 4 },
+      { offsetQ: 0, durationMs: 1000, glideMs: 110, vibratoCents: 3 }
+    ],
+    dossier: {
+      whatToHear: "Na Lupa Óptica (±55¢), observe os 24¢ de diferença entre o E½♭ árabe (350¢) e o Segah otomano (374¢ / 17 komas) — você agora escolhe o dialeto com consciência.",
+      commonMistake: "Oscilar entre 24-TET e 53-TET por distração em vez de assumir deliberadamente o dialeto escolhido.",
+      musicalWhy: "Consolida toda a jornada da suíte Sayr Audio Labs: escuta física, estilo regional e liberdade microtonal.",
+      checkpointGoal: "Completar uma frase inteira de oitava em 53-TET com média de desvio <= 8¢."
+    },
+    checkpoint: { maxMeanAbsCents: 8 }
   }
+
 ]);
 
 /**

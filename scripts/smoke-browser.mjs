@@ -425,12 +425,12 @@ async function run() {
     })()`);
     assert.equal(currCheck.missionVisible, true);
     assert.equal(currCheck.tabOpen, true);
-    assert.equal(currCheck.lessonsCount, 16);
+    assert.equal(currCheck.lessonsCount, 32);
     assert.equal(currCheck.blueTemp, "custom_scl");
     assert.match(currCheck.blueTitle, /Blue Notes/i);
     assert.equal(currCheck.demoOn, true);
     assert.equal(currCheck.demoOff, true);
-    console.log("  [OK] Currículo Vivo v2.6: Missão Ativa, 16 Lições (.scl Blue Notes) e Simulador Ouvir & Ver validados");
+    console.log("  [OK] Currículo Vivo: Missão Ativa, 32 Lições em 8 Módulos (.scl Blue Notes) e Simulador Ouvir & Ver validados");
 
     // 5H. Fase B v2.7: Batimento Acústico no Estrobo + Veredito Pós-Frase + Inspetor de Intervalos
     const phaseBCheck = await cdp.evalJs(`(() => {
