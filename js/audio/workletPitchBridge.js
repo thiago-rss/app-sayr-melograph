@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * workletPitchBridge.js — Conecta o AudioWorklet 'sayr-yin-capture' com fallback seguro para AnalyserNode
+ * workletPitchBridge.js — Sayr Core AudioWorklet ('sayr-yin-capture') Bridge com fallback seguro para AnalyserNode
  */
 const WORKLET_URL = './js/audio/worklets/yinPitchWorklet.js';
 
@@ -49,5 +49,57 @@ export async function attachLowLatencyWorklet(ctx, { sourceNode, bufferSize = 40
     };
   } catch {
     return { engine: 'analyser', node: null, dispose: () => {} };
+  }
+}
+
+/**
+ * Envolve um detector de pitch baseado em singleton (ex.: Sayr FretLab) para habilitar AudioWorklet automaticamente.
+ * @param {any} pitchDetector
+ */
+export function enhancePitchDetectorWithWorklet(pitchDetector) {
+  if (!pitchDetector || pitchDetector._workletEnhanced) return;
+  pitchDetector._workletEnhanced = true;
+  pitchDetector.dspEngine = isAudioWorkletCapable() ? 'audioworklet_ready' : 'analyser';
+  pitchDetector._workletHandle = null;
+
+  const origStart = pitchDetector.start?.bind(pitchDetector);
+  const origStop = pitchDetector.stop?.bind(pitchDetector);
+
+  if (typeof origStart === 'function') {
+    pitchDetector.start = async (...args) => {
+      const res = await origStart(...args);
+      const ctx = pitchDetector.ctx || pitchDetector.audioCtx || pitchDetector.context;
+      const tapNode = pitchDetector.gainNode || pitchDetector.analyser || pitchDetector.sourceNode || pitchDetector.inputNode;
+      if (ctx && tapNode) {
+        if (pitchDetector._workletHandle) {
+          pitchDetector._workletHandle.dispose();
+          pitchDetector._workletHandle = null;
+        }
+        const handle = await attachLowLatencyWorklet(ctx, {
+          sourceNode: tapNode,
+          bufferSize: 4096,
+          hopSize: 1024,
+          onFrame: (frame) => {
+            pitchDetector.lastWorkletFrame = frame;
+          }
+        });
+        pitchDetector._workletHandle = handle;
+        pitchDetector.dspEngine = handle.engine;
+      } else {
+        pitchDetector.dspEngine = 'analyser';
+      }
+      return res;
+    };
+  }
+
+  if (typeof origStop === 'function') {
+    pitchDetector.stop = (...args) => {
+      if (pitchDetector._workletHandle) {
+        pitchDetector._workletHandle.dispose();
+        pitchDetector._workletHandle = null;
+      }
+      pitchDetector.dspEngine = isAudioWorkletCapable() ? 'audioworklet_ready' : 'analyser';
+      return origStop(...args);
+    };
   }
 }

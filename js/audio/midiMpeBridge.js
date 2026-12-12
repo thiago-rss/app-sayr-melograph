@@ -1,8 +1,8 @@
 // @ts-check
 /**
- * midiMpeBridge.js — Ponte Web MIDI / MPE Microtonal Bidirecional (Etapa 2B)
+ * midiMpeBridge.js — Sayr Core Ponte Web MIDI / MPE Microtonal Bidirecional (Zero-Dependency SSOT)
  * - Saída: converte absQ (24-TET) ou Hz arbitrário (53-TET / Scala .scl / A4 custom) em Note On + Pitch Bend 14-bit por canal MPE (Ch 2..16)
- * - Entrada: recebe Note On + Pitch Bend 14-bit de controladores externos e dispara callback com freqHz e absQ exatos
+ * - Entrada: recebe Note On + Pitch Bend 14-bit de controladores externos e dispara callback com absQ, pcQ e freqHz exatos
  */
 
 const PITCH_BEND_CENTER = 8192;
@@ -94,6 +94,7 @@ class MidiMpeBridge {
     /** @type {((ev: { absQ: number, pcQ: number, freqHz: number, velocity: number, midiNote: number, channel: number }) => void) | null} */
     this.onInputNote = null;
     this._boundInput = null;
+    this._synthHooked = false;
   }
 
   subscribe(fn) {
@@ -299,6 +300,29 @@ class MidiMpeBridge {
           channel: ch
         });
       }
+    }
+  }
+
+  attachSynthOutput(synthEngine) {
+    if (!synthEngine || this._synthHooked) return;
+    this._synthHooked = true;
+    if (typeof synthEngine.pluckQ === 'function') {
+      const origPluckQ = synthEngine.pluckQ.bind(synthEngine);
+      synthEngine.pluckQ = (q, opts = {}) => {
+        if (this.connected && this.selectedOutputId && !opts?.fromMidiIn) {
+          this.sendNoteQ(q, { durationSec: opts.duration || 0.85, velocity: opts.velocity || 0.36 });
+        }
+        return origPluckQ(q, opts);
+      };
+    }
+    if (typeof synthEngine.pluckFreq === 'function') {
+      const origPluckFreq = synthEngine.pluckFreq.bind(synthEngine);
+      synthEngine.pluckFreq = (freq, opts = {}) => {
+        if (this.connected && this.selectedOutputId && !opts?.fromMidiIn) {
+          this.sendNoteFreq(freq, { durationSec: opts.duration || 0.85, velocity: opts.velocity || 0.36 });
+        }
+        return origPluckFreq(freq, opts);
+      };
     }
   }
 }

@@ -669,7 +669,7 @@ let guideModal = null;
 
 const OUD_VISUALIZER_URL = "https://thiago-rss.github.io/app-oud-visualizer/";
 const SAYR_FRETLAB_URL = "https://thiago-rss.github.io/app-sayr-fretlab/";
-const SAYR_HUB_PORTAL_URL = "https://thiago-rss.github.io/app-sayr-fretlab/hub.html";
+const SAYR_HUB_PORTAL_URL = "https://thiago-rss.github.io/sayr-audio-labs/";
 
 const wakeLock = createWakeLockGuard((locked) => {
   els.wakeLockBadge.textContent = locked ? "Tela: Ativa" : "Tela: Auto";

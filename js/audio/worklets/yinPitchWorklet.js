@@ -1,6 +1,6 @@
 /**
- * yinPitchWorklet.js — Dedicated Audio Render Thread Ring-Buffer Capture
- * Runs off the main UI thread (100% CSP 'self' compliant) to reduce polling jitter on USB-DI & low/microtonal notes.
+ * yinPitchWorklet.js — Sayr Core Dedicated Audio Render Thread Ring-Buffer Capture
+ * Runs off the main UI thread (100% CSP 'self' compliant) to reduce polling jitter on USB-DI, low & microtonal notes.
  */
 if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor === 'function') {
   class SayrYinCaptureProcessor extends AudioWorkletProcessor {
