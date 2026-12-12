@@ -1,3 +1,4 @@
+import { midiMpeBridge } from "./midiMpeBridge.js";
 // @ts-check
 import { createMasterOutputRack, loadSavedSignalChainState, saveSignalChainState, normalizeMasterConfig } from "./audioSignalChain.js";
 /**
@@ -134,8 +135,11 @@ export function createReferenceSynth() {
    * @param {number} freqHz
    * @param {number} [durationMs=1100]
    */
-  function playTargetFrequency(freqHz, durationMs = 1100) {
+  function playTargetFrequency(freqHz, durationMs = 1100, opts = {}) {
     if (!Number.isFinite(freqHz) || freqHz < 45 || freqHz > 2400) return;
+    if (!opts?.fromMidiIn && midiMpeBridge.connected && midiMpeBridge.selectedOutputId) {
+      midiMpeBridge.sendNoteFreq(freqHz, { durationSec: durationMs / 1000, velocity: 0.74 });
+    }
     const audioCtx = ensureContext();
     if (!audioCtx || !masterGain) return;
 
@@ -249,6 +253,14 @@ export function createReferenceSynth() {
       try { osc.stop(now + 0.01); } catch {}
     });
     activeToneOscs.clear();
+  }
+
+  if (!midiMpeBridge.onInputNote) {
+    midiMpeBridge.onInputNote = (ev) => {
+      if (midiMpeBridge.inputThruAudio && Number.isFinite(ev?.freqHz)) {
+        playTargetFrequency(ev.freqHz, 850, { fromMidiIn: true });
+      }
+    };
   }
 
   return {

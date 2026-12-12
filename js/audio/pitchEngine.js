@@ -1,5 +1,6 @@
 // @ts-check
 import { createCaptureConditioner, loadSavedSignalChainState, saveSignalChainState, normalizeCaptureConfig, runLiveNoiseFloorCalibration } from "./audioSignalChain.js";
+import { attachLowLatencyWorklet, isAudioWorkletCapable } from "./workletPitchBridge.js";
 import {
   DEFAULT_A4_HZ,
   clampA4Hz,
@@ -93,6 +94,12 @@ const BASS_BIAS_STORAGE_KEY = "oud_bass_subharmonic_bias_v1";
 
 /** @type {AudioContext | null} */
 let micAudioCtx = null;
+/** @type {{ engine: string, node: AudioNode | null, dispose: () => void } | null} */
+let workletHandle = null;
+/** @type {Float32Array | null} */
+let latestWorkletSamples = null;
+let latestWorkletTs = 0;
+let activeDspEngine = isAudioWorkletCapable() ? "audioworklet_ready" : "analyser";
 /** @type {MediaStream | null} */
 let micStream = null;
 /** @type {MediaStreamAudioSourceNode | null} */
@@ -808,7 +815,16 @@ function tickAnalysisLoop(nowTs) {
   // Pausa temporária apenas no modo MIC (no modo LINE com interface não há eco acústico)
   if (inputProfile !== "LINE" && nowTs < suspendedUntilTs) return;
 
-  analyser.getFloatTimeDomainData(timeDomainBuf);
+  const useWorkletBuf = Boolean(
+    latestWorkletSamples &&
+    latestWorkletSamples.length === timeDomainBuf.length &&
+    (performance.now() - latestWorkletTs) < 140
+  );
+  if (useWorkletBuf && latestWorkletSamples) {
+    timeDomainBuf.set(latestWorkletSamples);
+  } else {
+    analyser.getFloatTimeDomainData(timeDomainBuf);
+  }
   const raw = detectPitchYIN(timeDomainBuf, micAudioCtx.sampleRate);
 
   if (!raw) {
@@ -1135,6 +1151,37 @@ export async function startPitchListening(config) {
     analyser.connect(silentSinkGain);
     silentSinkGain.connect(micAudioCtx.destination);
 
+    // Etapa 2A: AudioWorklet na Audio Render Thread com fallback transparente para AnalyserNode
+    if (workletHandle) {
+      try { workletHandle.dispose(); } catch {}
+      workletHandle = null;
+    }
+    latestWorkletSamples = null;
+    latestWorkletTs = 0;
+    activeDspEngine = "analyser";
+    const wlCtx = micAudioCtx;
+    const wlTap = sidechainLPF;
+    const wlBufSize = analyser?.fftSize || 4096;
+    attachLowLatencyWorklet(wlCtx, {
+      sourceNode: wlTap,
+      bufferSize: wlBufSize,
+      hopSize: 1024,
+      onFrame: (frame) => {
+        if (mySessionToken !== captureSessionToken || micAudioCtx !== wlCtx) return;
+        latestWorkletSamples = frame.samples;
+        latestWorkletTs = performance.now();
+      }
+    }).then((handle) => {
+      if (mySessionToken !== captureSessionToken || micAudioCtx !== wlCtx) {
+        try { handle.dispose(); } catch {}
+        return;
+      }
+      workletHandle = handle;
+      activeDspEngine = handle.engine;
+    }).catch(() => {
+      activeDspEngine = "analyser";
+    });
+
     applyChannelRoutingToGraph();
     applyInputProfileToGraph();
 
@@ -1206,6 +1253,13 @@ export function stopPitchListening() {
   try { captureConditioner?.disconnect(); } catch {}
   captureConditioner = null;
   safeDisconnect(sidechainHPF);
+  if (workletHandle) {
+    try { workletHandle.dispose(); } catch {}
+    workletHandle = null;
+  }
+  latestWorkletSamples = null;
+  latestWorkletTs = 0;
+  activeDspEngine = isAudioWorkletCapable() ? "audioworklet_ready" : "analyser";
   safeDisconnect(sidechainLPF);
   safeDisconnect(analyser);
   safeDisconnect(silentSinkGain);
@@ -1440,8 +1494,14 @@ export function setPitchReferenceA4Hz(a4Hz) {
 /**
  * Retorna telemetria de estabilidade da sessão de captura YIN/microfone.
  */
+export function getPitchDspEngine() {
+  return activeDspEngine;
+}
+
 export function getPitchEngineDiagnostics() {
   return {
+    dspEngine: activeDspEngine,
+    workletCapable: isAudioWorkletCapable(),
     listening: Boolean(listening),
     starting: Boolean(starting),
     mode: detectionMode,

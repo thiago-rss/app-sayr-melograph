@@ -2357,3 +2357,8 @@ input[type="range"]::-moz-range-thumb {
     overflow-y: auto;
   }
 }
+
+#settings-popover.sayr-unified-menu .sayr-menu-span-2 {
+  grid-column: 1 / -1;
+  justify-content: center;
+}

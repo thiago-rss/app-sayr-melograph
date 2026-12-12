@@ -29,6 +29,7 @@ import {
 import { createMelographCanvasController } from "./ui/melographCanvas.js";
 import { createStrobeHudView } from "./ui/strobeHudView.js";
 import { createReferenceSynth } from "./audio/referenceSynth.js";
+import { midiMpeBridge } from "./audio/midiMpeBridge.js";
 import { mountAudioCalibrationPanel } from "./ui/audioCalibrationPanel.js";
 import {
   INSTRUMENT_PROFILES,
@@ -86,7 +87,7 @@ import {
   guardDeepLinkHash
 } from "./core/securityGuard.js";
 import { getExperimentalSclById, getContextualTip } from "./core/learningGuide.js";
-import { buildSayrPack, parseSayrPack } from "./core/sayrPack.js";
+import { buildSayrPack, buildAssignmentSayrPack, buildStudentReportSayrPack, parseSayrPack } from "./core/sayrPack.js";
 import { createWakeLockGuard } from "./audio/wakeLockGuard.js";
 import {
   EDO_PRESETS,
@@ -2456,7 +2457,17 @@ function bindEvents() {
     resetDegreeOffsetsForEntity(state.entityId);
     Object.entries(pack.degreeOffsets).forEach(([q, c]) => setDegreeOffsetForEntity(state.entityId, Number(q), Number(c)));
     rebuildModalGrid();
-    showToast("Pacote .sayrpack carregado: " + pack.title, 2800);
+    if (pack.studentReport) {
+    meloLastStudentReport = pack.studentReport;
+    if (pack.assignment) meloActiveAssignment = pack.assignment;
+    openMeloAssignmentDialog();
+  } else if (pack.assignment) {
+    meloActiveAssignment = pack.assignment;
+    meloCheckedSteps.clear();
+    meloLastStudentReport = null;
+    openMeloAssignmentDialog();
+  }
+  showToast("Pacote .sayrpack carregado: " + pack.title, 2800);
   });
 
   els.tabBtnCurriculum.addEventListener("click", () => setActiveDrawerTab("curriculum"));
@@ -2615,10 +2626,342 @@ function bindEvents() {
       ["Perfil de Instrumento", state.instrumentProfileId || "oud"],
       ["Perfil de Entrada", state.inputProfile || "mic"],
       ["Captura Ativa (YIN)", diag.listening ? "SIM" : "NÃO"],
+      ["Motor DSP", String(diag.dspEngine || "analyser")],
+      ["Web MIDI / MPE", midiMpeBridge.connected ? (midiMpeBridge.selectedOutputName || "Conectado") : "Desconectado"],
       ["Noise Gate", typeof diag.noiseGate === "number" ? diag.noiseGate.toFixed(4) : "auto"],
       ["Tema / Idioma", (state.themeId || "—") + " · " + (state.lang || "pt").toUpperCase()],
       ["PWA / Online", (navigator.onLine ? "Online" : "Offline") + ("serviceWorker" in navigator ? " · SW OK" : "")]
     ]);
+  });
+
+  function openMeloMidiMpeDialog() {
+    document.querySelector(".sayr-melo-util-backdrop")?.remove();
+    const wrap = document.createElement("div");
+    wrap.className = "sayr-melo-util-backdrop";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "Web MIDI / MPE");
+
+    const mkEl = (tag, cls, text) => {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    };
+
+    const onKey = (ev) => { if (ev.key === "Escape") close(); };
+    const close = () => {
+      document.removeEventListener("keydown", onKey);
+      wrap.remove();
+    };
+
+    const renderBody = () => {
+      const st = midiMpeBridge.getStatus();
+      midiMpeBridge.setConfig({ refA4Hz: Number(state.a4Hz) || 440 });
+
+      const card = mkEl("div", "sayr-melo-util-card");
+      const head = mkEl("div", "sayr-melo-util-head");
+      head.append(mkEl("strong", "", "Web MIDI / MPE · Microtonal"));
+      const btnClose = mkEl("button", "sayr-icon-btn sayr-icon-xs", "✕");
+      btnClose.type = "button";
+      btnClose.setAttribute("aria-label", "Fechar");
+      btnClose.addEventListener("click", close);
+      head.append(btnClose);
+      card.append(head);
+
+      const list = mkEl("div", "sayr-melo-util-list");
+
+      const rowStatus = mkEl("div", "sayr-melo-util-row");
+      rowStatus.append(
+        mkEl("span", "", "Status"),
+        mkEl("code", "", st.connected ? "Conectado" : (st.supported ? "Desconectado" : "Indisponível"))
+      );
+      list.append(rowStatus);
+
+      const rowActions = mkEl("div", "sayr-melo-util-row");
+      const btnConnect = mkEl("button", "sayr-pill-btn sayr-pill-xs sayr-pill-primary", "Conectar MIDI / MPE");
+      btnConnect.type = "button";
+      btnConnect.disabled = !st.supported;
+      btnConnect.addEventListener("click", async () => {
+        const ok = await midiMpeBridge.connect();
+        showToast(ok ? "Web MIDI / MPE conectado" : (midiMpeBridge.error || "Web MIDI indisponível"), 2200);
+        renderBody();
+      });
+      const btnTest = mkEl("button", "sayr-pill-btn sayr-pill-xs", "Testar ¼ tom");
+      btnTest.type = "button";
+      btnTest.disabled = !st.connected;
+      btnTest.addEventListener("click", () => {
+        midiMpeBridge.sendNoteQ(103, { durationSec: 0.75, velocity: 0.8 });
+      });
+      rowActions.append(btnConnect, btnTest);
+      list.append(rowActions);
+
+      const rowOut = mkEl("label", "sayr-melo-util-row");
+      rowOut.append(mkEl("span", "", "Saída MIDI"));
+      const selOut = mkEl("select", "sayr-select");
+      if (st.outputs.length) {
+        st.outputs.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = p.name;
+          opt.selected = p.id === st.selectedOutputId;
+          selOut.append(opt);
+        });
+      } else {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Nenhuma porta";
+        selOut.append(opt);
+      }
+      selOut.addEventListener("change", () => midiMpeBridge.setOutputPort(selOut.value));
+      rowOut.append(selOut);
+      list.append(rowOut);
+
+      const rowIn = mkEl("label", "sayr-melo-util-row");
+      rowIn.append(mkEl("span", "", "Entrada MIDI"));
+      const selIn = mkEl("select", "sayr-select");
+      if (st.inputs.length) {
+        st.inputs.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = p.name;
+          opt.selected = p.id === st.selectedInputId;
+          selIn.append(opt);
+        });
+      } else {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Nenhuma porta";
+        selIn.append(opt);
+      }
+      selIn.addEventListener("change", () => midiMpeBridge.setInputPort(selIn.value));
+      rowIn.append(selIn);
+      list.append(rowIn);
+
+      const rowMpe = mkEl("label", "sayr-melo-util-row");
+      rowMpe.append(mkEl("span", "", "MPE 15 canais (Ch 2–16)"));
+      const chkMpe = document.createElement("input");
+      chkMpe.type = "checkbox";
+      chkMpe.checked = st.mpeEnabled;
+      chkMpe.addEventListener("change", () => midiMpeBridge.setConfig({ mpeEnabled: chkMpe.checked }));
+      rowMpe.append(chkMpe);
+      list.append(rowMpe);
+
+      const rowThru = mkEl("label", "sayr-melo-util-row");
+      rowThru.append(mkEl("span", "", "MIDI In -> Sintetizador"));
+      const chkThru = document.createElement("input");
+      chkThru.type = "checkbox";
+      chkThru.checked = st.inputThruAudio;
+      chkThru.addEventListener("change", () => midiMpeBridge.setConfig({ inputThruAudio: chkThru.checked }));
+      rowThru.append(chkThru);
+      list.append(rowThru);
+
+      const rowRange = mkEl("label", "sayr-melo-util-row");
+      rowRange.append(mkEl("span", "", "Pitch Bend Range"));
+      const selRange = mkEl("select", "sayr-select");
+      [[2, "±2 semitons"], [48, "±48 semitons (MPE)"]].forEach(([val, lbl]) => {
+        const opt = document.createElement("option");
+        opt.value = String(val);
+        opt.textContent = String(lbl);
+        opt.selected = st.bendRangeSemitones === val;
+        selRange.append(opt);
+      });
+      selRange.addEventListener("change", () => {
+        midiMpeBridge.setConfig({ bendRangeSemitones: Number(selRange.value) === 48 ? 48 : 2 });
+      });
+      rowRange.append(selRange);
+      list.append(rowRange);
+
+      card.append(list);
+      wrap.replaceChildren(card);
+    };
+
+    wrap.addEventListener("click", (ev) => { if (ev.target === wrap) close(); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(wrap);
+    renderBody();
+  }
+
+  /** @type {any} */
+  let meloActiveAssignment = null;
+  /** @type {any} */
+  let meloLastStudentReport = null;
+  /** @type {Set<number>} */
+  const meloCheckedSteps = new Set();
+
+  function openMeloAssignmentDialog() {
+    document.querySelector(".sayr-melo-util-backdrop")?.remove();
+    const wrap = document.createElement("div");
+    wrap.className = "sayr-melo-util-backdrop";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "Professor / Aluno .sayrpack");
+
+    const mkEl = (tag, cls, text) => {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    };
+
+    const onKey = (ev) => { if (ev.key === "Escape") close(); };
+    const close = () => {
+      document.removeEventListener("keydown", onKey);
+      wrap.remove();
+    };
+
+    const renderDialog = () => {
+      const card = mkEl("div", "sayr-melo-util-card");
+      const head = mkEl("div", "sayr-melo-util-head");
+      head.append(mkEl("strong", "", "Professor ↔ Aluno · .sayrpack"));
+      const btnClose = mkEl("button", "sayr-icon-btn sayr-icon-xs", "✕");
+      btnClose.type = "button";
+      btnClose.setAttribute("aria-label", "Fechar");
+      btnClose.addEventListener("click", close);
+      head.append(btnClose);
+      card.append(head);
+
+      const list = mkEl("div", "sayr-melo-util-list");
+
+      if (meloLastStudentReport) {
+        const r = meloLastStudentReport;
+        const revRow = mkEl("div", "sayr-melo-util-row");
+        revRow.append(
+          mkEl("strong", "", "Relatório: " + r.studentName + " (" + r.scorePct + "%)"),
+          mkEl("code", "", r.completedSteps + "/" + r.totalSteps + " · ±" + (r.toleranceCents || 8) + "¢")
+        );
+        list.append(revRow);
+        if (r.notes) {
+          const noteRow = mkEl("div", "sayr-melo-util-row");
+          noteRow.append(mkEl("span", "", r.notes));
+          list.append(noteRow);
+        }
+      }
+
+      if (meloActiveAssignment) {
+        const asg = meloActiveAssignment;
+        const mHead = mkEl("div", "sayr-melo-util-row");
+        mHead.append(mkEl("strong", "", "Missão: " + asg.title), mkEl("code", "", asg.teacher || "Professor"));
+        list.append(mHead);
+        if (asg.instructions) {
+          const mDesc = mkEl("div", "sayr-melo-util-row");
+          mDesc.append(mkEl("span", "", asg.instructions));
+          list.append(mDesc);
+        }
+        (asg.checklist || []).forEach((step, idx) => {
+          const stepLbl = mkEl("label", "sayr-melo-util-row");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = meloCheckedSteps.has(idx);
+          cb.addEventListener("change", () => {
+            if (cb.checked) meloCheckedSteps.add(idx);
+            else meloCheckedSteps.delete(idx);
+          });
+          stepLbl.append(mkEl("span", "", step), cb);
+          list.append(stepLbl);
+        });
+        const rowStuName = mkEl("label", "sayr-melo-util-row");
+        rowStuName.append(mkEl("span", "", "Aluno"));
+        const inpStuName = mkEl("input", "sayr-select");
+        inpStuName.type = "text";
+        inpStuName.placeholder = "Nome do aluno";
+        rowStuName.append(inpStuName);
+        list.append(rowStuName);
+
+        const rowStuNotes = mkEl("label", "sayr-melo-util-row");
+        rowStuNotes.append(mkEl("span", "", "Notas"));
+        const inpStuNotes = mkEl("input", "sayr-select");
+        inpStuNotes.type = "text";
+        inpStuNotes.placeholder = "Observações da sessão";
+        rowStuNotes.append(inpStuNotes);
+        list.append(rowStuNotes);
+
+        const rowExportRep = mkEl("div", "sayr-melo-util-row");
+        const btnExpRep = mkEl("button", "sayr-pill-btn sayr-pill-xs sayr-pill-primary", "Exportar Relatório .sayrpack");
+        btnExpRep.type = "button";
+        btnExpRep.addEventListener("click", () => {
+          const offsets = getDegreeOffsetsForEntity(state.entityId);
+          const studentName = inpStuName.value.trim() || "Aluno";
+          const pack = buildStudentReportSayrPack(state, offsets, getSavedCustomScl(), asg, {
+            studentName,
+            notes: inpStuNotes.value.trim(),
+            checkedIndices: [...meloCheckedSteps]
+          });
+          const stamp = new Date().toISOString().slice(0, 10);
+          downloadTextFile(JSON.stringify(pack, null, 2), "application/json;charset=utf-8", "sayr-relatorio-" + state.entityId + "-" + stamp + ".sayrpack");
+          showToast("Relatório .sayrpack exportado!", 2400);
+        });
+        rowExportRep.append(btnExpRep);
+        list.append(rowExportRep);
+      }
+
+      // Criação rápida de Tarefa (Professor -> Aluno)
+      const rowTTitle = mkEl("label", "sayr-melo-util-row");
+      rowTTitle.append(mkEl("span", "", "Título da Tarefa"));
+      const inpTitle = mkEl("input", "sayr-select");
+      inpTitle.type = "text";
+      inpTitle.value = "Afinação · " + String(state.entityId || "rast");
+      rowTTitle.append(inpTitle);
+      list.append(rowTTitle);
+
+      const rowTTeacher = mkEl("label", "sayr-melo-util-row");
+      rowTTeacher.append(mkEl("span", "", "Professor"));
+      const inpTeacher = mkEl("input", "sayr-select");
+      inpTeacher.type = "text";
+      inpTeacher.placeholder = "Opcional";
+      rowTTeacher.append(inpTeacher);
+      list.append(rowTTeacher);
+
+      const rowTNotes = mkEl("label", "sayr-melo-util-row");
+      rowTNotes.append(mkEl("span", "", "Instruções"));
+      const inpInstr = mkEl("input", "sayr-select");
+      inpInstr.type = "text";
+      inpInstr.placeholder = "Foco pedagógico da semana";
+      rowTNotes.append(inpInstr);
+      list.append(rowTNotes);
+
+      const rowBtns = mkEl("div", "sayr-melo-util-row");
+      const btnCreate = mkEl("button", "sayr-pill-btn sayr-pill-xs sayr-pill-primary", "Exportar Tarefa .sayrpack");
+      btnCreate.type = "button";
+      btnCreate.addEventListener("click", () => {
+        const offsets = getDegreeOffsetsForEntity(state.entityId);
+        const pack = buildAssignmentSayrPack(state, offsets, getSavedCustomScl(), {
+          title: inpTitle.value.trim() || ("Afinação · " + state.entityId),
+          teacher: inpTeacher.value.trim(),
+          instructions: inpInstr.value.trim()
+        });
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadTextFile(JSON.stringify(pack, null, 2), "application/json;charset=utf-8", "sayr-tarefa-" + state.entityId + "-" + stamp + ".sayrpack");
+        showToast("Tarefa .sayrpack exportada!", 2400);
+      });
+
+      const btnImp = mkEl("button", "sayr-pill-btn sayr-pill-xs", "Importar .sayrpack");
+      btnImp.type = "button";
+      btnImp.addEventListener("click", () => {
+        close();
+        els.inputImportPack?.click();
+      });
+      rowBtns.append(btnCreate, btnImp);
+      list.append(rowBtns);
+
+      card.append(list);
+      wrap.replaceChildren(card);
+    };
+
+    wrap.addEventListener("click", (ev) => { if (ev.target === wrap) close(); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(wrap);
+    renderDialog();
+  }
+
+  document.getElementById("btn-menu-assignment")?.addEventListener("click", () => {
+    setSettingsPopoverOpen(false);
+    openMeloAssignmentDialog();
+  });
+
+  document.getElementById("btn-menu-midi")?.addEventListener("click", () => {
+    setSettingsPopoverOpen(false);
+    openMeloMidiMpeDialog();
   });
 
   document.getElementById("btn-menu-rearm-audio")?.addEventListener("click", () => {

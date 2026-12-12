@@ -53,7 +53,10 @@ const PRECACHE_ASSETS = [
   "./js/ui/strobeHudView.js",
   "./js/ui/icons.js",
   "./js/ui/toastView.js",
-  "./js/ui/audioCalibrationPanel.js"
+  "./js/ui/audioCalibrationPanel.js",
+  "./js/audio/workletPitchBridge.js",
+  "./js/audio/worklets/yinPitchWorklet.js",
+  "./js/audio/midiMpeBridge.js"
 ];
 
 self.addEventListener("install", (event) => {
