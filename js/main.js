@@ -279,6 +279,7 @@ const els = {
   langPillsRow: /** @type {HTMLElement | null} */ (document.getElementById("lang-pills-row")),
   btnOpenOud: /** @type {HTMLButtonElement} */ (document.getElementById("btn-open-oud")),
   btnOpenFretlab: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-fretlab")),
+  btnOpenMicrolab: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-microlab")),
   btnOpenHub: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-hub")),
   contextTipText: /** @type {HTMLElement} */ (document.getElementById("context-tip-text")),
   btnContextGuide: /** @type {HTMLButtonElement} */ (document.getElementById("btn-context-guide")),
@@ -669,6 +670,7 @@ let guideModal = null;
 
 const OUD_VISUALIZER_URL = "https://thiago-rss.github.io/app-oud-visualizer/";
 const SAYR_FRETLAB_URL = "https://thiago-rss.github.io/app-sayr-fretlab/";
+const SAYR_MICROLAB_URL = "https://thiago-rss.github.io/app-sayr-microlab/";
 const SAYR_HUB_PORTAL_URL = "https://thiago-rss.github.io/sayr-audio-labs/";
 
 const wakeLock = createWakeLockGuard((locked) => {
@@ -1416,6 +1418,7 @@ function buildPaletteCommands() {
     { id: "act-share", group: "Hub", label: "Copiar Link Compartilhável (#s=...)", keywords: "share url link", run: () => copyShareableLink() },
     { id: "act-hub-oud", group: "Hub", label: "Abrir no Oud Visualizer (com Tema & Maqam)", keywords: "oud hub studio", run: () => els.btnOpenOud.click() },
     { id: "act-hub-fretlab", group: "Hub", label: "Abrir no Sayr FretLab (com Tema & Escala)", keywords: "fretlab guitar hub studio", run: () => els.btnOpenFretlab?.click() },
+      { id: "act-hub-microlab", group: "Hub", label: "Abrir no Sayr MicroLab (com Tema & Sistema)", keywords: "microlab piano keyboard temperament hub studio", run: () => els.btnOpenMicrolab?.click() },
     { id: "act-hub-portal", group: "Hub", label: "Abrir Portal Sayr Audio Labs Hub", keywords: "portal hub sayr", run: () => els.btnOpenHub?.click() },
     { id: "act-zoom", group: "Palco", label: "Ativar Zoom Microscópico ±115¢", keywords: "zoom micro", run: () => { els.selectViewMode.value = "MICRO_ZOOM"; els.selectViewMode.dispatchEvent(new Event("change")); } }
   ];
@@ -2408,6 +2411,13 @@ function bindEvents() {
   if (els.btnOpenFretlab) {
     els.btnOpenFretlab.addEventListener("click", () => {
       const targetUrl = SAYR_FRETLAB_URL + encodeSessionHash(getSharePayloadState());
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  if (els.btnOpenMicrolab) {
+    els.btnOpenMicrolab.addEventListener("click", () => {
+      const targetUrl = SAYR_MICROLAB_URL + encodeSessionHash(getSharePayloadState());
       window.open(targetUrl, "_blank", "noopener,noreferrer");
     });
   }
