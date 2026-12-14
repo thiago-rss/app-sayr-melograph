@@ -4,7 +4,7 @@
  */
 
 const CACHE_PREFIX = "sayr-melograph-";
-const CACHE_NAME = "sayr-melograph-v3.3.0";
+const CACHE_NAME = "sayr-melograph-v3.3.1";
 
 const PRECACHE_ASSETS = [
   "./",
