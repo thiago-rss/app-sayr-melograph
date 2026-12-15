@@ -58,7 +58,8 @@ export function parseSayrPack(rawText) {
     const cleanObj = safeParseUntrustedJson(rawText);
     if (!cleanObj) return null;
     if (typeof cleanObj.customSclText === "string" && cleanObj.customSclText.length > 0) {
-      const safeScl = sanitizeSclText(cleanObj.customSclText);
+      const safeSclCheck = sanitizeSclText(cleanObj.customSclText);
+      const safeScl = safeSclCheck.ok ? safeSclCheck.text : null;
       if (!safeScl) return null;
       cleanObj.customSclText = safeScl;
     }

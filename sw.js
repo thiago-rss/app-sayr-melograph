@@ -43,6 +43,7 @@ const PRECACHE_ASSETS = [
   "./js/core/phraseSimulator.js",
   "./js/core/acousticBeatEngine.js",
   "./js/core/securityGuard.js",
+  "./js/core/sayrSyncBridge.js",
   "./js/ui/commandPalette.js",
   "./js/ui/guideModalView.js",
   "./js/ui/melographView.js",

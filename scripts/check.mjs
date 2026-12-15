@@ -104,6 +104,7 @@ const REQUIRED_FILES = [
   "js/core/phraseSimulator.js",
   "js/core/acousticBeatEngine.js",
   "js/core/securityGuard.js",
+  "js/core/sayrSyncBridge.js",
   "js/ui/commandPalette.js",
   "js/ui/guideModalView.js",
   ".gitignore",
@@ -803,10 +804,10 @@ if (canRunUnitTests) {
     assert.equal(Object.prototype.hasOwnProperty.call(polluted, "__proto__"), false);
     assert.equal(polluted.ok, 1);
     assert.equal(secMod.safeParseUntrustedJson("x".repeat(200_000)), null);
-    assert.equal(secMod.sanitizeSclText("! test\u0000bad\n100.0"), null);
-    assert.equal(secMod.sanitizeSclText("100.0\n".repeat(450)), null);
-    assert.equal(secMod.guardDeepLinkHash("#s=" + "A".repeat(2600)), false);
-    assert.equal(secMod.guardDeepLinkHash("#s=valid_Base64-123"), true);
+    assert.equal(secMod.sanitizeSclText("! test\u0000bad\n100.0").ok, false);
+    assert.equal(secMod.sanitizeSclText("100.0\n".repeat(450)).ok, false);
+    assert.equal(secMod.guardDeepLinkHash("#s=" + "A".repeat(2600)).ok, false);
+    assert.equal(secMod.guardDeepLinkHash("#s=valid_Base64-123").ok, true);
     assert.ok(secMod.sanitizeCsvCell("=CMD|' /C calc'!A0").startsWith("'="));
     assert.equal(secMod.safeExternalHref("javascript:alert(1)"), null);
     assert.equal(secMod.safeExternalHref("https://thiago-rss.github.io/app-oud-visualizer/"), "https://thiago-rss.github.io/app-oud-visualizer/");

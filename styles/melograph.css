@@ -521,6 +521,12 @@ input[type="range"]::-moz-range-thumb {
 .sayr-theme-card[data-shape="arch_editorial"] strong { font-family: Georgia, serif; }
 .sayr-theme-card[data-shape="monolith_swiss"] { border-radius: 2px; border-inline-start: 3px solid var(--sw-accent, #dfb86c); }
 .sayr-theme-card[data-shape="monolith_swiss"] strong { font-family: var(--font-mono); text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; }
+.sayr-theme-card[data-shape="fluid"] { border-radius: 999px; }
+.sayr-theme-card[data-shape="faceted"] { border-radius: 2px; clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); }
+.sayr-theme-card[data-shape="editorial"] { border-radius: 10px; box-shadow: inset 0 0 0 2px var(--sw-bg, transparent), inset 0 0 0 3px var(--sw-accent, currentColor); }
+.sayr-theme-card[data-shape="editorial"] strong { font-family: Georgia, serif; }
+.sayr-theme-card[data-shape="monolith"] { border-radius: 2px; border-inline-start: 3px solid var(--sw-accent, currentColor); }
+.sayr-theme-card[data-shape="monolith"] strong { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
 
 .sayr-theme-card:hover {
   transform: translateY(-1px);
@@ -2362,3 +2368,6 @@ input[type="range"]::-moz-range-thumb {
   grid-column: 1 / -1;
   justify-content: center;
 }
+
+/* Modo Daltonismo (acessibilidade cromática no palco e controles) */
+body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .sayr-menu-row-btn.is-active { outline: 2px solid currentColor; outline-offset: -2px; text-decoration: underline; }

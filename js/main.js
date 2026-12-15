@@ -1,3 +1,4 @@
+import { createSayrSyncBridge } from "./core/sayrSyncBridge.js";
 // @ts-check
 import { DB, PITCH_CLASSES_24 } from "./core/database.js";
 import { getActiveStructure } from "./core/modalEngine.js";
@@ -1376,7 +1377,7 @@ function copyShareableLink() {
 }
 
 function restoreFromLocationHash() {
-  if (window.location.hash && !guardDeepLinkHash(window.location.hash)) {
+  if (window.location.hash && !guardDeepLinkHash(window.location.hash).ok) {
     try { window.history?.replaceState?.(null, "", window.location.pathname + window.location.search); } catch {}
     return false;
   }
@@ -3268,3 +3269,90 @@ function init() {
   }
 
 init();
+
+
+  // Modo Daltonismo (acessibilidade cromática persistida em localStorage)
+  const MELO_CB_KEY = "sayr_melo_colorblind_v1";
+  let meloColorblind = (() => {
+    try { return typeof window !== "undefined" && window.localStorage?.getItem(MELO_CB_KEY) === "1"; } catch { return false; }
+  })();
+  const applyMeloColorblindDom = () => {
+    if (typeof document === "undefined" || !document.body) return;
+    document.body.dataset.colorblind = meloColorblind ? "1" : "0";
+    const btnCb = document.getElementById("btn-menu-colorblind");
+    if (btnCb) {
+      btnCb.setAttribute("aria-pressed", String(meloColorblind));
+      btnCb.classList.toggle("is-active", meloColorblind);
+    }
+  };
+  applyMeloColorblindDom();
+  document.getElementById("btn-menu-colorblind")?.addEventListener("click", () => {
+    meloColorblind = !meloColorblind;
+    try { window.localStorage?.setItem(MELO_CB_KEY, meloColorblind ? "1" : "0"); } catch {}
+    applyMeloColorblindDom();
+    if (typeof renderAll === "function") renderAll();
+  });
+
+  // Ponte BroadcastChannel live unificada (sayr-core v2.0.0)
+  const __meloSyncBridge = createSayrSyncBridge({
+    appId: "melograph",
+    onContextPatch: (patch) => {
+      if (!patch || typeof state !== "object" || !state) return;
+      let changed = false;
+      if (patch.mode && typeof els === "object" && els?.selectMode) {
+        state.mode = patch.mode;
+        els.selectMode.value = state.mode;
+        if (typeof populateEntitySelect === "function") populateEntitySelect();
+        changed = true;
+      }
+      if (patch.entityId && typeof els === "object" && els?.selectEntity) {
+        const bare = String(patch.entityId).replace(/^(maqam_|jins_|scale_)/, "");
+        const opts = Array.from(els.selectEntity.options || []);
+        const match = opts.find((o) => o.value === patch.entityId || o.value === bare || o.value === "maqam_" + bare);
+        if (match) {
+          state.entityId = match.value;
+          els.selectEntity.value = match.value;
+          changed = true;
+        }
+      }
+      if (Number.isFinite(patch.rootQ)) {
+        state.rootQ = patch.rootQ;
+        if (typeof els === "object" && els?.selectRoot) els.selectRoot.value = String(state.rootQ);
+        changed = true;
+      }
+      if (Number.isFinite(patch.a4Hz) && typeof setPitchReferenceA4Hz === "function") {
+        state.a4Hz = setPitchReferenceA4Hz(patch.a4Hz);
+        if (typeof els === "object" && els?.inputA4) els.inputA4.value = String(state.a4Hz);
+        changed = true;
+      }
+      if (patch.themeId && typeof applyThemeToDocument === "function") {
+        state.themeId = patch.themeId;
+        applyThemeToDocument(state.themeId, patch.archId || null);
+        changed = true;
+      }
+      if (patch.lang && typeof setLanguage === "function") {
+        setLanguage(patch.lang);
+        changed = true;
+      }
+      if (changed && typeof renderAll === "function") {
+        renderAll();
+      }
+    }
+  });
+  if (typeof window !== "undefined") {
+    window.addEventListener("pointerup", () => {
+      if (typeof state === "object" && state) {
+        __meloSyncBridge.publishContext({
+          themeId: state.themeId,
+          archId: document.documentElement?.dataset?.shape || "fluid",
+          lang: state.lang || "pt",
+          a4Hz: state.a4Hz || 440,
+          rootQ: state.rootQ ?? 0,
+          entityId: state.entityId,
+          mode: state.mode,
+          temperamentId: state.temperamentId
+        });
+      }
+    }, { passive: true });
+    window.addEventListener("pagehide", () => __meloSyncBridge.close(), { once: true });
+  }
