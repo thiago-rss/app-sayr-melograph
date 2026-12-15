@@ -4,7 +4,7 @@
  */
 
 const CACHE_PREFIX = "sayr-melograph-";
-const CACHE_NAME = "sayr-melograph-v3.3.1";
+const CACHE_NAME = "sayr-melograph-v4.0.0";
 
 const PRECACHE_ASSETS = [
   "./",
@@ -44,6 +44,8 @@ const PRECACHE_ASSETS = [
   "./js/core/acousticBeatEngine.js",
   "./js/core/securityGuard.js",
   "./js/core/sayrSyncBridge.js",
+  "./js/core/soundPhysicsEngine.js",
+  "./js/ui/physicsLabView.js",
   "./js/ui/commandPalette.js",
   "./js/ui/guideModalView.js",
   "./js/ui/melographView.js",

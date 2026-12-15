@@ -2371,3 +2371,18 @@ input[type="range"]::-moz-range-thumb {
 
 /* Modo Daltonismo (acessibilidade cromática no palco e controles) */
 body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .sayr-menu-row-btn.is-active { outline: 2px solid currentColor; outline-offset: -2px; text-decoration: underline; }
+
+/* Laboratório de Física Sonora (Sayr Melograph v4.0.0) */
+.sayr-phys-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.sayr-phys-harm-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+@media (max-width: 520px) { .sayr-phys-harm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sayr-phys-harm-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 3px; border-radius: 8px; border: 1px solid var(--border-subtle, rgba(255,255,255,0.14)); background: var(--surface-2, rgba(255,255,255,0.04)); color: inherit; cursor: pointer; font-size: 11px; }
+.sayr-phys-harm-btn.is-micro { border-color: var(--accent, #d4a654); }
+.sayr-phys-bar-wrap { width: 100%; height: 28px; display: flex; align-items: flex-end; justify-content: center; }
+.sayr-phys-bar { width: 8px; border-radius: 3px 3px 0 0; background: var(--accent, #d4a654); opacity: 0.85; }
+.sayr-phys-note { font-size: 10px; opacity: 0.8; }
+.sayr-phys-tonnetz-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.sayr-phys-tonnetz-node { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border-subtle, rgba(255,255,255,0.14)); background: var(--surface-2, rgba(255,255,255,0.04)); color: inherit; cursor: pointer; font-size: 12px; }
+.sayr-phys-tonnetz-node.is-origin { border-color: var(--accent, #d4a654); box-shadow: inset 0 0 0 1px var(--accent, #d4a654); }
+.sayr-phys-plomp-svg { width: 100%; height: auto; display: block; color: var(--text-main, #f3ebe0); }
+.sayr-phys-hint { margin: 8px 0 0; font-size: 11px; opacity: 0.78; line-height: 1.4; }

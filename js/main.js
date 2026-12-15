@@ -1,3 +1,4 @@
+import { createPhysicsLabView } from "./ui/physicsLabView.js";
 import { createSayrSyncBridge } from "./core/sayrSyncBridge.js";
 // @ts-check
 import { DB, PITCH_CLASSES_24 } from "./core/database.js";
@@ -1297,12 +1298,12 @@ function applyTheme(themeId, shapeOverride = undefined) {
 
 // === SAYR MELO MENU 6-LANG I18N (Lote 2) ===
 const MELO_MENU_COPY = {
-  pt: { head: "MENU & PREFERÊNCIAS", lang: "Idioma", view: "Visual & Sessão", studio: "Estúdio & Ajuda", zen: "Modo Imersivo (Zen)", guide: "Guia", shortcuts: "Atalhos (?)", diag: "Diagnóstico", rearm: "Reativar Áudio", rearmToast: "Motor de áudio reativado (Panic Stop aplicado)." },
-  en: { head: "MENU & PREFERENCES", lang: "Language", view: "View & Session", studio: "Studio & Help", zen: "Immersive Mode (Zen)", guide: "Guide", shortcuts: "Shortcuts (?)", diag: "Diagnostics", rearm: "Reset Audio", rearmToast: "Audio engine reset (Panic Stop applied)." },
-  es: { head: "MENÚ Y PREFERENCIAS", lang: "Idioma", view: "Vista y Sesión", studio: "Estudio y Ayuda", zen: "Modo Inmersivo (Zen)", guide: "Guía", shortcuts: "Atajos (?)", diag: "Diagnóstico", rearm: "Reiniciar Audio", rearmToast: "Motor de audio reiniciado (Panic Stop aplicado)." },
-  fr: { head: "MENU ET PRÉFÉRENCES", lang: "Langue", view: "Vue et Session", studio: "Studio et Aide", zen: "Mode Immersif (Zen)", guide: "Guide", shortcuts: "Raccourcis (?)", diag: "Diagnostic", rearm: "Réarmer Audio", rearmToast: "Moteur audio réinitialisé (Panic Stop appliqué)." },
-  ar: { head: "القائمة والتفضيلات", lang: "اللغة", view: "العرض والجلسة", studio: "الاستوديو والمساعدة", zen: "الوضع الغامر (Zen)", guide: "الدليل", shortcuts: "الاختصارات (?)", diag: "التشخيص", rearm: "إعادة تفعيل الصوت", rearmToast: "تمت إعادة تفعيل محرك الصوت." },
-  tr: { head: "MENÜ VE TERCİHLER", lang: "Dil", view: "Görünüm ve Oturum", studio: "Stüdyo ve Yardım", zen: "Odak Modu (Zen)", guide: "Rehber", shortcuts: "Kısayollar (?)", diag: "Tanılama", rearm: "Sesi Sıfırla", rearmToast: "Ses motoru sıfırlandı (Panic Stop)." }
+  pt: { head: "MENU & PREFERÊNCIAS", lang: "Idioma", view: "Visual & Sessão", studio: "Estúdio & Ajuda", zen: "Modo Imersivo (Zen)", guide: "Guia", shortcuts: "Atalhos (?)", diag: "Diagnóstico", colorblind: "Modo Daltonismo", teacher: "Modo Professor (.sayrpack)", rearm: "Reativar Áudio", rearmToast: "Motor de áudio reativado (Panic Stop aplicado)." },
+  en: { head: "MENU & PREFERENCES", lang: "Language", view: "View & Session", studio: "Studio & Help", zen: "Immersive Mode (Zen)", guide: "Guide", shortcuts: "Shortcuts (?)", diag: "Diagnostics", colorblind: "Colorblind Mode", teacher: "Teacher Mode (.sayrpack)", rearm: "Reset Audio", rearmToast: "Audio engine reset (Panic Stop applied)." },
+  es: { head: "MENÚ Y PREFERENCIAS", lang: "Idioma", view: "Vista y Sesión", studio: "Estudio y Ayuda", zen: "Modo Inmersivo (Zen)", guide: "Guía", shortcuts: "Atajos (?)", diag: "Diagnóstico", colorblind: "Modo Daltonismo", teacher: "Modo Profesor (.sayrpack)", rearm: "Reiniciar Audio", rearmToast: "Motor de audio reiniciado (Panic Stop aplicado)." },
+  fr: { head: "MENU ET PRÉFÉRENCES", lang: "Langue", view: "Vue et Session", studio: "Studio et Aide", zen: "Mode Immersif (Zen)", guide: "Guide", shortcuts: "Raccourcis (?)", diag: "Diagnostic", colorblind: "Mode Daltonisme", teacher: "Mode Professeur (.sayrpack)", rearm: "Réarmer Audio", rearmToast: "Moteur audio réinitialisé (Panic Stop appliqué)." },
+  ar: { head: "القائمة والتفضيلات", lang: "اللغة", view: "العرض والجلسة", studio: "الاستوديو والمساعدة", zen: "الوضع الغامر (Zen)", guide: "الدليل", shortcuts: "الاختصارات (?)", diag: "التشخيص", colorblind: "وضع عمى الألوان", teacher: "وضع المعلم (.sayrpack)", rearm: "إعادة تفعيل الصوت", rearmToast: "تمت إعادة تفعيل محرك الصوت." },
+  tr: { head: "MENÜ VE TERCİHLER", lang: "Dil", view: "Görünüm ve Oturum", studio: "Stüdyo ve Yardım", zen: "Odak Modu (Zen)", guide: "Rehber", shortcuts: "Kısayollar (?)", diag: "Tanılama", colorblind: "Renk Körlüğü Modu", teacher: "Öğretmen Modu (.sayrpack)", rearm: "Sesi Sıfırla", rearmToast: "Ses motoru sıfırlandı (Panic Stop)." }
 };
 function syncMeloSettingsMenuI18n(lang) {
   const c = MELO_MENU_COPY[lang] || MELO_MENU_COPY.pt;
@@ -1316,6 +1317,10 @@ function syncMeloSettingsMenuI18n(lang) {
   if (labels[2]) labels[2].textContent = c.studio;
   const zenSpan = pop.querySelector("#btn-menu-zen .sayr-btn-text");
   if (zenSpan) zenSpan.textContent = c.zen;
+  const cbSpan = pop.querySelector("#btn-menu-colorblind .sayr-btn-text");
+  if (cbSpan && c.colorblind) cbSpan.textContent = c.colorblind;
+  const teachSpan = pop.querySelector("#btn-menu-teacher .sayr-btn-text");
+  if (teachSpan && c.teacher) teachSpan.textContent = c.teacher;
   const map = [
     ["#btn-menu-guide span", c.guide],
     ["#btn-menu-shortcuts span", c.shortcuts],
@@ -3356,3 +3361,43 @@ init();
     }, { passive: true });
     window.addEventListener("pagehide", () => __meloSyncBridge.close(), { once: true });
   }
+
+// Laboratório de Física Sonora (Sayr Melograph v4.0.0) + Atalho Modo Professor no Menu ⋯
+const __meloPhysicsHost = document.getElementById("physics-lab-slot");
+const __meloPhysicsLabCtrl = __meloPhysicsHost ? createPhysicsLabView(__meloPhysicsHost, {
+  getBaseHz: () => {
+    const a4 = Number(state?.a4Hz) || 440;
+    const rq = Number(state?.rootQ) || 0;
+    return a4 * Math.pow(2, (rq - 18) / 24);
+  },
+  getA4Hz: () => Number(state?.a4Hz) || 440,
+  getRootPc: () => Math.floor((((Number(state?.rootQ) || 0) % 24) + 24) % 24 / 2),
+  getScaleCents: () => {
+    try {
+      const steps = Array.isArray(activeTuning?.stepsCents) ? activeTuning.stepsCents : [];
+      return steps.length ? steps : [0, 200, 350, 500, 700, 900, 1050, 1200];
+    } catch {
+      return [0, 200, 350, 500, 700, 900, 1050, 1200];
+    }
+  },
+  onPlayFreq: (freqHz, label) => {
+    if (typeof refSynth?.playTone === "function") refSynth.playTone(freqHz, 0.9);
+    else if (typeof refSynth?.playFrequency === "function") refSynth.playFrequency(freqHz, 0.9);
+    if (typeof showToast === "function" && label) showToast(label + " · " + freqHz.toFixed(1) + " Hz", 1500);
+  }
+}) : null;
+
+document.getElementById("btn-menu-teacher")?.addEventListener("click", () => {
+  if (els?.settingsPopover) els.settingsPopover.hidden = true;
+  if (els?.btnSettingsPopover) els.btnSettingsPopover.setAttribute("aria-expanded", "false");
+  const ws = document.getElementById("sayr-workspace");
+  const drawerBtn = document.getElementById("btn-drawer-toggle");
+  if (ws && ws.classList.contains("is-drawer-closed") && drawerBtn) drawerBtn.click();
+  const studioTab = document.getElementById("tab-btn-studio");
+  if (studioTab) studioTab.click();
+  const assignSec = document.querySelector('[aria-label="Professor / Aluno .sayrpack"]');
+  if (assignSec && typeof assignSec.scrollIntoView === "function") {
+    assignSec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+});
+if (__meloPhysicsLabCtrl) void __meloPhysicsLabCtrl;

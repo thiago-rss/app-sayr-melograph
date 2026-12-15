@@ -105,6 +105,8 @@ const REQUIRED_FILES = [
   "js/core/acousticBeatEngine.js",
   "js/core/securityGuard.js",
   "js/core/sayrSyncBridge.js",
+  "js/core/soundPhysicsEngine.js",
+  "js/ui/physicsLabView.js",
   "js/ui/commandPalette.js",
   "js/ui/guideModalView.js",
   ".gitignore",
