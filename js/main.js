@@ -282,6 +282,7 @@ const els = {
   btnOpenOud: /** @type {HTMLButtonElement} */ (document.getElementById("btn-open-oud")),
   btnOpenFretlab: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-fretlab")),
   btnOpenMicrolab: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-microlab")),
+  btnOpenIqa: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-iqa")),
   btnOpenHub: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-open-hub")),
   contextTipText: /** @type {HTMLElement} */ (document.getElementById("context-tip-text")),
   btnContextGuide: /** @type {HTMLButtonElement} */ (document.getElementById("btn-context-guide")),
@@ -673,6 +674,7 @@ let guideModal = null;
 const OUD_VISUALIZER_URL = "https://thiago-rss.github.io/app-oud-visualizer/";
 const SAYR_FRETLAB_URL = "https://thiago-rss.github.io/app-sayr-fretlab/";
 const SAYR_MICROLAB_URL = "https://thiago-rss.github.io/app-sayr-microlab/";
+const SAYR_IQA_URL = "https://thiago-rss.github.io/app-sayr-iqa/";
 const SAYR_HUB_PORTAL_URL = "https://thiago-rss.github.io/sayr-audio-labs/";
 
 const wakeLock = createWakeLockGuard((locked) => {
@@ -2424,6 +2426,12 @@ function bindEvents() {
   if (els.btnOpenMicrolab) {
     els.btnOpenMicrolab.addEventListener("click", () => {
       const targetUrl = SAYR_MICROLAB_URL + encodeSessionHash(getSharePayloadState());
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+    });
+  }
+  if (els.btnOpenIqa) {
+    els.btnOpenIqa.addEventListener("click", () => {
+      const targetUrl = SAYR_IQA_URL + encodeSessionHash(getSharePayloadState());
       window.open(targetUrl, "_blank", "noopener,noreferrer");
     });
   }
