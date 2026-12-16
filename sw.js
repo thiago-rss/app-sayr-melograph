@@ -63,7 +63,13 @@ const PRECACHE_ASSETS = [
   "./js/core/sayrpackCodec.js",
   "./js/core/bibliographyRegistry.js",
   "./js/audio/fieldReportEngine.js",
-  "./js/core/sayrUrlCodec.js"
+  "./js/core/sayrUrlCodec.js",
+  "./js/audio/worklets/onsetDetectorWorklet.js",
+  "./js/audio/workletOnsetBridge.js",
+  "./js/audio/audioCaptureBus.js",
+  "./js/audio/worklets/masterClockWorklet.js",
+  "./js/audio/workletClockBridge.js",
+  "./js/audio/sayrDspEngine.js"
 ];
 
 self.addEventListener("install", (event) => {
