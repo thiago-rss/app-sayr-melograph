@@ -14,6 +14,7 @@ const PRECACHE_ASSETS = [
   "./assets/rosette.svg",
   "./styles/melograph.css",
   "./styles/themes.css",
+  "./styles/sayrInstrumentarium.css",
   "./js/main.js",
   "./js/audio/pitchEngine.js",
   "./js/audio/instrumentAudioRegistry.js",
@@ -71,6 +72,8 @@ const PRECACHE_ASSETS = [
   "./js/audio/workletClockBridge.js",
   "./js/audio/sayrDspEngine.js",
   "./js/audio/takeLabEngine.js",
+  "./js/audio/polyCqtEngine.js",
+  "./js/audio/microtonalTranscriber.js",
   "./js/ui/workbookExporter.js"
 ];
 
