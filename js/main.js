@@ -218,6 +218,9 @@ const els = {
 
   btnExportCsv: /** @type {HTMLButtonElement} */ (document.getElementById("btn-export-csv")),
   btnExportJson: /** @type {HTMLButtonElement} */ (document.getElementById("btn-export-json")),
+  btnExportSummarySvg: /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-export-summary-svg")),
+  selectSessionGoal: /** @type {HTMLSelectElement | null} */ (document.getElementById("select-session-goal")),
+  sessionGoalStatus: document.getElementById("session-goal-status"),
   btnExportPng: /** @type {HTMLButtonElement} */ (document.getElementById("btn-export-png")),
   selectInstrument: /** @type {HTMLSelectElement} */ (document.getElementById("select-instrument")),
   selectViewMode: /** @type {HTMLSelectElement} */ (document.getElementById("select-view-mode")),
@@ -370,6 +373,88 @@ let activeGhostTrack = null;
 let sessionSamples = [];
 /** @type {Map<number, { count: number, sumCents: number, inTuneCount: number, label: string, micro: boolean }>} */
 const sessionHeatMap = new Map();
+let sessionGoalTarget = 25;
+let sessionInTuneHits = 0;
+let sessionGoalReachedNotified = false;
+
+function updateSessionGoalUi() {
+  if (!els.sessionGoalStatus) return;
+  if (sessionGoalTarget <= 0) {
+    els.sessionGoalStatus.textContent = sessionInTuneHits + " OK";
+    return;
+  }
+  const done = sessionInTuneHits >= sessionGoalTarget;
+  els.sessionGoalStatus.textContent = sessionInTuneHits + " / " + sessionGoalTarget + (done ? " OK" : "");
+}
+
+function escapeSummaryXml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function buildSessionSummaryCardSvg() {
+  const cs = getComputedStyle(document.documentElement);
+  const bg = (cs.getPropertyValue("--bg-canvas") || cs.getPropertyValue("--bg") || "#12100e").trim();
+  const card = (cs.getPropertyValue("--bg-surface") || cs.getPropertyValue("--surface") || "#1d1915").trim();
+  const border = (cs.getPropertyValue("--border-subtle") || cs.getPropertyValue("--border") || "#3a3128").trim();
+  const ink = (cs.getPropertyValue("--text-main") || cs.getPropertyValue("--ink") || "#f5efe6").trim();
+  const muted = (cs.getPropertyValue("--text-muted") || "#b5a898").trim();
+  const accent = (cs.getPropertyValue("--accent-gold") || cs.getPropertyValue("--accent") || "#d4a657").trim();
+
+  const total = sessionSamples.length;
+  const inTune = sessionSamples.filter((s) => s.status === "IN_TUNE").length;
+  const pct = total ? Math.round((inTune / total) * 100) : 0;
+  const avgAbs = total
+    ? (sessionSamples.reduce((acc, s) => acc + Math.abs(Number(s.cents) || 0), 0) / total).toFixed(1)
+    : "0.0";
+  const topDegrees = [...sessionHeatMap.values()]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
+  const maxCnt = Math.max(1, ...topDegrees.map((d) => d.count));
+
+  const barsSvg = topDegrees.map((d, idx) => {
+    const y = 216 + idx * 28;
+    const w = Math.max(12, Math.round((d.count / maxCnt) * 420));
+    const accDeg = d.count ? Math.round((d.inTuneCount / d.count) * 100) : 0;
+    return [
+      '<text x="48" y="' + (y + 14) + '" fill="' + ink + '" font-size="13" font-family="system-ui, sans-serif">' + escapeSummaryXml(d.label) + '</text>',
+      '<rect x="150" y="' + y + '" width="420" height="18" rx="6" fill="' + bg + '" stroke="' + border + '" />',
+      '<rect x="150" y="' + y + '" width="' + w + '" height="18" rx="6" fill="' + accent + '" opacity="0.88" />',
+      '<text x="586" y="' + (y + 14) + '" fill="' + muted + '" font-size="12" font-family="system-ui, sans-serif">' + accDeg + '% (' + d.count + ')</text>'
+    ].join("");
+  }).join("");
+
+  const goalTxt = sessionGoalTarget > 0 ? (sessionInTuneHits + " / " + sessionGoalTarget) : (sessionInTuneHits + " hits");
+  const titleLine = escapeSummaryXml(String(state.mode || "MAQAM") + " · " + String(state.entityId || "rast").toUpperCase());
+  const metaLine = escapeSummaryXml("A4=" + state.a4Hz + " Hz · " + state.temperamentId + " · ±" + state.toleranceCents + "¢");
+
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420">',
+    '<rect width="880" height="420" rx="20" fill="' + bg + '" />',
+    '<rect x="20" y="20" width="840" height="380" rx="16" fill="' + card + '" stroke="' + border + '" stroke-width="1.5" />',
+    '<text x="48" y="64" fill="' + accent + '" font-size="13" font-weight="700" letter-spacing="2" font-family="system-ui, sans-serif">SAYR MELOGRAPH · SESSION SUMMARY</text>',
+    '<text x="48" y="98" fill="' + ink + '" font-size="26" font-weight="700" font-family="system-ui, sans-serif">' + titleLine + '</text>',
+    '<text x="48" y="122" fill="' + muted + '" font-size="13" font-family="system-ui, sans-serif">' + metaLine + '</text>',
+    '<rect x="48" y="142" width="180" height="54" rx="10" fill="' + bg + '" stroke="' + border + '" />',
+    '<text x="64" y="164" fill="' + muted + '" font-size="11" font-family="system-ui, sans-serif">IN-TUNE ACCURACY</text>',
+    '<text x="64" y="186" fill="' + accent + '" font-size="20" font-weight="700" font-family="system-ui, sans-serif">' + pct + '%</text>',
+    '<rect x="244" y="142" width="180" height="54" rx="10" fill="' + bg + '" stroke="' + border + '" />',
+    '<text x="260" y="164" fill="' + muted + '" font-size="11" font-family="system-ui, sans-serif">MEAN ABS OFFSET</text>',
+    '<text x="260" y="186" fill="' + ink + '" font-size="20" font-weight="700" font-family="system-ui, sans-serif">±' + avgAbs + '¢</text>',
+    '<rect x="440" y="142" width="180" height="54" rx="10" fill="' + bg + '" stroke="' + border + '" />',
+    '<text x="456" y="164" fill="' + muted + '" font-size="11" font-family="system-ui, sans-serif">SAMPLES</text>',
+    '<text x="456" y="186" fill="' + ink + '" font-size="20" font-weight="700" font-family="system-ui, sans-serif">' + total + '</text>',
+    '<rect x="636" y="142" width="196" height="54" rx="10" fill="' + bg + '" stroke="' + border + '" />',
+    '<text x="652" y="164" fill="' + muted + '" font-size="11" font-family="system-ui, sans-serif">SESSION GOAL</text>',
+    '<text x="652" y="186" fill="' + ink + '" font-size="20" font-weight="700" font-family="system-ui, sans-serif">' + escapeSummaryXml(goalTxt) + '</text>',
+    barsSvg || '<text x="48" y="246" fill="' + muted + '" font-size="14" font-family="system-ui, sans-serif">No pitch samples captured yet in this session.</text>',
+    '<text x="48" y="384" fill="' + muted + '" font-size="11" font-family="system-ui, sans-serif">Sayr Audio Labs · 100% Local Offline · ' + new Date().toISOString().slice(0, 16).replace("T", " ") + ' UTC</text>',
+    '</svg>'
+  ].join("\n");
+}
 let lastDiagRenderTs = 0;
 let toastTimer = 0;
 
@@ -1878,6 +1963,14 @@ function onPitchDetection(detection) {
     prev.count += 1;
     prev.sumCents += evaluated.cents;
     if (evaluated.status === "IN_TUNE") prev.inTuneCount += 1;
+    if (evaluated.status === "IN_TUNE") {
+      sessionInTuneHits += 1;
+      updateSessionGoalUi();
+      if (sessionGoalTarget > 0 && sessionInTuneHits >= sessionGoalTarget && !sessionGoalReachedNotified) {
+        sessionGoalReachedNotified = true;
+        showToast("Meta atingida: " + sessionGoalTarget + " notas na tolerância!");
+      }
+    }
     sessionHeatMap.set(evaluated.pcq, prev);
   }
 
@@ -2340,6 +2433,20 @@ function bindEvents() {
   els.btnExportPng.addEventListener("click", () => {
     canvasCtrl.exportPng();
   });
+
+  els.selectSessionGoal?.addEventListener("change", () => {
+    sessionGoalTarget = Math.max(0, Math.trunc(Number(els.selectSessionGoal?.value) || 0));
+    sessionGoalReachedNotified = false;
+    updateSessionGoalUi();
+  });
+
+  els.btnExportSummarySvg?.addEventListener("click", () => {
+    const svg = buildSessionSummaryCardSvg();
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    downloadTextFile(svg, "image/svg+xml;charset=utf-8", "sayr-melograph-card-" + stamp + ".svg");
+    showToast("Cartão-resumo SVG exportado.");
+  });
+  updateSessionGoalUi();
 
   els.selectTheme.addEventListener("change", () => {
     saveShapeOverride(null);

@@ -2390,3 +2390,6 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
 .sayr-biblio-box { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border-subtle, rgba(255,255,255,0.15)); }
 .sayr-biblio-title { display: block; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; margin-bottom: 4px; }
 .sayr-biblio-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 0.8rem; opacity: 0.9; }
+
+/* Metas rápidas de sessão (Onda 2B · CSP-safe) */
+.sayr-goal-row { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
