@@ -141,11 +141,31 @@ export function getTemperamentOffsetForRelQ(relQ, profileId = getActiveTemperame
 export function applyTemperamentToCentsMap(baseCentsMap, intervals, profileId = getActiveTemperamentId(), customSclOverride = null) {
   if (profileId === "arabic_24tet") return baseCentsMap || {};
   const out = { ...(baseCentsMap || {}) };
-  (intervals || []).forEach((rawQ) => {
-    const q = Math.trunc(Number(rawQ) || 0);
+  const normList = (intervals || []).map((rawQ) => Math.trunc(Number(rawQ) || 0));
+  normList.forEach((q) => {
     const modQ = ((q % 24) + 24) % 24;
     const off = getTemperamentOffsetForRelQ(modQ, profileId, customSclOverride);
     if (off !== null) { out[q] = off; out[modQ] = off; }
   });
+  // Em 53-TET Otomano (Arel-Ezgi-Uzdilek), o tetracorde Hicaz (q, q+2, q+8, q+10)
+  // usa 5 + 12 + 5 komas (b2=+13.2¢ acima de 100¢, 3M=-15.1¢ abaixo de 400¢ -> 2ª aum. suave de 271.7¢).
+  if (profileId === "ottoman_53tet" && normList.length >= 4) {
+    const modSet = new Set(normList.map((q) => ((q % 24) + 24) % 24));
+    for (const q0 of normList) {
+      const m0 = ((q0 % 24) + 24) % 24;
+      const mB2 = (m0 + 2) % 24;
+      const m3 = (m0 + 8) % 24;
+      const m4 = (m0 + 10) % 24;
+      if (modSet.has(mB2) && modSet.has(m3) && modSet.has(m4) && !modSet.has((m0 + 4) % 24) && !modSet.has((m0 + 6) % 24)) {
+        const k0 = OTTOMAN_53_KOMA_BY_REL_Q[m0];
+        if (typeof k0 === "number") {
+          const b2Off = Math.round(((k0 + 5) * COMMA_53_CENTS - (m0 + 2) * 50) * 10) / 10;
+          const m3Off = Math.round(((k0 + 17) * COMMA_53_CENTS - (m0 + 8) * 50) * 10) / 10;
+          out[q0 + 2] = b2Off; out[mB2] = b2Off;
+          out[q0 + 8] = m3Off; out[m3] = m3Off;
+        }
+      }
+    }
+  }
   return out;
 }

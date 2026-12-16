@@ -89,6 +89,7 @@ import {
   guardDeepLinkHash
 } from "./core/securityGuard.js";
 import { getExperimentalSclById, getContextualTip } from "./core/learningGuide.js";
+import { resolveBibliographyForLesson, getBibliographyHeading, formatCitationText } from "./core/bibliographyRegistry.js";
 import { buildSayrPack, buildAssignmentSayrPack, buildStudentReportSayrPack, parseSayrPack } from "./core/sayrPack.js";
 import { createWakeLockGuard } from "./audio/wakeLockGuard.js";
 import {
@@ -919,6 +920,36 @@ function renderCurriculumUI() {
   els.dossierWhatHear.textContent = lesson.dossier.whatToHear;
   els.dossierCommonMistake.textContent = lesson.dossier.commonMistake;
   els.dossierMusicalWhy.textContent = lesson.dossier.musicalWhy;
+  const bibParent = els.dossierMusicalWhy.parentElement;
+  if (bibParent) {
+    let bibBox = bibParent.querySelector(".sayr-biblio-box");
+    if (!bibBox) {
+      bibBox = document.createElement("div");
+      bibBox.className = "sayr-biblio-box";
+      bibParent.appendChild(bibBox);
+    }
+    const bibFrag = document.createDocumentFragment();
+    const bibHead = document.createElement("strong");
+    bibHead.className = "sayr-biblio-title";
+    bibHead.textContent = getBibliographyHeading(state.lang);
+    const bibUl = document.createElement("ul");
+    bibUl.className = "sayr-biblio-list";
+    const bibList = resolveBibliographyForLesson({
+      studioId: "melograph",
+      lessonId: lesson.id,
+      moduleId: String(lesson.moduleId || ""),
+      textHint: [lesson.title, lesson.objective, lesson.dossier.whatToHear, lesson.dossier.musicalWhy].join(" "),
+      maxItems: 3
+    });
+    bibList.forEach((ref) => {
+      const li = document.createElement("li");
+      li.className = "sayr-biblio-item";
+      li.textContent = formatCitationText(ref);
+      bibUl.appendChild(li);
+    });
+    bibFrag.append(bibHead, bibUl);
+    bibBox.replaceChildren(bibFrag);
+  }
 
   els.curriculumTracksBar.replaceChildren();
   FOCUS_TRACKS.forEach((tr) => {

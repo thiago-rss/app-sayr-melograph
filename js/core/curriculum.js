@@ -400,7 +400,7 @@ export const CURRICULUM_LESSONS = Object.freeze([
       { offsetQ: 0, durationMs: 1050, glideMs: 120, vibratoCents: 2 }
     ],
     dossier: {
-      whatToHear: "Em Uşşak otomano, o 2º grau (8 komas ≈ 181¢) aproxima-se mais do tom inteiro do que no Bayati egípcio/sírio (~150¢).",
+      whatToHear: "Na notação otomana AEU, o 2º grau de Uşşak grafa-se em 8 komas (~181¢), mas na prática executiva de Istambul (e na grade 53-TET deste estúdio) assenta próximo a 7 komas (~158,5¢) — ainda acima do Bayati árabe (~138–150¢).",
       commonMistake: "Usar o mesmo ponto de dedo ao tocar um Sama'i turco e um Muwashshah levantino.",
       musicalWhy: "A régua Vernier em komas (H) permite estudar os dois mundos no mesmo instrumento com precisão objetiva.",
       checkpointGoal: "Cravar o 2º grau em 53-TET com média ≤ 8¢."
@@ -1045,7 +1045,7 @@ export const CURRICULUM_LESSONS = Object.freeze([
       { offsetQ: 0, durationMs: 1000, glideMs: 110, vibratoCents: 3 }
     ],
     dossier: {
-      whatToHear: "Na Lupa Óptica (±55¢), observe os 24¢ de diferença entre o E½♭ árabe (350¢) e o Segah otomano (374¢ / 17 komas) — você agora escolhe o dialeto com consciência.",
+      whatToHear: "Na Lupa Óptica (±55¢), observe os ~35¢ de diferença entre o E½♭ árabe (350¢ em 24-TET) e o Segâh otomano AEU (17 komas ≈ 385¢; ~370–378¢ na prática ao vivo) — você agora escolhe o dialeto com consciência.",
       commonMistake: "Oscilar entre 24-TET e 53-TET por distração em vez de assumir deliberadamente o dialeto escolhido.",
       musicalWhy: "Consolida toda a jornada da suíte Sayr Audio Labs: escuta física, estilo regional e liberdade microtonal.",
       checkpointGoal: "Completar uma frase inteira de oitava em 53-TET com média de desvio <= 8¢."

@@ -810,7 +810,7 @@ export const DB = {
       lower_jins: "Jins Hijaz (1 – b2 – 3 – 4)", upper_jins_asc: "Jins Hijaz Superior (5 – b6 – 7 – 8)", upper_jins_desc: "Jins Hijaz Superior (5 – b6 – 7 – 8)",
       intervals_asc: [0, 2, 8, 10, 14, 16, 22, 24], degrees_asc: ["1", "b2", "3", "4", "5", "b6", "7", "8"],
       intervals_desc: [0, 2, 8, 10, 14, 16, 22, 24], degrees_desc: ["1", "b2", "3", "4", "5", "b6", "7", "8"],
-      cents_dev: { 2: -10, 8: 8, 16: -10, 22: 8 },
+      cents_dev: { 2: 10, 8: -8, 16: 10, 22: -8 },
       sayr_phrases: [{ title: "1. Simetria Dupla de Hijaz", summary: "Apresenta o Jins Hijaz inferior e ilumina o segundo Hijaz no Ghammaz G.",
         steps: [{ interval_q: 0, dur_ms: 440, accent: true }, { interval_q: 2, dur_ms: 340 }, { interval_q: 8, dur_ms: 420, accent: true }, { interval_q: 10, dur_ms: 320 }, { interval_q: 14, dur_ms: 460, accent: true }, { interval_q: 16, dur_ms: 340 }, { interval_q: 22, dur_ms: 420 }, { interval_q: 24, dur_ms: 620, accent: true }] }]
     },
@@ -821,7 +821,7 @@ export const DB = {
       lower_jins: "Jins Bayati (1 – 2- – b3 – 4)", upper_jins_asc: "Jins Hijaz na 4ª (4 – b5 – 6 – b7)", upper_jins_desc: "Jins Hijaz na 4ª (4 – b5 – 6 – b7)",
       intervals_asc: [0, 3, 6, 10, 12, 18, 20, 24], degrees_asc: ["1", "2-", "b3", "4", "b5", "6", "b7", "8"],
       intervals_desc: [0, 3, 6, 10, 12, 18, 20, 24], degrees_desc: ["1", "2-", "b3", "4", "b5", "6", "b7", "8"],
-      cents_dev: { 3: -12, 12: -10, 18: 8 },
+      cents_dev: { 3: -12, 12: 10, 18: -8 },
       sayr_phrases: [{ title: "1. Bayati → Hijaz no Ghammaz", summary: "Abre na 2ª neutra (2-) e contrasta com o salto Hijaz sobre a quarta justa.",
         steps: [{ interval_q: 0, dur_ms: 420, accent: true }, { interval_q: 3, dur_ms: 360 }, { interval_q: 6, dur_ms: 340 }, { interval_q: 10, dur_ms: 460, accent: true }, { interval_q: 12, dur_ms: 340 }, { interval_q: 18, dur_ms: 440, accent: true }, { interval_q: 10, dur_ms: 380 }, { interval_q: 3, dur_ms: 360 }, { interval_q: 0, dur_ms: 660, accent: true }] }]
     },
@@ -832,7 +832,7 @@ export const DB = {
       lower_jins: "Jins Rast (1 – 2 – 3- – 4 – 5)", upper_jins_asc: "Jins Hijaz na 5ª (5 – b6 – 7 – 8)", upper_jins_desc: "Jins Hijaz na 5ª (5 – b6 – 7 – 8)",
       intervals_asc: [0, 4, 7, 10, 14, 16, 22, 24], degrees_asc: ["1", "2", "3-", "4", "5", "b6", "7", "8"],
       intervals_desc: [0, 4, 7, 10, 14, 16, 22, 24], degrees_desc: ["1", "2", "3-", "4", "5", "b6", "7", "8"],
-      cents_dev: { 7: -8, 16: -10, 22: 8 },
+      cents_dev: { 7: -8, 16: 10, 22: -8 },
       sayr_phrases: [{ title: "1. Rast → Hijaz na 5ª", summary: "Estabelece a terça neutra 3- e abre o colorido Hijaz sobre o Ghammaz G.",
         steps: [{ interval_q: 0, dur_ms: 420, accent: true }, { interval_q: 4, dur_ms: 320 }, { interval_q: 7, dur_ms: 400, accent: true }, { interval_q: 10, dur_ms: 320 }, { interval_q: 14, dur_ms: 480, accent: true }, { interval_q: 16, dur_ms: 340 }, { interval_q: 22, dur_ms: 420 }, { interval_q: 24, dur_ms: 580, accent: true }] }]
     },
@@ -854,7 +854,7 @@ export const DB = {
       lower_jins: "Jins Athar Kurd (1 – b2 – b3 – #4 – 5)", upper_jins_asc: "Jins Hijaz Superior (5 – b6 – 7 – 8)", upper_jins_desc: "Jins Hijaz Superior (5 – b6 – 7 – 8)",
       intervals_asc: [0, 2, 6, 12, 14, 16, 22, 24], degrees_asc: ["1", "b2", "b3", "#4", "5", "b6", "7", "8"],
       intervals_desc: [0, 2, 6, 12, 14, 16, 22, 24], degrees_desc: ["1", "b2", "b3", "#4", "5", "b6", "7", "8"],
-      cents_dev: { 16: -8, 22: 6 },
+      cents_dev: { 16: 8, 22: -6 },
       sayr_phrases: [{ title: "1. Salto b3 – #4 – 5", summary: "Destaca o cromatismo dramático entre b2, b3 e #4 antes de resolver na quinta.",
         steps: [{ interval_q: 0, dur_ms: 440, accent: true }, { interval_q: 2, dur_ms: 320 }, { interval_q: 6, dur_ms: 380 }, { interval_q: 12, dur_ms: 420, accent: true }, { interval_q: 14, dur_ms: 500, accent: true }, { interval_q: 6, dur_ms: 340 }, { interval_q: 2, dur_ms: 340 }, { interval_q: 0, dur_ms: 660, accent: true }] }]
     },
@@ -865,7 +865,7 @@ export const DB = {
       lower_jins: "Jins Nahawand (1 – 2 – b3 – 4)", upper_jins_asc: "Jins Hijaz na 4ª (4 – b5 – 6 – b7)", upper_jins_desc: "Jins Hijaz na 4ª (4 – b5 – 6 – b7)",
       intervals_asc: [0, 4, 6, 10, 12, 18, 20, 24], degrees_asc: ["1", "2", "b3", "4", "b5", "6", "b7", "8"],
       intervals_desc: [0, 4, 6, 10, 12, 18, 20, 24], degrees_desc: ["1", "2", "b3", "4", "b5", "6", "b7", "8"],
-      cents_dev: { 12: -8, 18: 6 },
+      cents_dev: { 12: 8, 18: -6 },
       sayr_phrases: [{ title: "1. Nahawand Murassah (b5)", summary: "Sobe pelo modo menor e ilumina o salto b5–6 sobre o 4º grau.",
         steps: [{ interval_q: 0, dur_ms: 420, accent: true }, { interval_q: 4, dur_ms: 320 }, { interval_q: 6, dur_ms: 360 }, { interval_q: 10, dur_ms: 460, accent: true }, { interval_q: 12, dur_ms: 360 }, { interval_q: 18, dur_ms: 440, accent: true }, { interval_q: 10, dur_ms: 380 }, { interval_q: 0, dur_ms: 660, accent: true }] }]
     },
