@@ -59,7 +59,8 @@ const PRECACHE_ASSETS = [
   "./js/ui/audioCalibrationPanel.js",
   "./js/audio/workletPitchBridge.js",
   "./js/audio/worklets/yinPitchWorklet.js",
-  "./js/audio/midiMpeBridge.js"
+  "./js/audio/midiMpeBridge.js",
+  "./js/core/sayrpackCodec.js"
 ];
 
 self.addEventListener("install", (event) => {
