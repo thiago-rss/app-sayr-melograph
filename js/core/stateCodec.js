@@ -1,5 +1,6 @@
 // @ts-check
 import { safeJsonParse, sanitizeTextField } from "./uiRuntime.js";
+import { encodeBase64UrlUtf8, decodeBase64UrlUtf8 } from "./sayrUrlCodec.js";
 
 /**
  * stateCodec.js — Codificador/Decodificador de Deep-Link Compacto (#s=...)
@@ -9,22 +10,10 @@ import { safeJsonParse, sanitizeTextField } from "./uiRuntime.js";
 const MAX_ENCODED_LEN = 2048;
 
 /** @param {string} str */
-function toBase64Url(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
+function toBase64Url(str) { return encodeBase64UrlUtf8(str); }
 
 /** @param {string} b64url */
-function fromBase64Url(b64url) {
-  const norm = b64url.replace(/-/g, "+").replace(/_/g, "/");
-  const pad = norm.length % 4 === 0 ? "" : "=".repeat(4 - (norm.length % 4));
-  const bin = atob(norm + pad);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
+function fromBase64Url(b64url) { return decodeBase64UrlUtf8(b64url); }
 
 /**
  * Codifica o estado essencial da sessão em hash compacto "#s=...".

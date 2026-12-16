@@ -8,7 +8,8 @@ import { parseScalaScl } from "./scalaTuning.js";
  * Transporta sessão, temperamento, calibração regional por grau e arquivo .scl customizado.
  */
 
-export const SAYRPACK_SCHEMA = "sayrpack/v1";
+import { SAYRPACK_SCHEMA as CORE_SAYRPACK_SCHEMA, LEGACY_OUDPACK_SCHEMA } from "./sayrpackCodec.js";
+export const SAYRPACK_SCHEMA = CORE_SAYRPACK_SCHEMA;
 const MAX_PACK_BYTES = 128 * 1024;
 
 /**
@@ -68,7 +69,7 @@ export function parseSayrPack(rawText) {
   if (!rawText || typeof rawText !== "string" || rawText.length > MAX_PACK_BYTES) return null;
   const parsed = safeJsonParse(rawText, { maxBytes: MAX_PACK_BYTES, fallback: null });
   if (!parsed || typeof parsed !== "object") return null;
-  if (parsed.schema !== SAYRPACK_SCHEMA && parsed.schema !== "oudpack/v1") return null;
+  if (parsed.schema !== SAYRPACK_SCHEMA && parsed.schema !== LEGACY_OUDPACK_SCHEMA) return null;
 
   const s = parsed.session && typeof parsed.session === "object" ? parsed.session : {};
   const modeRaw = String(s.mode || "MAQAM").toUpperCase();
