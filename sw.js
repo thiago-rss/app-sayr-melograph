@@ -69,7 +69,9 @@ const PRECACHE_ASSETS = [
   "./js/audio/audioCaptureBus.js",
   "./js/audio/worklets/masterClockWorklet.js",
   "./js/audio/workletClockBridge.js",
-  "./js/audio/sayrDspEngine.js"
+  "./js/audio/sayrDspEngine.js",
+  "./js/audio/takeLabEngine.js",
+  "./js/ui/workbookExporter.js"
 ];
 
 self.addEventListener("install", (event) => {
