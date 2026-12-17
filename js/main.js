@@ -1,5 +1,6 @@
 import { createPhysicsLabView } from "./ui/physicsLabView.js";
 import { createSayrSyncBridge } from "./core/sayrSyncBridge.js";
+import { initSayrTermPopover } from "./ui/termPopover.js";
 // @ts-check
 import { DB, PITCH_CLASSES_24 } from "./core/database.js";
 import { getActiveStructure } from "./core/modalEngine.js";
@@ -3500,6 +3501,29 @@ init();
     onPeersChange: (peers) => {
       updateMeloSyncPill(Array.isArray(peers) ? peers.length : 0);
     },
+    onPracticeSession: (sess) => {
+      if (!sess || typeof state !== "object") return;
+      if (sess.entityId && els?.selectEntity) {
+        const bare = String(sess.entityId).replace(/^(maqam_|jins_|scale_)/, "");
+        const match = Array.from(els.selectEntity.options || []).find((o) => o.value === sess.entityId || o.value === bare || o.value === "maqam_" + bare);
+        if (match) {
+          state.entityId = match.value;
+          els.selectEntity.value = match.value;
+        }
+      }
+      if (Number.isFinite(sess.rootQ)) {
+        state.rootQ = sess.rootQ;
+        if (els?.selectRoot) els.selectRoot.value = String(state.rootQ);
+      }
+      if (sess.temperamentId && els?.selectTemperament) {
+        const tMatch = Array.from(els.selectTemperament.options || []).find((o) => o.value === sess.temperamentId);
+        if (tMatch) {
+          state.temperamentId = tMatch.value;
+          els.selectTemperament.value = tMatch.value;
+        }
+      }
+      if (typeof rebuildAll === "function") rebuildAll();
+    },
     onContextPatch: (patch) => {
       if (!patch || typeof state !== "object" || !state) return;
       let changed = false;
@@ -3677,6 +3701,30 @@ if (__meloPhysicsLabCtrl) void __meloPhysicsLabCtrl;
   const idleBadge = document.getElementById("idle-maqam-badge");
   const btnIdleMic = document.getElementById("btn-idle-mic");
   const btnIdleDemo = document.getElementById("btn-idle-demo");
+  initSayrTermPopover({ getLang: () => state.lang });
+  const btnIdleMicro = document.getElementById("btn-idle-micro-train");
+  if (btnIdleMicro) {
+    btnIdleMicro.addEventListener("click", () => {
+      if (els.selectCallMode) {
+        els.selectCallMode.value = "MICRO_FOCUS";
+        els.selectCallMode.dispatchEvent(new Event("change"));
+      }
+      els.btnCallLock?.click();
+      if (!state.micActive) els.btnMic?.click();
+      syncIdleSanctuary();
+    });
+  }
+  const btnQuickCompare = document.getElementById("btn-quick-compare-cycle");
+  if (btnQuickCompare && els.selectCompare) {
+    const compareOrder = ["turkish_53tet", "just_5limit", ""];
+    btnQuickCompare.addEventListener("click", () => {
+      const cur = els.selectCompare.value || "";
+      const next = compareOrder[(compareOrder.indexOf(cur) + 1) % compareOrder.length];
+      const hasOpt = Array.from(els.selectCompare.options || []).some((o) => o.value === next);
+      els.selectCompare.value = hasOpt ? next : "";
+      els.selectCompare.dispatchEvent(new Event("change"));
+    });
+  }
   const btnIdleScale = document.getElementById("btn-idle-scale");
 
   const syncIdleI18n = () => {
