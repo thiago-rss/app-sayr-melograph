@@ -1,3 +1,4 @@
+import { applyRuntimeProfileToDom } from './ui/runtimeProfile.js';
 import { createPhysicsLabView } from "./ui/physicsLabView.js";
 import { createSayrSyncBridge } from "./core/sayrSyncBridge.js";
 import { initSayrTermPopover } from "./ui/termPopover.js";
@@ -3791,3 +3792,5 @@ if (__meloPhysicsLabCtrl) void __meloPhysicsLabCtrl;
   });
   els.selectLang?.addEventListener("change", () => window.setTimeout(syncIdleI18n, 0));
 }
+
+applyRuntimeProfileToDom();
