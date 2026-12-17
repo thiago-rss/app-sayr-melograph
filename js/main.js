@@ -157,7 +157,7 @@ const state = {
   showHistogram: true,
   callLockMode: /** @type {"SAYR" | "MICRO_FOCUS" | "QAFLA" | "SCALE"} */ ("SAYR"),
   blindLockMode: false,
-  drawerOpen: true
+  drawerOpen: false
 };
 
 // Evita comparar um sistema contra ele mesmo na inicialização
@@ -793,6 +793,7 @@ function setActiveDrawerTab(tabId) {
 
 /** @param {"modal" | "tuning" | "input" | "theme" | "settings" | "stage" | null} which */
 function openPopover(which) {
+  if (which !== null) setDrawerOpen(false);
   const list = [
     { id: "modal", btn: els.btnModalPopover, pop: els.modalPopover },
     { id: "tuning", btn: els.btnTuningPopover, pop: els.tuningPopover },
@@ -827,7 +828,10 @@ function setActiveDockMode(modeId) {
 
 function setDrawerOpen(open) {
   const next = Boolean(open);
-  const ws = document.getElementById("sayr-workspace") || document.querySelector(".sayr-workspace"); if (ws) ws.classList.toggle("is-drawer-closed", !next);
+  state.drawerOpen = next;
+  if (next) openPopover(null);
+  const ws = document.getElementById("sayr-workspace") || document.querySelector(".sayr-workspace");
+  if (ws) ws.classList.toggle("is-drawer-closed", !next);
   els.btnDrawerToggle.setAttribute("aria-expanded", String(next));
   els.btnDrawerToggle.classList.toggle("is-active", next);
   window.setTimeout(() => canvasCtrl.resize(), 40);
@@ -3345,6 +3349,7 @@ function init() {
   applyLanguage(state.lang);
   populateEdoSelect();
   renderPracticeHistory();
+  setDrawerOpen(false);
   if (restoredFromLink) {
     showToast(tMelo(state.lang, "linkRestored"), 2600);
   }

@@ -206,13 +206,11 @@ export function createMelographCanvasController(canvasEl, options = {}) {
 
   function getLayoutPads() {
     const isDesktop = width >= 960 && height >= 460;
-    const isZen = typeof document !== "undefined" && Boolean(document.getElementById("sayr-app")?.classList.contains("is-zen"));
-    const missionCollapsed = typeof document !== "undefined" && Boolean(document.getElementById("mission-hud")?.classList.contains("is-collapsed"));
     return {
       left: 112,
       right: 112,
-      top: isDesktop ? (isZen ? 66 : (missionCollapsed ? 120 : 162)) : 22,
-      bottom: isDesktop ? 92 : 28
+      top: isDesktop ? 26 : 18,
+      bottom: isDesktop ? 36 : 24
     };
   }
 
@@ -517,60 +515,56 @@ export function createMelographCanvasController(canvasEl, options = {}) {
           : (isQarar ? 1.5 : (deg.micro ? 1.25 : (isHovered ? 1.25 : 0.85)));
         ctx.setLineDash([]);
 
+        // Faixa de referência horizontal limpa e precisa (Observatório de Afinação, sem distorção senoidal)
+        const isLiveNear = Boolean(jazbLiveHead && Math.abs(jazbLiveHead.continuousCentsFromRoot - lineCents) <= Math.max(toleranceCents * 1.5, 16));
         ctx.beginPath();
-        if (exEnv > 0.02) {
-          const amp = 7.5 * exEnv;
-          const phase = (nowTs - ex.startTs) * 0.048;
-          const segs = 44;
-          for (let s = 0; s <= segs; s++) {
-            const u = s / segs;
-            const px = plotLeft + u * plotW;
-            const wave = Math.sin(phase) * Math.sin(u * Math.PI) + 0.35 * Math.sin(phase * 2.02) * Math.sin(u * Math.PI * 2);
-            const py = y + wave * amp;
-            if (s === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-        } else {
-          const jazb = jazbLiveHead
-            ? computeJazbDeflection(jazbLiveHead.continuousCentsFromRoot, lineCents, toleranceCents)
-            : null;
-          if (jazb && jazb.active) {
-            const headY = centsToY(jazbLiveHead.continuousCentsFromRoot, pads);
-            const pullPx = Math.max(-16, Math.min(16, (headY - y) * jazb.pullFactor));
-            traceJazbString(ctx, plotLeft, plotRight, y, pullPx, jazb.locked ? jazb.shimmerAmp : 0, nowTs);
-          } else {
-            ctx.moveTo(plotLeft, y);
-            ctx.lineTo(plotRight, y);
-          }
-        }
+        ctx.moveTo(plotLeft, y);
+        ctx.lineTo(plotRight, y);
         ctx.stroke();
 
-        // Filamento especular ultrafino no centro do Qarar (efeito corda metálica iluminada)
-        if (isQarar && exEnv <= 0.02) {
-          ctx.strokeStyle = hexWithAlpha("#ffffff", isLight ? 0.55 : 0.26);
+        // Filamento especular ultrafino no centro do Qarar
+        if (isQarar) {
+          ctx.strokeStyle = hexWithAlpha("#ffffff", isLight ? 0.52 : 0.24);
           ctx.lineWidth = 0.6;
           ctx.beginPath();
-          ctx.moveTo(plotLeft + 24, y - 0.5);
-          ctx.lineTo(plotRight - 24, y - 0.5);
+          ctx.moveTo(plotLeft + 20, y - 0.5);
+          ctx.lineTo(plotRight - 20, y - 0.5);
           ctx.stroke();
         }
 
-        // Nós discretos de ancoragem para o Ghammaz (em vez de tracejado grosseiro)
-        if (isGhammaz && exEnv <= 0.02) {
-          ctx.fillStyle = hexWithAlpha(palette.accent, 0.45);
+        // Ancoragem geométrica discreta para o Ghammaz
+        if (isGhammaz) {
+          ctx.fillStyle = hexWithAlpha(palette.accent, 0.48);
           drawSadafDiamond(ctx, plotLeft + 10, y, 2.8);
           ctx.fill();
           drawSadafDiamond(ctx, plotRight - 10, y, 2.8);
           ctx.fill();
         }
 
-        // Onda cáustica de ataque quando a corda é dedilhada
-        if (exEnv > 0.04) {
-          const ripR = 8 + exAge * 92;
-          ctx.strokeStyle = hexWithAlpha(baseCol, exEnv * 0.65);
-          ctx.lineWidth = 1.4;
+        // Indicador óptico limpo no cursor AGORA quando o grau está ativo, travado ou excitado
+        if (isCallTarget || isLiveNear || exEnv > 0.08) {
+          const lockGlow = Math.max(exEnv, isCallTarget ? 0.88 : 0.72);
+          const rad = ctx.createRadialGradient(plotRight - 2, y, 1, plotRight - 2, y, 14);
+          rad.addColorStop(0, hexWithAlpha(baseCol, 0.75 * lockGlow));
+          rad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = rad;
           ctx.beginPath();
-          ctx.arc(plotLeft + 4, y, ripR, -Math.PI * 0.48, Math.PI * 0.48);
+          ctx.arc(plotRight - 2, y, 14, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = baseCol;
+          ctx.beginPath();
+          ctx.arc(plotRight - 2, y, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pulso radial sutil na âncora esquerda ao clicar/tocar o grau
+        if (exEnv > 0.06) {
+          const pulseR = 4 + exAge * 26;
+          ctx.strokeStyle = hexWithAlpha(baseCol, exEnv * 0.55);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(plotLeft + 2, y, pulseR, -Math.PI * 0.48, Math.PI * 0.48);
           ctx.stroke();
         }
 
@@ -881,29 +875,19 @@ export function createMelographCanvasController(canvasEl, options = {}) {
       ctx.stroke();
     });
 
-    // Partícula luminosa percorrendo exatamente a curva S-cúbica do Sayr
+    // Cursor de leitura estático no eixo AGORA quando em repouso (substitui partícula/onda deprecada)
     if (!frozen && !takeReview && buffer.length === 0) {
-      const uGlobal = (nowTs * 0.000105) % 1;
-      const segF = uGlobal * (pts.length - 1);
-      const idx = Math.min(pts.length - 2, Math.floor(segF));
-      const t = segF - idx;
-      const p0 = pts[idx];
-      const p1 = pts[idx + 1];
-      const dx = p1.x - p0.x;
-      const c1x = p0.x + dx * 0.58;
-      const c2x = p1.x - dx * 0.58;
-      const mt = 1 - t;
-      const sx = mt * mt * mt * p0.x + 3 * mt * mt * t * c1x + 3 * mt * t * t * c2x + t * t * t * p1.x;
-      const sy = mt * mt * mt * p0.y + 3 * mt * mt * t * p0.y + 3 * mt * t * t * p1.y + t * t * t * p1.y;
-
-      const sparkGrad = ctx.createRadialGradient(sx, sy, 0.5, sx, sy, 14);
-      sparkGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-      sparkGrad.addColorStop(0.35, hexWithAlpha(palette.accent, 0.58));
-      sparkGrad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = sparkGrad;
+      const playheadX = pads.left + plotW - 1.5;
+      const phGrad = ctx.createLinearGradient(0, pads.top, 0, pads.top + plotH);
+      phGrad.addColorStop(0, "rgba(255,255,255,0)");
+      phGrad.addColorStop(0.5, hexWithAlpha(palette.accent, 0.42));
+      phGrad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.strokeStyle = phGrad;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(sx, sy, 14, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(playheadX, pads.top);
+      ctx.lineTo(playheadX, pads.top + plotH);
+      ctx.stroke();
     }
     ctx.restore();
   }

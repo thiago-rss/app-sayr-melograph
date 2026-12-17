@@ -2393,3 +2393,147 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
 
 /* Metas rápidas de sessão (Onda 2B · CSP-safe) */
 .sayr-goal-row { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* === SAYR_MELOGRAPH_OBSERVATORY_V5: Refatoração Atelier do Observatório === */
+.sayr-app {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100dvh;
+  padding: 10px 16px 12px !important;
+  gap: 8px !important;
+  position: relative;
+}
+
+.sayr-topbar {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 120 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  background: color-mix(in srgb, var(--bg-panel, #191512) 92%, transparent) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14)) !important;
+  border-radius: var(--radius-lg, 18px) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.sayr-workspace {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 0 !important;
+}
+
+.sayr-stage-column,
+.sayr-stage-main {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  position: relative !important;
+}
+
+.sayr-strobe-hud {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 7px 14px !important;
+  border-radius: var(--radius-md, 14px) !important;
+  background: color-mix(in srgb, var(--bg-panel, #191512) 86%, transparent) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.13)) !important;
+  z-index: 20 !important;
+}
+
+.sayr-mission-hud {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 6px 14px !important;
+  border-radius: var(--radius-md, 14px) !important;
+  background: color-mix(in srgb, var(--bg-elevated, #211c17) 78%, transparent) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12)) !important;
+  z-index: 18 !important;
+}
+
+.sayr-canvas-wrap {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  min-height: 340px !important;
+  border-radius: var(--radius-lg, 18px) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14)) !important;
+  overflow: hidden !important;
+  box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.55) !important;
+  z-index: 10 !important;
+}
+
+.sayr-dock {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  align-self: center !important;
+  width: min(920px, 100%) !important;
+  margin: 2px auto 0 !important;
+  border-radius: var(--radius-pill, 999px) !important;
+  background: color-mix(in srgb, var(--bg-panel, #191512) 92%, transparent) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.15)) !important;
+  box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.5) !important;
+  z-index: 30 !important;
+}
+
+/* Popovers opacos e estritamente acima do palco e do drawer */
+.sayr-popover {
+  position: absolute !important;
+  z-index: 175 !important;
+  background: color-mix(in srgb, var(--bg-panel, #181410) 97%, var(--bg-elevated, #231d17)) !important;
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.22)) !important;
+  box-shadow: 0 24px 56px -14px rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+}
+.sayr-popover[hidden] {
+  display: none !important;
+}
+
+/* Drawer teórico flutuante, limpo e fechável */
+.sayr-drawer {
+  position: fixed !important;
+  top: 72px !important;
+  bottom: 16px !important;
+  inset-inline-end: 16px !important;
+  width: min(410px, calc(100vw - 32px)) !important;
+  max-height: calc(100dvh - 88px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  z-index: 140 !important;
+  border-radius: var(--radius-lg, 18px) !important;
+  background: color-mix(in srgb, var(--bg-panel, #181410) 96%, var(--bg-elevated, #221c16)) !important;
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.2)) !important;
+  box-shadow: 0 26px 64px -16px rgba(0, 0, 0, 0.76) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+.sayr-workspace.is-drawer-closed .sayr-drawer {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  .sayr-app {
+    padding: 8px 10px 10px !important;
+  }
+  .sayr-dock {
+    border-radius: var(--radius-lg, 16px) !important;
+  }
+  .sayr-canvas-wrap {
+    min-height: 280px !important;
+  }
+}
