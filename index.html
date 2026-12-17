@@ -391,6 +391,48 @@
           <canvas id="melograph-canvas"></canvas>
           <div id="stage-status-readout" class="sayr-stage-pill" hidden></div>
 
+          <!-- Launchpad de Boas-Vindas / Estado Ocioso do Observatório -->
+          <div id="melograph-idle-overlay" class="sayr-idle-overlay" role="region" aria-label="Início rápido do Observatório">
+            <div class="sayr-idle-card">
+              <div class="sayr-idle-kicker">
+                <span class="sayr-idle-dot" aria-hidden="true"></span>
+                <span id="idle-maqam-badge">Maqam Rast · C · 24-TET</span>
+              </div>
+              <h2 class="sayr-idle-heading">Observatório Microtonal em Tempo Real</h2>
+              <p class="sayr-idle-desc">
+                Capture seu instrumento ou voz para rastrear entonação em cents e komas, ou ouça uma demonstração viva do Sayr agora mesmo.
+              </p>
+              <div class="sayr-idle-actions">
+                <button type="button" id="btn-idle-mic" class="sayr-pill-btn sayr-pill-primary sayr-idle-cta">
+                  <svg class="sayr-ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="22" />
+                  </svg>
+                  <span>Ativar Microfone</span>
+                </button>
+                <button type="button" id="btn-idle-demo" class="sayr-pill-btn sayr-idle-cta">
+                  <svg class="sayr-ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon points="7 5 19 12 7 19 7 5" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span>Ouvir &amp; Ver Sayr</span>
+                </button>
+                <button type="button" id="btn-idle-scale" class="sayr-pill-btn sayr-pill-ghost sayr-idle-cta">
+                  <svg class="sayr-ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                  </svg>
+                  <span>Tocar Escala</span>
+                </button>
+              </div>
+              <div class="sayr-idle-hints">
+                <span>Clique nos graus à esquerda para audição</span>
+                <span>Espaço: Mic · D: Drone · L: Lentes</span>
+              </div>
+            </div>
+          </div>
+
           <!-- Cartão Editorial de Veredito Pós-Frase (Fase B v2.7.0) -->
           <div id="verdict-card" class="sayr-verdict-card" role="status" aria-live="polite" hidden>
             <div class="sayr-verdict-head">

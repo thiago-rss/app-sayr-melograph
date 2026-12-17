@@ -3566,3 +3566,60 @@ if (__meloPhysicsLabCtrl) void __meloPhysicsLabCtrl;
   try { if (window.localStorage?.getItem(meloFocusKey) === "1") applyMeloFocus(true); } catch {}
   meloFocusBtn?.addEventListener("click", () => applyMeloFocus(!document.body.classList.contains("melograph-compact-hud")));
 }
+
+// Observatório v6.0: Launchpad de Boas-Vindas & Ciclo de Vida Ocioso
+{
+  const idleOverlay = document.getElementById("melograph-idle-overlay");
+  const idleBadge = document.getElementById("idle-maqam-badge");
+  const btnIdleMic = document.getElementById("btn-idle-mic");
+  const btnIdleDemo = document.getElementById("btn-idle-demo");
+  const btnIdleScale = document.getElementById("btn-idle-scale");
+
+  const syncIdleBadge = () => {
+    if (!idleBadge) return;
+    const modalTxt = els.modalPillSummary?.textContent?.trim() || "Maqam Rast · C";
+    const tuningTxt = els.tuningPillSummary?.textContent?.trim() || "24-TET";
+    idleBadge.textContent = modalTxt + " · " + tuningTxt;
+  };
+
+  const setIdleVisible = (visible) => {
+    if (!idleOverlay) return;
+    idleOverlay.hidden = !visible;
+  };
+
+  syncIdleBadge();
+
+  btnIdleMic?.addEventListener("click", () => {
+    setIdleVisible(false);
+    els.btnMic?.click();
+  });
+
+  btnIdleDemo?.addEventListener("click", () => {
+    setIdleVisible(false);
+    els.btnMissionDemo?.click();
+  });
+
+  btnIdleScale?.addEventListener("click", () => {
+    setIdleVisible(false);
+    els.btnPlayScale?.click();
+  });
+
+  // Oculta automaticamente ao iniciar captura, demo, Call & Lock, gravação ou clique no palco
+  [els.btnMic, els.btnMissionDemo, els.btnDossierDemo, els.btnCallLock, els.btnTakeRec, els.btnPlayScale, els.btnAbCompare].forEach((btn) => {
+    btn?.addEventListener("click", () => setIdleVisible(false));
+  });
+  els.canvas?.addEventListener("pointerdown", () => setIdleVisible(false));
+
+  // Reexibe o launchpad quando o usuário limpa a sessão sem mic/demo ativos
+  els.btnClear?.addEventListener("click", () => {
+    syncIdleBadge();
+    if (!isPitchListening() && !phraseSim.isPlaying()) {
+      setIdleVisible(true);
+    }
+  });
+
+  // Mantém a assinatura modal/afinação sincronizada no launchpad
+  [els.selectMode, els.selectEntity, els.selectRoot, els.selectTemperament, els.selectCompare].forEach((sel) => {
+    sel?.addEventListener("change", () => window.setTimeout(syncIdleBadge, 0));
+  });
+}

@@ -304,9 +304,10 @@ function drawCrownFinial(ctx, motifId, shape, x, y, color, alpha) {
 }
 
 /**
- * Renderiza o Palco Escultórico do Monocórdio Óptico:
- * - Fundo 100% limpo de galeria (zero medalhão central, zero textura de ruído, zero caixa externa).
- * - Cabeçote escultórico à esquerda + Corpo Ressonador translúcido à direita (16 formas únicas).
+ * Renderiza o Palco Óptico de Precisão do Sayr Melograph (v6.0):
+ * - Campo cromático limpo de galeria sem asas decorativas ou molduras amadoras.
+ * - Trilho Esquerdo (Escala / Graus) e Trilho Direito (Vernier / Cents) rebaixados com nitidez arquitetônica.
+ * - Matriz de micro-pontos de calibração ultra-discreta no interior do gráfico.
  * - Na lente Astrolábio 360°, mantém apenas o campo cromático limpo.
  *
  * @param {CanvasRenderingContext2D} ctx
@@ -326,102 +327,87 @@ export function drawThemeArtisticStage(ctx, opts) {
   if (!theme) return;
   const isLight = theme.scheme === "light";
 
-  // 1. Campo cromático puro de galeria (idêntico ao Oud Visualizer e Sayr FretLab)
+  // 1. Campo cromático puro de galeria
   ctx.fillStyle = theme.bgPrimary;
   ctx.fillRect(0, 0, width, height);
 
-  // Em modo Astrolábio 360°, não desenha as asas lineares laterais
+  // Em modo Astrolábio 360°, não desenha os trilhos lineares laterais
   const isPolarActive = typeof document !== "undefined" &&
     Boolean(document.getElementById("lens-btn-polar")?.classList.contains("is-active"));
   if (isPolarActive || plotW < 140 || plotH < 100) return;
 
-  const motifId = theme.motifId || "sadaf_octagram";
-  const shape = theme.shape || "pill_liquid";
-  const yTop = pads.top;
-  const yBot = pads.top + plotH;
   const leftAnchor = pads.left;
   const rightAnchor = pads.left + plotW;
-  const leftDepth = Math.max(36, Math.min(88, pads.left - 14));
-  const rightDepth = Math.max(42, Math.min(96, pads.right - 12));
-
   const accentHex = theme.accentGold || "#dfb86c";
-  const secondaryHex = theme.accentMicro || theme.accentCompare || accentHex;
-  const surfaceHex = theme.bgElevated || theme.bgPanel || theme.bgPrimary;
-  const energyAlpha = (smoothEnergy || 0) * 0.05;
+  const inkHex = theme.textPrimary || (isLight ? "#1b1713" : "#f4ece0");
+  const surfaceHex = theme.bgPanel || theme.bgElevated || theme.bgPrimary;
+  const energyBoost = Math.min(0.06, (smoothEnergy || 0) * 0.04);
 
-  // 2. Cabeçote / Ponte Modal Escultórica à Esquerda (aberta, sem caixa fechada)
   ctx.save();
-  const leftFill = ctx.createLinearGradient(leftAnchor, 0, leftAnchor - leftDepth, 0);
-  leftFill.addColorStop(0, rgba(surfaceHex, isLight ? 0.88 : 0.72));
-  leftFill.addColorStop(0.68, rgba(surfaceHex, isLight ? 0.42 : 0.34));
-  leftFill.addColorStop(1, rgba(surfaceHex, 0));
 
-  traceSculpturalWing(ctx, motifId, "left", leftAnchor, yTop, yBot, leftDepth);
-  ctx.lineTo(leftAnchor, yBot + 10);
-  ctx.lineTo(leftAnchor, yTop - 10);
-  ctx.closePath();
-  ctx.fillStyle = leftFill;
-  ctx.fill();
+  // 2. Trilhos laterais arquitetônicos (Escala à esquerda · Vernier à direita)
+  ctx.fillStyle = rgba(surfaceHex, isLight ? 0.62 : 0.44);
+  ctx.fillRect(0, 0, leftAnchor, height);
+  ctx.fillRect(rightAnchor, 0, Math.max(0, width - rightAnchor), height);
 
-  // Contorno escultórico translúcido (purfling de luthieria)
-  const edgeGradL = ctx.createLinearGradient(0, yTop - 10, 0, yBot + 10);
-  edgeGradL.addColorStop(0, rgba(accentHex, 0));
-  edgeGradL.addColorStop(0.18, rgba(accentHex, (isLight ? 0.34 : 0.32) + energyAlpha));
-  edgeGradL.addColorStop(0.5, rgba(secondaryHex, (isLight ? 0.24 : 0.22) + energyAlpha));
-  edgeGradL.addColorStop(0.82, rgba(accentHex, (isLight ? 0.34 : 0.32) + energyAlpha));
-  edgeGradL.addColorStop(1, rgba(accentHex, 0));
+  // 3. Profundidade sutil no topo do visor acústico (iluminação de instrumento de estúdio)
+  const stageGlow = ctx.createRadialGradient(
+    leftAnchor + plotW * 0.5,
+    pads.top,
+    10,
+    leftAnchor + plotW * 0.5,
+    pads.top + plotH * 0.45,
+    Math.max(plotW * 0.65, 220)
+  );
+  stageGlow.addColorStop(0, rgba(accentHex, (isLight ? 0.045 : 0.04) + energyBoost));
+  stageGlow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = stageGlow;
+  ctx.fillRect(leftAnchor, 0, plotW, height);
 
-  traceSculpturalWing(ctx, motifId, "left", leftAnchor, yTop, yBot, leftDepth);
-  ctx.strokeStyle = edgeGradL;
-  ctx.lineWidth = 1.25;
+  // 4. Matriz micro-pontilhada de calibração óptica (estilo osciloscópio suíço)
+  const stepX = Math.max(36, Math.round(plotW / 18));
+  const stepY = Math.max(28, Math.round(plotH / 10));
+  ctx.fillStyle = rgba(inkHex, isLight ? 0.055 : 0.045);
+  for (let gx = leftAnchor + stepX; gx < rightAnchor - 10; gx += stepX) {
+    for (let gy = pads.top + stepY * 0.5; gy < pads.top + plotH - 6; gy += stepY) {
+      ctx.fillRect(Math.round(gx), Math.round(gy), 1, 1);
+    }
+  }
+
+  // 5. Filetes divisórios de 1px entre os trilhos e a área de plotagem
+  ctx.strokeStyle = rgba(inkHex, isLight ? 0.14 : 0.11);
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(leftAnchor + 0.5, 0);
+  ctx.lineTo(leftAnchor + 0.5, height);
+  ctx.moveTo(rightAnchor + 0.5, 0);
+  ctx.lineTo(rightAnchor + 0.5, height);
   ctx.stroke();
 
-  // Segundo filete interno sutil (profundidade escultórica aberta)
-  traceSculpturalWing(ctx, motifId, "left", leftAnchor, yTop + 14, yBot - 14, leftDepth * 0.76);
-  ctx.strokeStyle = rgba(accentHex, isLight ? 0.14 : 0.12);
-  ctx.lineWidth = 0.8;
+  // 6. Marcas finas de registro óptico nos 4 cantos do visor
+  const markLen = 8;
+  ctx.strokeStyle = rgba(accentHex, isLight ? 0.42 : 0.34);
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  // Topo esquerdo
+  ctx.moveTo(leftAnchor + 0.5, pads.top + markLen);
+  ctx.lineTo(leftAnchor + 0.5, pads.top + 0.5);
+  ctx.lineTo(leftAnchor + markLen, pads.top + 0.5);
+  // Topo direito
+  ctx.moveTo(rightAnchor - markLen, pads.top + 0.5);
+  ctx.lineTo(rightAnchor + 0.5, pads.top + 0.5);
+  ctx.lineTo(rightAnchor + 0.5, pads.top + markLen);
+  // Base esquerda
+  ctx.moveTo(leftAnchor + 0.5, pads.top + plotH - markLen);
+  ctx.lineTo(leftAnchor + 0.5, pads.top + plotH + 0.5);
+  ctx.lineTo(leftAnchor + markLen, pads.top + plotH + 0.5);
+  // Base direita
+  ctx.moveTo(rightAnchor - markLen, pads.top + plotH + 0.5);
+  ctx.lineTo(rightAnchor + 0.5, pads.top + plotH + 0.5);
+  ctx.lineTo(rightAnchor + 0.5, pads.top + plotH - markLen);
   ctx.stroke();
+
   ctx.restore();
-
-  // 3. Corpo Ressonador Óptico Translúcido à Direita (espelhando o tampo aberto do Oud/FretLab)
-  ctx.save();
-  const rightFill = ctx.createLinearGradient(rightAnchor, 0, rightAnchor + rightDepth, 0);
-  rightFill.addColorStop(0, rgba(surfaceHex, isLight ? 0.84 : 0.68));
-  rightFill.addColorStop(0.65, rgba(surfaceHex, isLight ? 0.36 : 0.28));
-  rightFill.addColorStop(1, rgba(surfaceHex, 0));
-
-  traceSculpturalWing(ctx, motifId, "right", rightAnchor, yTop, yBot, rightDepth);
-  ctx.lineTo(rightAnchor, yBot + 10);
-  ctx.lineTo(rightAnchor, yTop - 10);
-  ctx.closePath();
-  ctx.fillStyle = rightFill;
-  ctx.fill();
-
-  const edgeGradR = ctx.createLinearGradient(0, yTop - 10, 0, yBot + 10);
-  edgeGradR.addColorStop(0, rgba(accentHex, 0));
-  edgeGradR.addColorStop(0.22, rgba(accentHex, (isLight ? 0.30 : 0.28) + energyAlpha));
-  edgeGradR.addColorStop(0.5, rgba(theme.accentCompare || accentHex, (isLight ? 0.22 : 0.20) + energyAlpha));
-  edgeGradR.addColorStop(0.78, rgba(accentHex, (isLight ? 0.30 : 0.28) + energyAlpha));
-  edgeGradR.addColorStop(1, rgba(accentHex, 0));
-
-  traceSculpturalWing(ctx, motifId, "right", rightAnchor, yTop, yBot, rightDepth);
-  ctx.strokeStyle = edgeGradR;
-  ctx.lineWidth = 1.25;
-  ctx.stroke();
-
-  // Filete acústico interno (abertura de ressonância discreta)
-  traceSculpturalWing(ctx, motifId, "right", rightAnchor, yTop + 18, yBot - 18, rightDepth * 0.74);
-  ctx.strokeStyle = rgba(accentHex, isLight ? 0.13 : 0.11);
-  ctx.lineWidth = 0.8;
-  ctx.stroke();
-  ctx.restore();
-
-  // 4. Finials mínimos de acabamento nas extremidades das duas pontes (sem moldura retangular)
-  const finAlpha = isLight ? 0.42 : 0.38;
-  drawCrownFinial(ctx, motifId, shape, leftAnchor + 0.5, yTop - 10, accentHex, finAlpha);
-  drawCrownFinial(ctx, motifId, shape, leftAnchor + 0.5, yBot + 10, accentHex, finAlpha);
-  drawCrownFinial(ctx, motifId, shape, rightAnchor + 0.5, yTop - 10, accentHex, finAlpha);
-  drawCrownFinial(ctx, motifId, shape, rightAnchor + 0.5, yBot + 10, accentHex, finAlpha);
 }
 
 /**

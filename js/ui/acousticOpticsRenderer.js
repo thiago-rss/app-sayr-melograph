@@ -205,34 +205,21 @@ export function drawAcousticRibbonCurve(ctx, opts) {
       return { x, y, hw, coreWidth: prof.coreWidth, col, s };
     });
 
-    // CAMADA 1: Corpo translúcido da Fita Acústica (polígono suave superior + inferior)
+    // CAMADA 1: Envelope dinâmico translúcido (limpo, sem bordas ruidosas)
     const lastCol = pts[pts.length - 1].col;
     ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y - pts[0].hw);
+    ctx.moveTo(pts[0].x, pts[0].y - pts[0].hw * 0.72);
     for (let i = 1; i < pts.length; i++) {
-      ctx.lineTo(pts[i].x, pts[i].y - pts[i].hw);
+      ctx.lineTo(pts[i].x, pts[i].y - pts[i].hw * 0.72);
     }
     for (let i = pts.length - 1; i >= 0; i--) {
-      ctx.lineTo(pts[i].x, pts[i].y + pts[i].hw);
+      ctx.lineTo(pts[i].x, pts[i].y + pts[i].hw * 0.72);
     }
     ctx.closePath();
-    ctx.fillStyle = rgba(lastCol, isLight ? 0.16 : 0.19);
+    ctx.fillStyle = rgba(lastCol, isLight ? 0.13 : 0.15);
     ctx.fill();
 
-    // Bordas finas de luz da fita (onde o batimento acústico ondula visivelmente!)
-    ctx.strokeStyle = rgba(lastCol, isLight ? 0.34 : 0.36);
-    ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y - pts[0].hw);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y - pts[i].hw);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y + pts[0].hw);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + pts[i].hw);
-    ctx.stroke();
-
-    // CAMADA 2: Núcleo caligráfico cromático (cor por segmento)
+    // CAMADA 2: Traço vetorial nítido de osciloscópio (cor por segmento)
     for (let i = 1; i < pts.length; i++) {
       const p1 = pts[i - 1];
       const p2 = pts[i];
@@ -246,17 +233,17 @@ export function drawAcousticRibbonCurve(ctx, opts) {
         ctx.lineTo(p2.x, p2.y);
       }
       ctx.strokeStyle = p2.col;
-      ctx.lineWidth = p2.coreWidth;
+      ctx.lineWidth = Math.max(2.1, Math.min(3.4, p2.coreWidth * 0.92));
       ctx.stroke();
 
-      // CAMADA 3: Filamento especular cirúrgico de 1px
-      ctx.strokeStyle = isLight ? "rgba(255, 255, 255, 0.82)" : "rgba(255, 255, 255, 0.68)";
-      ctx.lineWidth = 1.0;
+      // CAMADA 3: Filamento central cirúrgico de alta definição
+      ctx.strokeStyle = isLight ? "rgba(255, 255, 255, 0.72)" : "rgba(255, 255, 255, 0.56)";
+      ctx.lineWidth = 0.85;
       ctx.stroke();
     }
   }
 
-  // Cabeçote cometa vivo com anel harmônico
+  // Cabeçote de precisão (mira ótica + núcleo sólido, sem borrão radial)
   if (!frozen && !takeReview && visible.length) {
     const last = visible[visible.length - 1];
     if (endTs - last.ts < 300) {
@@ -264,20 +251,41 @@ export function drawAcousticRibbonCurve(ctx, opts) {
       const ly = centsToY(last.continuousCentsFromRoot);
       const headCol = last.status === "IN_TUNE" ? palette.ok : (last.status === "CLOSE" ? palette.warn : palette.danger);
 
-      const glow = ctx.createRadialGradient(lx, ly, 1, lx, ly, 16);
-      glow.addColorStop(0, "rgba(255, 255, 255, 0.96)");
-      glow.addColorStop(0.35, rgba(headCol, 0.86));
-      glow.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = glow;
+      // Fio vertical de leitura no instante atual
+      ctx.strokeStyle = rgba(headCol, 0.34);
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(lx, ly, 16, 0, Math.PI * 2);
+      ctx.moveTo(lx, pads.top);
+      ctx.lineTo(lx, pads.top + plotH);
+      ctx.stroke();
+
+      // Retículo horizontal curto de precisão
+      ctx.strokeStyle = rgba(headCol, 0.72);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(lx - 11, ly);
+      ctx.lineTo(lx - 5.5, ly);
+      ctx.moveTo(lx + 5.5, ly);
+      ctx.lineTo(lx + 11, ly);
+      ctx.stroke();
+
+      // Anel externo fino
+      ctx.strokeStyle = rgba(headCol, 0.88);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 6.2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Núcleo de alta nitidez
+      ctx.fillStyle = headCol;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = rgba(headCol, 0.45);
-      ctx.lineWidth = 1.15;
+      ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(lx, ly, 9 + smoothEnergy * 8, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.arc(lx, ly, 1.25, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
   ctx.restore();

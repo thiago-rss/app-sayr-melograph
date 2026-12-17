@@ -2394,100 +2394,402 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
 /* Metas rápidas de sessão (Onda 2B · CSP-safe) */
 .sayr-goal-row { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-/* === SAYR_MELOGRAPH_OBSERVATORY_V5: Refatoração Atelier do Observatório === */
+/* === SAYR_MELOGRAPH_OBSERVATORY_V6: Precision Acoustic Observatory Console === */
+/* Neutraliza camadas herdadas de box-in-box (sayrInstrumentarium.css & V4/V5) */
 .sayr-app {
   display: flex !important;
   flex-direction: column !important;
-  min-height: 100dvh;
-  padding: 10px 16px 12px !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  width: 100vw !important;
+  padding: 10px 14px 12px !important;
   gap: 8px !important;
-  position: relative;
+  position: relative !important;
+  overflow: hidden !important;
+  background: var(--bg-primary) !important;
 }
 
+/* Barra superior limpa de console unico (sem pilulas duplicadas nem linha ::after) */
 .sayr-topbar {
   position: relative !important;
   inset: auto !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
   z-index: 120 !important;
   width: 100% !important;
+  height: 46px !important;
+  min-height: 46px !important;
   margin: 0 !important;
-  background: color-mix(in srgb, var(--bg-panel, #191512) 92%, transparent) !important;
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14)) !important;
-  border-radius: var(--radius-lg, 18px) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  pointer-events: auto !important;
+  background: color-mix(in srgb, var(--bg-panel, #191512) 94%, transparent) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.13)) !important;
+  border-radius: var(--radius-md, 14px) !important;
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
 }
 
+.sayr-topbar::before,
+.sayr-topbar::after {
+  display: none !important;
+  content: none !important;
+}
+
+.sayr-topbar .sayr-glass-pod {
+  height: 36px !important;
+  padding: 0 2px !important;
+  gap: 4px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.sayr-topbar .sayr-pod-identity {
+  padding-inline-start: 2px !important;
+}
+
+.sayr-topbar .sayr-glass-trigger {
+  height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: var(--radius-sm, 9px) !important;
+  background: color-mix(in srgb, var(--bg-control, #2a241e) 52%, transparent) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+
+.sayr-topbar .sayr-glass-trigger:hover,
+.sayr-topbar .sayr-glass-trigger.is-active {
+  background: color-mix(in srgb, var(--accent-gold) 14%, var(--bg-control)) !important;
+  border-color: color-mix(in srgb, var(--accent-gold) 52%, transparent) !important;
+  color: var(--accent-gold) !important;
+}
+
+/* Area de trabalho e palco sem moldura dupla nem barra decorativa ::before */
 .sayr-workspace {
   position: relative !important;
   flex: 1 1 auto !important;
   min-height: 0 !important;
+  width: 100% !important;
+  height: auto !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
   padding: 0 !important;
+  overflow: visible !important;
 }
 
-.sayr-stage-column,
-.sayr-stage-main {
+.sayr-stage-shell {
+  position: relative !important;
   flex: 1 1 auto !important;
   min-height: 0 !important;
+  width: 100% !important;
+  height: auto !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
-  position: relative !important;
-}
-
-.sayr-strobe-hud {
-  position: static !important;
-  inset: auto !important;
-  transform: none !important;
-  width: 100% !important;
-  max-width: none !important;
+  padding: 0 !important;
   margin: 0 !important;
-  padding: 7px 14px !important;
-  border-radius: var(--radius-md, 14px) !important;
-  background: color-mix(in srgb, var(--bg-panel, #191512) 86%, transparent) !important;
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.13)) !important;
-  z-index: 20 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
 }
 
-.sayr-mission-hud {
+.sayr-stage-shell::before,
+.sayr-stage-shell::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 1. Barra Optica de Afinacao (Estrobo) — sempre acima do canvas, altura estavel */
+.sayr-strobe-hud {
+  order: 1 !important;
   position: static !important;
   inset: auto !important;
   transform: none !important;
   width: 100% !important;
   max-width: none !important;
+  min-height: 46px !important;
+  height: auto !important;
   margin: 0 !important;
   padding: 6px 14px !important;
+  display: grid !important;
+  grid-template-columns: minmax(150px, 210px) 1fr minmax(195px, 270px) !important;
+  align-items: center !important;
+  gap: 14px !important;
   border-radius: var(--radius-md, 14px) !important;
-  background: color-mix(in srgb, var(--bg-elevated, #211c17) 78%, transparent) !important;
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12)) !important;
+  background: color-mix(in srgb, var(--bg-panel, #191512) 90%, transparent) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.13)) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  opacity: 1 !important;
+  z-index: 20 !important;
+  pointer-events: auto !important;
+}
+
+/* Sobrescreve V4 para impedir salto de layout quando ocioso */
+.sayr-strobe-hud[data-state="idle"] {
+  min-height: 46px !important;
+  padding: 6px 14px !important;
+  gap: 14px !important;
+  opacity: 0.94 !important;
+  box-shadow: none !important;
+}
+
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-note-main,
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-dir-badge,
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-scale,
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-readouts {
+  display: flex !important;
+}
+
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-note-main {
+  display: inline-block !important;
+  opacity: 0.52;
+}
+
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-meter-wrap {
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+.sayr-strobe-hud[data-state="idle"] .sayr-hud-track {
+  height: 10px !important;
+}
+
+.sayr-hud-track {
+  height: 10px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--bg-primary) 72%, transparent) !important;
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28) !important;
+}
+
+.sayr-hud-needle {
+  width: 3px !important;
+  left: calc(var(--needle-pct, 50%) - 1.5px) !important;
+}
+
+/* 2. Faixa de Missao Pedagogica — discreta logo abaixo da barra optica */
+.sayr-mission-hud {
+  order: 2 !important;
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 5px 12px !important;
+  border-radius: var(--radius-sm, 10px) !important;
+  background: color-mix(in srgb, var(--bg-elevated, #211c17) 72%, transparent) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1)) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   z-index: 18 !important;
 }
 
+.sayr-mission-hud.is-collapsed {
+  width: 100% !important;
+  max-width: none !important;
+  padding: 4px 12px !important;
+  opacity: 0.88 !important;
+}
+
+/* 3. Palco Optico Principal (Canvas do Melografo) */
 .sayr-canvas-wrap {
+  order: 3 !important;
   position: relative !important;
   flex: 1 1 auto !important;
-  min-height: 340px !important;
-  border-radius: var(--radius-lg, 18px) !important;
+  min-height: 280px !important;
+  width: 100% !important;
+  height: auto !important;
+  border-radius: var(--radius-md, 14px) !important;
   border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14)) !important;
+  background: var(--bg-stage, var(--bg-primary)) !important;
   overflow: hidden !important;
-  box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px -24px rgba(0, 0, 0, 0.6) !important;
   z-index: 10 !important;
 }
 
+:root[data-color-scheme="light"] .sayr-canvas-wrap {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 14px 32px -22px rgba(24, 18, 12, 0.18) !important;
+}
+
+/* 4. Console de Transporte Inferior (Dock) */
 .sayr-dock {
+  order: 4 !important;
   position: static !important;
   inset: auto !important;
+  bottom: auto !important;
+  left: auto !important;
   transform: none !important;
   align-self: center !important;
-  width: min(920px, 100%) !important;
-  margin: 2px auto 0 !important;
-  border-radius: var(--radius-pill, 999px) !important;
-  background: color-mix(in srgb, var(--bg-panel, #191512) 92%, transparent) !important;
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.15)) !important;
-  box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.5) !important;
+  width: min(960px, 100%) !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 44px !important;
+  margin: 0 auto !important;
+  padding: 5px 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  border-radius: var(--radius-md, 14px) !important;
+  background: color-mix(in srgb, var(--bg-panel, #191512) 94%, transparent) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14)) !important;
+  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  opacity: 1 !important;
   z-index: 30 !important;
+}
+
+/* === Tela Inicial Convidativa (Observatorio Pronto para Captura) === */
+.sayr-idle-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 64% 58% at 50% 48%,
+    color-mix(in srgb, var(--bg-primary) 72%, transparent) 0%,
+    color-mix(in srgb, var(--bg-primary) 26%, transparent) 68%,
+    transparent 100%
+  );
+  transition: opacity 220ms ease;
+}
+
+.sayr-idle-overlay[hidden] {
+  display: none !important;
+}
+
+.sayr-idle-card {
+  pointer-events: auto;
+  width: min(500px, 92%);
+  padding: 24px 26px 20px;
+  border-radius: var(--radius-lg, 18px);
+  background: color-mix(in srgb, var(--bg-panel, #191512) 92%, transparent);
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.2));
+  box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: start;
+}
+
+:root[data-color-scheme="light"] .sayr-idle-card {
+  background: color-mix(in srgb, var(--bg-elevated, #ffffff) 94%, transparent);
+  box-shadow: 0 20px 44px -18px rgba(24, 18, 12, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.sayr-idle-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.sayr-idle-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-ok) 22%, transparent);
+  flex-shrink: 0;
+}
+
+.sayr-idle-heading {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  color: var(--text-primary);
+}
+
+.sayr-idle-desc {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.sayr-idle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.sayr-idle-cta {
+  height: 36px !important;
+  padding: 0 15px !important;
+  font-size: 12.5px !important;
+  border-radius: var(--radius-sm, 10px) !important;
+}
+
+.sayr-idle-cta-primary {
+  background: var(--accent-gold) !important;
+  border-color: var(--accent-gold) !important;
+  color: var(--bg-primary) !important;
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--accent-gold) 70%, transparent) !important;
+}
+
+.sayr-idle-cta-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.sayr-idle-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sayr-idle-hints span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sayr-idle-hints kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bg-control) 85%, transparent);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
 }
 
 /* Popovers opacos e estritamente acima do palco e do drawer */
@@ -2500,18 +2802,19 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
   backdrop-filter: blur(22px) !important;
   -webkit-backdrop-filter: blur(22px) !important;
 }
+
 .sayr-popover[hidden] {
   display: none !important;
 }
 
-/* Drawer teórico flutuante, limpo e fechável */
+/* Drawer teorico flutuante, limpo e fechavel */
 .sayr-drawer {
   position: fixed !important;
-  top: 72px !important;
-  bottom: 16px !important;
-  inset-inline-end: 16px !important;
-  width: min(410px, calc(100vw - 32px)) !important;
-  max-height: calc(100dvh - 88px) !important;
+  top: 66px !important;
+  bottom: 14px !important;
+  inset-inline-end: 14px !important;
+  width: min(410px, calc(100vw - 28px)) !important;
+  max-height: calc(100dvh - 80px) !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
   z-index: 140 !important;
@@ -2522,18 +2825,59 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
 }
+
 .sayr-workspace.is-drawer-closed .sayr-drawer {
   display: none !important;
 }
 
-@media (max-width: 760px) {
+/* Modo Zen */
+.sayr-app.is-zen {
+  padding: 8px !important;
+}
+.sayr-app.is-zen .sayr-topbar,
+.sayr-app.is-zen .sayr-mission-hud,
+.sayr-app.is-zen .sayr-drawer {
+  display: none !important;
+}
+
+/* Responsivo Mobile / Tablet */
+@media (max-width: 960px) {
   .sayr-app {
-    padding: 8px 10px 10px !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+    padding: 8px 10px 12px !important;
   }
-  .sayr-dock {
-    border-radius: var(--radius-lg, 16px) !important;
+
+  .sayr-topbar {
+    height: auto !important;
+    flex-wrap: wrap !important;
+    padding: 6px 8px !important;
   }
+
+  .sayr-strobe-hud {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+  }
+
   .sayr-canvas-wrap {
-    min-height: 280px !important;
+    height: 54dvh !important;
+    min-height: 300px !important;
+  }
+
+  .sayr-dock {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    padding: 6px 8px !important;
+  }
+
+  .sayr-idle-card {
+    padding: 18px 16px 14px;
+  }
+
+  .sayr-idle-heading {
+    font-size: 16px;
   }
 }
+/* === /SAYR_MELOGRAPH_OBSERVATORY_V6 === */
