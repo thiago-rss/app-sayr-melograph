@@ -205,21 +205,27 @@ export function drawAcousticRibbonCurve(ctx, opts) {
       return { x, y, hw, coreWidth: prof.coreWidth, col, s };
     });
 
-    // CAMADA 1: Envelope dinâmico translúcido (limpo, sem bordas ruidosas)
+    // CAMADA 1: Véu etéreo de aurora harmônica (cortina translúcida descendente sob a melodia)
     const lastCol = pts[pts.length - 1].col;
+    const veilDepth = Math.min(48, plotH * 0.14);
     ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y - pts[0].hw * 0.72);
+    ctx.moveTo(pts[0].x, pts[0].y);
     for (let i = 1; i < pts.length; i++) {
-      ctx.lineTo(pts[i].x, pts[i].y - pts[i].hw * 0.72);
+      ctx.lineTo(pts[i].x, pts[i].y);
     }
     for (let i = pts.length - 1; i >= 0; i--) {
-      ctx.lineTo(pts[i].x, pts[i].y + pts[i].hw * 0.72);
+      ctx.lineTo(pts[i].x, pts[i].y + veilDepth);
     }
     ctx.closePath();
-    ctx.fillStyle = rgba(lastCol, isLight ? 0.13 : 0.15);
+    const minY = pts.reduce((acc, p) => Math.min(acc, p.y), pts[0].y);
+    const maxY = pts.reduce((acc, p) => Math.max(acc, p.y), pts[0].y);
+    const auroraGrad = ctx.createLinearGradient(0, minY, 0, maxY + veilDepth);
+    auroraGrad.addColorStop(0, rgba(lastCol, isLight ? 0.16 : 0.20));
+    auroraGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = auroraGrad;
     ctx.fill();
 
-    // CAMADA 2: Traço vetorial nítido de osciloscópio (cor por segmento)
+    // CAMADA 2: Corpo luminoso de seda (caligrafia de luz — Qalam)
     for (let i = 1; i < pts.length; i++) {
       const p1 = pts[i - 1];
       const p2 = pts[i];
@@ -232,59 +238,82 @@ export function drawAcousticRibbonCurve(ctx, opts) {
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
       }
-      ctx.strokeStyle = p2.col;
-      ctx.lineWidth = Math.max(2.1, Math.min(3.4, p2.coreWidth * 0.92));
+      // Halo etéreo sutil
+      ctx.strokeStyle = rgba(p2.col, isLight ? 0.22 : 0.28);
+      ctx.lineWidth = Math.max(5.5, p2.coreWidth * 2.1);
       ctx.stroke();
 
-      // CAMADA 3: Filamento central cirúrgico de alta definição
-      ctx.strokeStyle = isLight ? "rgba(255, 255, 255, 0.72)" : "rgba(255, 255, 255, 0.56)";
-      ctx.lineWidth = 0.85;
+      // Fio caligráfico principal
+      ctx.strokeStyle = p2.col;
+      ctx.lineWidth = Math.max(2.2, Math.min(3.8, p2.coreWidth));
+      ctx.stroke();
+
+      // Filamento incandescente de seda no eixo central
+      ctx.strokeStyle = isLight ? "rgba(255, 252, 245, 0.82)" : "rgba(255, 250, 238, 0.74)";
+      ctx.lineWidth = 0.95;
       ctx.stroke();
     }
   }
 
-  // Cabeçote de precisão (mira ótica + núcleo sólido, sem borrão radial)
+  // Cabeçote Retículo Solar Sagrado (astrolábio em rotação no ponto vivo)
   if (!frozen && !takeReview && visible.length) {
     const last = visible[visible.length - 1];
     if (endTs - last.ts < 300) {
       const lx = pads.left + ((last.ts - startTs) / spanMs) * plotW;
       const ly = centsToY(last.continuousCentsFromRoot);
       const headCol = last.status === "IN_TUNE" ? palette.ok : (last.status === "CLOSE" ? palette.warn : palette.danger);
+      const tNow = (typeof performance !== "undefined" ? performance.now() : Date.now()) * 0.001;
 
-      // Fio vertical de leitura no instante atual
-      ctx.strokeStyle = rgba(headCol, 0.34);
+      // Raio meridiano etéreo vertical que desvanece nas pontas
+      const beamGrad = ctx.createLinearGradient(0, pads.top, 0, pads.top + plotH);
+      beamGrad.addColorStop(0, "rgba(0,0,0,0)");
+      beamGrad.addColorStop(Math.max(0.05, Math.min(0.95, (ly - pads.top) / Math.max(1, plotH))), rgba(headCol, 0.42));
+      beamGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.strokeStyle = beamGrad;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(lx, pads.top);
       ctx.lineTo(lx, pads.top + plotH);
       ctx.stroke();
 
-      // Retículo horizontal curto de precisão
+      // Onda harmônica concêntrica quando afinado (IN_TUNE)
+      if (last.status === "IN_TUNE") {
+        const pulse = (tNow * 0.85) % 1;
+        ctx.strokeStyle = rgba(headCol, (1 - pulse) * 0.42);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 7 + pulse * 16, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Anel filigrana giratório com 4 pontos cardeais
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(tNow * 0.9);
       ctx.strokeStyle = rgba(headCol, 0.72);
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(lx - 11, ly);
-      ctx.lineTo(lx - 5.5, ly);
-      ctx.moveTo(lx + 5.5, ly);
-      ctx.lineTo(lx + 11, ly);
+      ctx.arc(0, 0, 8.2, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Anel externo fino
-      ctx.strokeStyle = rgba(headCol, 0.88);
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 6.2, 0, Math.PI * 2);
-      ctx.stroke();
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 6.0, Math.sin(a) * 6.0);
+        ctx.lineTo(Math.cos(a) * 11.5, Math.sin(a) * 11.5);
+        ctx.stroke();
+      }
+      ctx.restore();
 
-      // Núcleo de alta nitidez
+      // Núcleo perolado incandescente
       ctx.fillStyle = headCol;
       ctx.beginPath();
-      ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+      ctx.arc(lx, ly, 3.6, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#fffdf7";
       ctx.beginPath();
-      ctx.arc(lx, ly, 1.25, 0, Math.PI * 2);
+      ctx.arc(lx, ly, 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
   }

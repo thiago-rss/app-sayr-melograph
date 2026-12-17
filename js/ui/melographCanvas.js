@@ -693,34 +693,43 @@ export function createMelographCanvasController(canvasEl, options = {}) {
       }
     }
 
-    // Chaves verticais arquitetônicas de Jins (Jins Base & Jins Superior) na margem extrema esquerda
+    // Arcos caligráficos celestiais de Jins (Jins Base & Jins Superior) na margem extrema esquerda
     if (viewMode !== "MICRO_ZOOM" && uniqueBaseDegrees.length >= 5) {
       const ghammazDeg = uniqueBaseDegrees.find((d) => d.jinsRole === "GHAMMAZ");
       const octBase = viewMode === "OCTAVE_AUTO" ? autoOctaveShift * 1200 : 0;
       const yQarar = centsToY(octBase, pads);
       const yGhammaz = ghammazDeg ? centsToY(octBase + ghammazDeg.primaryModCents, pads) : null;
       const yOctave = centsToY(octBase + 1200, pads);
-      const bx = 5;
+      const bx = 9;
       ctx.save();
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.25;
+      ctx.lineCap = "round";
       if (yGhammaz !== null && yQarar <= pads.top + plotH + 8 && yGhammaz >= pads.top - 8) {
-        // Jins Base (Qarar -> Ghammaz)
-        ctx.strokeStyle = hexWithAlpha(palette.accent, 0.45);
+        const y0 = Math.min(pads.top + plotH, yQarar);
+        const y1 = Math.max(pads.top, yGhammaz + 4);
+        const midBase = (y0 + y1) / 2;
+        // Jins Base (Qarar -> Ghammaz) em arco curvo caligráfico
+        ctx.strokeStyle = hexWithAlpha(palette.accent, 0.56);
         ctx.beginPath();
-        ctx.moveTo(bx + 3, Math.min(pads.top + plotH, yQarar));
-        ctx.lineTo(bx, Math.min(pads.top + plotH, yQarar));
-        ctx.lineTo(bx, Math.max(pads.top, yGhammaz + 3));
-        ctx.lineTo(bx + 3, Math.max(pads.top, yGhammaz + 3));
+        ctx.moveTo(bx, y0);
+        ctx.quadraticCurveTo(2.5, midBase, bx, y1);
         ctx.stroke();
+        ctx.fillStyle = hexWithAlpha(palette.accent, 0.72);
+        drawSadafDiamond(ctx, 4.5, midBase, 2.2);
+        ctx.fill();
         // Jins Superior (Ghammaz -> Oitava)
         if (yOctave >= pads.top - 8) {
-          ctx.strokeStyle = hexWithAlpha(palette.micro, 0.42);
+          const y2 = Math.min(pads.top + plotH, yGhammaz - 4);
+          const y3 = Math.max(pads.top, yOctave);
+          const midUp = (y2 + y3) / 2;
+          ctx.strokeStyle = hexWithAlpha(palette.micro, 0.52);
           ctx.beginPath();
-          ctx.moveTo(bx + 3, Math.min(pads.top + plotH, yGhammaz - 3));
-          ctx.lineTo(bx, Math.min(pads.top + plotH, yGhammaz - 3));
-          ctx.lineTo(bx, Math.max(pads.top, yOctave));
-          ctx.lineTo(bx + 3, Math.max(pads.top, yOctave));
+          ctx.moveTo(bx, y2);
+          ctx.quadraticCurveTo(2.5, midUp, bx, y3);
           ctx.stroke();
+          ctx.fillStyle = hexWithAlpha(palette.micro, 0.68);
+          drawSadafDiamond(ctx, 4.5, midUp, 2.0);
+          ctx.fill();
         }
       }
       ctx.restore();
@@ -791,7 +800,9 @@ export function createMelographCanvasController(canvasEl, options = {}) {
   }
 
   /**
-   * Trilho do Sayr em Caligrafia Musical (Plateau horizontal em cada grau + curva Zahfa cúbica + nós Sadaf).
+   * Indicadores horizontais do Sayr (sem linha diagonal cruzando o palco em stand-by).
+   * Em repouso, exibe filetes harmônicos sutis nas margens dos graus e cursor vertical respirando no eixo AGORA.
+   * Em treino guiado (Ouvir e Cravar / Demo), marca o plateau horizontal do passo ativo.
    */
   function drawCalligraphicSayrTrack(pads, plotW, plotH, nowTs) {
     if (!showGhostTrack || viewMode === "MICRO_ZOOM" || !ghostTrack?.steps?.length || !grid?.degrees?.length) return;
@@ -800,86 +811,54 @@ export function createMelographCanvasController(canvasEl, options = {}) {
     grid.degrees.forEach((d) => degByOffset.set(d.offsetQ, d));
     const octBaseShift = viewMode === "OCTAVE_AUTO" ? autoOctaveShift * 1200 : 0;
 
-    const pts = steps.map((st, idx) => {
-      const deg = degByOffset.get(st.offsetQ);
-      const absCents = octBaseShift + (deg ? deg.primaryAbsCents : (st.offsetQ * 50 + (st.idealCentsDev || 0)));
-      const x = pads.left + 44 + (idx / Math.max(1, steps.length - 1)) * Math.max(40, plotW - 88);
-      const y = centsToY(absCents, pads);
-      return { x, y, st };
-    });
-    if (pts.length < 2) return;
-
-    const traceCalligraphy = () => {
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i];
-        const p1 = pts[i + 1];
-        const dx = p1.x - p0.x;
-        // Curva S-cúbica com tangentes horizontais em cada nota (sustenta no grau -> desliza Zahfa -> pousa)
-        ctx.bezierCurveTo(p0.x + dx * 0.58, p0.y, p1.x - dx * 0.58, p1.y, p1.x, p1.y);
-      }
-    };
+    const callTargetOffsetQ = callLockOverlay?.degree ? callLockOverlay.degree.offsetQ : null;
+    const isGuidedActive = activeSayrStepIndex >= 0 || callTargetOffsetQ !== null;
+    const isStandby = !frozen && !takeReview && buffer.length === 0 && !isGuidedActive;
+    const tSec = (nowTs || 0) * 0.001;
 
     ctx.save();
     ctx.beginPath();
     ctx.rect(pads.left, pads.top - 10, plotW, plotH + 20);
     ctx.clip();
 
-    const lineGrad = ctx.createLinearGradient(pads.left, 0, pads.left + plotW, 0);
-    lineGrad.addColorStop(0, hexWithAlpha(palette.accent, 0.36));
-    lineGrad.addColorStop(0.5, hexWithAlpha(palette.micro, 0.44));
-    lineGrad.addColorStop(1, hexWithAlpha(palette.accent, 0.36));
-
-    // Trajetória arquitetônica sutil do Sayr (sem aura borrada)
-    traceCalligraphy();
-    ctx.strokeStyle = lineGrad;
-    ctx.lineWidth = 1.35;
-    ctx.setLineDash([4, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Passo interativo ativo (via Call & Lock ou Simulador Ouvir & Ver)
-    const callTargetOffsetQ = callLockOverlay?.degree ? callLockOverlay.degree.offsetQ : null;
-    const resolvedActiveIdx = activeSayrStepIndex >= 0
-      ? Math.min(pts.length - 1, activeSayrStepIndex)
-      : (callTargetOffsetQ !== null ? pts.findIndex((p) => p.st.offsetQ === callTargetOffsetQ) : -1);
-
-    // Nós geométricos nítidos do Sayr (sem halos neon pulsantes)
-    pts.forEach((p, idx) => {
-      const isStepActive = resolvedActiveIdx >= 0 && idx === resolvedActiveIdx;
-      const isStepDone = resolvedActiveIdx >= 0 && idx < resolvedActiveIdx;
-      const col = isStepDone ? palette.ok : (isStepActive ? palette.ok : (p.st.micro ? palette.micro : palette.accent));
-      if (isStepActive) {
-        ctx.strokeStyle = hexWithAlpha(palette.ok, 0.78);
-        ctx.lineWidth = 1.25;
+    if (isStandby) {
+      const seenOffsets = new Set();
+      steps.forEach((st, idx) => {
+        if (seenOffsets.has(st.offsetQ)) return;
+        seenOffsets.add(st.offsetQ);
+        const deg = degByOffset.get(st.offsetQ);
+        if (!deg) return;
+        const absCents = octBaseShift + deg.primaryAbsCents;
+        const y = centsToY(absCents, pads);
+        if (y < pads.top || y > pads.top + plotH) return;
+        const pulse = 0.5 + 0.5 * Math.sin(tSec * 1.45 + idx * 0.85);
+        const col = deg.micro ? palette.micro : palette.accent;
+        const segW = Math.min(54, plotW * 0.09);
+        const lGrad = ctx.createLinearGradient(pads.left, y, pads.left + segW, y);
+        lGrad.addColorStop(0, hexWithAlpha(col, 0.22 + pulse * 0.22));
+        lGrad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.strokeStyle = lGrad;
+        ctx.lineWidth = deg.micro ? 1.6 : 1.25;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 8.5, 0, Math.PI * 2);
+        ctx.moveTo(pads.left + 12, y);
+        ctx.lineTo(pads.left + 12 + segW, y);
         ctx.stroke();
-        const nextPt = pts[idx + 1];
-        const dirSym = nextPt ? (nextPt.y < p.y - 4 ? "↑" : (nextPt.y > p.y + 4 ? "↓" : "→")) : "●";
-        ctx.font = "700 9.5px ui-monospace, SFMono-Regular, monospace";
-        ctx.fillStyle = palette.ok;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-        ctx.fillText((idx + 1) + "/" + pts.length + " " + dirSym, p.x, p.y - 11);
-      }
 
-      const sayrShape = getActiveShape();
-      traceThemedNode(ctx, sayrShape, p.x, p.y, isStepActive ? 4.5 : (p.st.micro ? 3.8 : 2.8));
-      ctx.fillStyle = hexWithAlpha(col, isStepActive ? 0.98 : 0.78);
-      ctx.fill();
-      ctx.strokeStyle = palette.bg;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    });
+        const rGrad = ctx.createLinearGradient(pads.left + plotW - segW, y, pads.left + plotW, y);
+        rGrad.addColorStop(0, "rgba(255,255,255,0)");
+        rGrad.addColorStop(1, hexWithAlpha(col, 0.22 + pulse * 0.22));
+        ctx.strokeStyle = rGrad;
+        ctx.beginPath();
+        ctx.moveTo(pads.left + plotW - 12 - segW, y);
+        ctx.lineTo(pads.left + plotW - 12, y);
+        ctx.stroke();
+      });
 
-    // Cursor de leitura estático no eixo AGORA quando em repouso (substitui partícula/onda deprecada)
-    if (!frozen && !takeReview && buffer.length === 0) {
       const playheadX = pads.left + plotW - 1.5;
+      const breath = 0.28 + 0.18 * Math.sin(tSec * 1.8);
       const phGrad = ctx.createLinearGradient(0, pads.top, 0, pads.top + plotH);
       phGrad.addColorStop(0, "rgba(255,255,255,0)");
-      phGrad.addColorStop(0.5, hexWithAlpha(palette.accent, 0.42));
+      phGrad.addColorStop(0.5, hexWithAlpha(palette.accent, breath));
       phGrad.addColorStop(1, "rgba(255,255,255,0)");
       ctx.strokeStyle = phGrad;
       ctx.lineWidth = 1.4;
@@ -887,6 +866,58 @@ export function createMelographCanvasController(canvasEl, options = {}) {
       ctx.moveTo(playheadX, pads.top);
       ctx.lineTo(playheadX, pads.top + plotH);
       ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    if (isGuidedActive) {
+      const pts = steps.map((st, idx) => {
+        const deg = degByOffset.get(st.offsetQ);
+        const absCents = octBaseShift + (deg ? deg.primaryAbsCents : (st.offsetQ * 50 + (st.idealCentsDev || 0)));
+        const x = pads.left + 44 + (idx / Math.max(1, steps.length - 1)) * Math.max(40, plotW - 88);
+        const y = centsToY(absCents, pads);
+        return { x, y, st };
+      });
+      const resolvedActiveIdx = activeSayrStepIndex >= 0
+        ? Math.min(pts.length - 1, activeSayrStepIndex)
+        : (callTargetOffsetQ !== null ? pts.findIndex((p) => p.st.offsetQ === callTargetOffsetQ) : -1);
+
+      const sayrShape = getActiveShape();
+      const plateauHalf = Math.max(12, Math.min(26, (plotW - 88) / Math.max(4, pts.length * 2.6)));
+      pts.forEach((p, idx) => {
+        const isStepActive = resolvedActiveIdx >= 0 && idx === resolvedActiveIdx;
+        const isStepDone = resolvedActiveIdx >= 0 && idx < resolvedActiveIdx;
+        const col = isStepDone ? palette.ok : (isStepActive ? palette.ok : (p.st.micro ? palette.micro : palette.accent));
+
+        ctx.strokeStyle = hexWithAlpha(col, isStepActive ? 0.82 : (isStepDone ? 0.48 : 0.28));
+        ctx.lineWidth = isStepActive ? 2.2 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(p.x - plateauHalf, p.y);
+        ctx.lineTo(p.x + plateauHalf, p.y);
+        ctx.stroke();
+
+        if (isStepActive) {
+          ctx.strokeStyle = hexWithAlpha(palette.ok, 0.78);
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 8.5, 0, Math.PI * 2);
+          ctx.stroke();
+          const nextPt = pts[idx + 1];
+          const dirSym = nextPt ? (nextPt.y < p.y - 4 ? "↑" : (nextPt.y > p.y + 4 ? "↓" : "→")) : "●";
+          ctx.font = "700 9.5px ui-monospace, SFMono-Regular, monospace";
+          ctx.fillStyle = palette.ok;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText((idx + 1) + "/" + pts.length + " " + dirSym, p.x, p.y - 11);
+        }
+
+        traceThemedNode(ctx, sayrShape, p.x, p.y, isStepActive ? 4.5 : (p.st.micro ? 3.5 : 2.6));
+        ctx.fillStyle = hexWithAlpha(col, isStepActive ? 0.98 : 0.76);
+        ctx.fill();
+        ctx.strokeStyle = palette.bg;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
     }
     ctx.restore();
   }
@@ -898,44 +929,61 @@ export function createMelographCanvasController(canvasEl, options = {}) {
     if (!referenceGhostTake || !referenceGhostTake.samples?.length) return;
     const ref = referenceGhostTake.samples;
     const span = Math.max(1, referenceGhostTake.endTs - referenceGhostTake.startTs);
+    const isLight = palette.scheme === "light";
     ctx.save();
     ctx.beginPath();
     ctx.rect(pads.left, pads.top - 8, plotW, plotH + 16);
     ctx.clip();
-    ctx.strokeStyle = hexWithAlpha(palette.compare, 0.56);
-    ctx.lineWidth = 2.0;
-    ctx.setLineDash([5, 5]);
     ctx.lineCap = "round";
-    for (let i = 1; i < ref.length; i++) {
-      const prev = ref[i - 1];
-      const curr = ref[i];
-      if (curr.ts - prev.ts > 260) continue;
-      if (Math.abs(curr.continuousCentsFromRoot - prev.continuousCentsFromRoot) > 450) continue;
-      const x1 = pads.left + ((prev.ts - referenceGhostTake.startTs) / span) * plotW;
-      const y1 = centsToY(prev.continuousCentsFromRoot, pads);
-      const x2 = pads.left + ((curr.ts - referenceGhostTake.startTs) / span) * plotW;
-      const y2 = centsToY(curr.continuousCentsFromRoot, pads);
+    ctx.lineJoin = "round";
+
+    const traceGhostSegments = () => {
       ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-    }
+      let drawing = false;
+      for (let i = 0; i < ref.length; i++) {
+        const curr = ref[i];
+        const prev = i > 0 ? ref[i - 1] : null;
+        const x = pads.left + ((curr.ts - referenceGhostTake.startTs) / span) * plotW;
+        const y = centsToY(curr.continuousCentsFromRoot, pads);
+        const broken = !prev || (curr.ts - prev.ts > 280) || Math.abs(curr.continuousCentsFromRoot - prev.continuousCentsFromRoot) > 450;
+        if (broken) {
+          ctx.moveTo(x, y);
+          drawing = true;
+        } else if (drawing) {
+          ctx.lineTo(x, y);
+        }
+      }
+    };
+
+    // Pass 1: Véu prateado-ciano translúcido (Ghost Trace etéreo)
+    traceGhostSegments();
+    ctx.strokeStyle = hexWithAlpha(palette.compare, isLight ? 0.2 : 0.24);
+    ctx.lineWidth = 7.5;
+    ctx.stroke();
+
+    // Pass 2: Filamento caligráfico fantasma A/B
+    traceGhostSegments();
+    ctx.strokeStyle = hexWithAlpha(palette.compare, isLight ? 0.68 : 0.72);
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
     ctx.setLineDash([]);
-    const tag = "REF · ANTES vs. DEPOIS";
-    ctx.font = "700 9.5px ui-monospace, SFMono-Regular, monospace";
-    const tw = ctx.measureText(tag).width + 16;
+
+    const tag = "FANTASMA A/B · REF";
+    ctx.font = "700 9px ui-monospace, SFMono-Regular, monospace";
+    const tw = ctx.measureText(tag).width + 18;
     const bx = pads.left + 12;
     const by = pads.top + 8;
     traceRoundedRect(ctx, bx, by, tw, 20, 10);
-    ctx.fillStyle = "rgba(14, 12, 10, 0.78)";
+    ctx.fillStyle = isLight ? "rgba(255, 252, 246, 0.82)" : "rgba(12, 11, 14, 0.72)";
     ctx.fill();
-    ctx.strokeStyle = hexWithAlpha(palette.compare, 0.65);
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = hexWithAlpha(palette.compare, 0.58);
+    ctx.lineWidth = 0.9;
     ctx.stroke();
     ctx.fillStyle = palette.compare;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(tag, bx + 8, by + 10);
+    ctx.fillText(tag, bx + 9, by + 10);
     ctx.restore();
   }
 
@@ -1020,7 +1068,7 @@ export function createMelographCanvasController(canvasEl, options = {}) {
 
   function drawVibratoBadge(pads, plotW) {
     if (!vibratoTelemetry?.active) return;
-    const text = "HAZZA  " + vibratoTelemetry.rateHz.toFixed(1) + " Hz · ±" + vibratoTelemetry.depthCents.toFixed(0) + "¢";
+    const text = "VIBRATO  " + vibratoTelemetry.rateHz.toFixed(1) + " Hz · ±" + vibratoTelemetry.depthCents.toFixed(0) + "¢";
     ctx.save();
     ctx.font = "700 10.5px ui-monospace, SFMono-Regular, monospace";
     const tw = ctx.measureText(text).width + 22;

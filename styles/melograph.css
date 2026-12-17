@@ -2394,45 +2394,97 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
 /* Metas rápidas de sessão (Onda 2B · CSP-safe) */
 .sayr-goal-row { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-/* === SAYR_MELOGRAPH_OBSERVATORY_V6: Precision Acoustic Observatory Console === */
-/* Neutraliza camadas herdadas de box-in-box (sayrInstrumentarium.css & V4/V5) */
+/* === SAYR_MELOGRAPH_CELESTIAL_V7: Astrolábio Celestial & Caligrafia de Luz === */
+@keyframes sayr-astro-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sayr-astro-counter {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes sayr-celestial-breathe {
+  0%, 100% { opacity: 0.72; transform: scale(0.985); }
+  50% { opacity: 1; transform: scale(1.015); }
+}
+
+@keyframes sayr-sync-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--status-ok) 50%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--status-ok) 0%, transparent); }
+}
+
+/* Palco infinito edge-to-edge: o canvas ocupa 100% da viewport como um santuario celestial */
 .sayr-app {
-  display: flex !important;
-  flex-direction: column !important;
+  display: block !important;
+  position: relative !important;
   height: 100dvh !important;
   min-height: 100dvh !important;
   width: 100vw !important;
-  padding: 10px 14px 12px !important;
-  gap: 8px !important;
-  position: relative !important;
+  padding: 0 !important;
+  margin: 0 !important;
   overflow: hidden !important;
-  background: var(--bg-primary) !important;
+  background: var(--bg-stage, var(--bg-primary)) !important;
 }
 
-/* Barra superior limpa de console unico (sem pilulas duplicadas nem linha ::after) */
-.sayr-topbar {
+.sayr-workspace,
+.sayr-stage-shell {
   position: relative !important;
-  inset: auto !important;
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-  z-index: 120 !important;
   width: 100% !important;
-  height: 46px !important;
-  min-height: 46px !important;
+  height: 100% !important;
+  padding: 0 !important;
   margin: 0 !important;
-  padding: 0 10px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+
+.sayr-stage-shell::before,
+.sayr-stage-shell::after {
+  display: none !important;
+  content: none !important;
+}
+
+.sayr-canvas-wrap {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--bg-stage, var(--bg-primary)) !important;
+  overflow: hidden !important;
+  z-index: 1 !important;
+}
+
+/* Barra superior flutuante em veu translucido leve (sem caixas pesadas) */
+.sayr-topbar {
+  position: fixed !important;
+  top: 12px !important;
+  left: 16px !important;
+  right: 16px !important;
+  z-index: 120 !important;
+  width: auto !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 8px !important;
-  pointer-events: auto !important;
-  background: color-mix(in srgb, var(--bg-panel, #191512) 94%, transparent) !important;
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.13)) !important;
-  border-radius: var(--radius-md, 14px) !important;
-  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.45) !important;
-  backdrop-filter: blur(18px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  gap: 10px !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .sayr-topbar::before,
@@ -2442,108 +2494,104 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
 }
 
 .sayr-topbar .sayr-glass-pod {
-  height: 36px !important;
-  padding: 0 2px !important;
+  pointer-events: auto !important;
+  height: 40px !important;
+  padding: 3px 8px !important;
   gap: 4px !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--bg-panel, #14110f) 56%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-gold, #e2b963) 22%, var(--border-subtle)) !important;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
 }
 
-.sayr-topbar .sayr-pod-identity {
-  padding-inline-start: 2px !important;
+:root[data-color-scheme="light"] .sayr-topbar .sayr-glass-pod {
+  background: color-mix(in srgb, var(--bg-elevated, #fffdf9) 68%, transparent) !important;
+  box-shadow: 0 10px 26px -12px rgba(24, 18, 12, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
 }
 
 .sayr-topbar .sayr-glass-trigger {
-  height: 32px !important;
+  height: 30px !important;
   padding: 0 10px !important;
-  border-radius: var(--radius-sm, 9px) !important;
-  background: color-mix(in srgb, var(--bg-control, #2a241e) 52%, transparent) !important;
-  border: 1px solid var(--border-subtle) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
 }
 
 .sayr-topbar .sayr-glass-trigger:hover,
 .sayr-topbar .sayr-glass-trigger.is-active {
-  background: color-mix(in srgb, var(--accent-gold) 14%, var(--bg-control)) !important;
-  border-color: color-mix(in srgb, var(--accent-gold) 52%, transparent) !important;
+  background: color-mix(in srgb, var(--accent-gold) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--accent-gold) 44%, transparent) !important;
   color: var(--accent-gold) !important;
 }
 
-/* Area de trabalho e palco sem moldura dupla nem barra decorativa ::before */
-.sayr-workspace {
-  position: relative !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  width: 100% !important;
-  height: auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-  padding: 0 !important;
-  overflow: visible !important;
+/* Badge ao vivo de Sessao Conectada entre Estudios */
+.sayr-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--status-ok);
+  background: color-mix(in srgb, var(--status-ok) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-ok) 36%, transparent);
+  white-space: nowrap;
 }
 
-.sayr-stage-shell {
-  position: relative !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  width: 100% !important;
-  height: auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  overflow: visible !important;
-}
-
-.sayr-stage-shell::before,
-.sayr-stage-shell::after {
+.sayr-sync-pill[hidden] {
   display: none !important;
-  content: none !important;
 }
 
-/* 1. Barra Optica de Afinacao (Estrobo) — sempre acima do canvas, altura estavel */
+.sayr-sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-ok);
+  animation: sayr-sync-pulse 2.2s ease-in-out infinite;
+}
+
+/* Horizonte Optico de Entonacao (Estrobo) — filete celestial flutuante */
 .sayr-strobe-hud {
-  order: 1 !important;
-  position: static !important;
-  inset: auto !important;
-  transform: none !important;
-  width: 100% !important;
-  max-width: none !important;
-  min-height: 46px !important;
+  position: fixed !important;
+  top: 62px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(720px, calc(100vw - 260px)) !important;
+  min-height: 40px !important;
   height: auto !important;
   margin: 0 !important;
-  padding: 6px 14px !important;
+  padding: 5px 16px !important;
   display: grid !important;
-  grid-template-columns: minmax(150px, 210px) 1fr minmax(195px, 270px) !important;
+  grid-template-columns: minmax(136px, 185px) 1fr minmax(170px, 235px) !important;
   align-items: center !important;
   gap: 14px !important;
-  border-radius: var(--radius-md, 14px) !important;
-  background: color-mix(in srgb, var(--bg-panel, #191512) 90%, transparent) !important;
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.13)) !important;
-  box-shadow: none !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  opacity: 1 !important;
-  z-index: 20 !important;
-  pointer-events: auto !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--bg-panel, #14110f) 46%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-gold, #e2b963) 20%, var(--border-subtle)) !important;
+  box-shadow: 0 12px 34px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(20px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(155%) !important;
+  z-index: 28 !important;
+  pointer-events: none !important;
+  transition: opacity 220ms ease, border-color 220ms ease !important;
 }
 
-/* Sobrescreve V4 para impedir salto de layout quando ocioso */
+:root[data-color-scheme="light"] .sayr-strobe-hud {
+  background: color-mix(in srgb, var(--bg-elevated, #fffdf9) 62%, transparent) !important;
+}
+
 .sayr-strobe-hud[data-state="idle"] {
-  min-height: 46px !important;
-  padding: 6px 14px !important;
-  gap: 14px !important;
-  opacity: 0.94 !important;
-  box-shadow: none !important;
+  min-height: 36px !important;
+  padding: 4px 14px !important;
+  gap: 12px !important;
+  opacity: 0.62 !important;
 }
 
 .sayr-strobe-hud[data-state="idle"] .sayr-hud-note-main,
@@ -2555,7 +2603,7 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
 
 .sayr-strobe-hud[data-state="idle"] .sayr-hud-note-main {
   display: inline-block !important;
-  opacity: 0.52;
+  opacity: 0.48;
 }
 
 .sayr-strobe-hud[data-state="idle"] .sayr-hud-meter-wrap {
@@ -2564,15 +2612,14 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
 }
 
 .sayr-strobe-hud[data-state="idle"] .sayr-hud-track {
-  height: 10px !important;
+  height: 7px !important;
 }
 
 .sayr-hud-track {
-  height: 10px !important;
+  height: 9px !important;
   border-radius: 999px !important;
-  background: color-mix(in srgb, var(--bg-primary) 72%, transparent) !important;
-  border: 1px solid var(--border-subtle) !important;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28) !important;
+  background: color-mix(in srgb, var(--bg-primary) 55%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 18%, var(--border-subtle)) !important;
 }
 
 .sayr-hud-needle {
@@ -2580,83 +2627,70 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
   left: calc(var(--needle-pct, 50%) - 1.5px) !important;
 }
 
-/* 2. Faixa de Missao Pedagogica — discreta logo abaixo da barra optica */
+/* Faixa de Missao Pedagogica — pilula eterea recolhivel */
 .sayr-mission-hud {
-  order: 2 !important;
-  position: static !important;
-  inset: auto !important;
-  top: auto !important;
-  transform: none !important;
-  width: 100% !important;
-  max-width: none !important;
+  position: fixed !important;
+  top: 108px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  max-width: min(760px, calc(100vw - 260px)) !important;
   margin: 0 !important;
-  padding: 5px 12px !important;
-  border-radius: var(--radius-sm, 10px) !important;
-  background: color-mix(in srgb, var(--bg-elevated, #211c17) 72%, transparent) !important;
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1)) !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  z-index: 18 !important;
-}
-
-.sayr-mission-hud.is-collapsed {
-  width: 100% !important;
-  max-width: none !important;
-  padding: 4px 12px !important;
-  opacity: 0.88 !important;
-}
-
-/* 3. Palco Optico Principal (Canvas do Melografo) */
-.sayr-canvas-wrap {
-  order: 3 !important;
-  position: relative !important;
-  flex: 1 1 auto !important;
-  min-height: 280px !important;
-  width: 100% !important;
-  height: auto !important;
-  border-radius: var(--radius-md, 14px) !important;
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14)) !important;
-  background: var(--bg-stage, var(--bg-primary)) !important;
-  overflow: hidden !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px -24px rgba(0, 0, 0, 0.6) !important;
-  z-index: 10 !important;
-}
-
-:root[data-color-scheme="light"] .sayr-canvas-wrap {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 14px 32px -22px rgba(24, 18, 12, 0.18) !important;
-}
-
-/* 4. Console de Transporte Inferior (Dock) */
-.sayr-dock {
-  order: 4 !important;
-  position: static !important;
-  inset: auto !important;
-  bottom: auto !important;
-  left: auto !important;
-  transform: none !important;
-  align-self: center !important;
-  width: min(960px, 100%) !important;
-  max-width: 100% !important;
-  height: auto !important;
-  min-height: 44px !important;
-  margin: 0 auto !important;
-  padding: 5px 10px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  border-radius: var(--radius-md, 14px) !important;
-  background: color-mix(in srgb, var(--bg-panel, #191512) 94%, transparent) !important;
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14)) !important;
-  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.5) !important;
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--bg-panel, #14110f) 46%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 18%, var(--border-subtle)) !important;
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.5) !important;
   backdrop-filter: blur(18px) !important;
   -webkit-backdrop-filter: blur(18px) !important;
-  opacity: 1 !important;
-  z-index: 30 !important;
+  z-index: 26 !important;
 }
 
-/* === Tela Inicial Convidativa (Observatorio Pronto para Captura) === */
+:root[data-color-scheme="light"] .sayr-mission-hud {
+  background: color-mix(in srgb, var(--bg-elevated, #fffdf9) 62%, transparent) !important;
+}
+
+body.melograph-compact-hud .sayr-mission-hud {
+  display: none !important;
+}
+
+/* Dock Inferior de Cristal Flutuante */
+.sayr-dock {
+  position: fixed !important;
+  bottom: 16px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  max-width: calc(100vw - 28px) !important;
+  min-height: 44px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 5px 9px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--bg-panel, #14110f) 56%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 24%, var(--border-subtle)) !important;
+  box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(26px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+  opacity: 0.94 !important;
+  z-index: 32 !important;
+}
+
+:root[data-color-scheme="light"] .sayr-dock {
+  background: color-mix(in srgb, var(--bg-elevated, #fffdf9) 70%, transparent) !important;
+  box-shadow: 0 14px 36px -14px rgba(24, 18, 12, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+.sayr-dock:hover,
+.sayr-dock:focus-within {
+  opacity: 1 !important;
+}
+
+/* === SANTUARIO CELESTIAL CENTRAL (ABERTO, SEM CAIXA PESADA) === */
 .sayr-idle-overlay {
   position: absolute;
   inset: 0;
@@ -2664,15 +2698,15 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 24px;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 64% 58% at 50% 48%,
-    color-mix(in srgb, var(--bg-primary) 72%, transparent) 0%,
-    color-mix(in srgb, var(--bg-primary) 26%, transparent) 68%,
+    circle 440px at 50% 48%,
+    color-mix(in srgb, var(--bg-primary) 54%, transparent) 0%,
+    color-mix(in srgb, var(--bg-primary) 16%, transparent) 58%,
     transparent 100%
   );
-  transition: opacity 220ms ease;
+  transition: opacity 260ms ease;
 }
 
 .sayr-idle-overlay[hidden] {
@@ -2681,149 +2715,208 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
 
 .sayr-idle-card {
   pointer-events: auto;
-  width: min(500px, 92%);
-  padding: 24px 26px 20px;
-  border-radius: var(--radius-lg, 18px);
-  background: color-mix(in srgb, var(--bg-panel, #191512) 92%, transparent);
-  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.2));
-  box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  width: min(540px, 92%);
+  padding: 20px 18px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 12px;
-  text-align: start;
 }
 
-:root[data-color-scheme="light"] .sayr-idle-card {
-  background: color-mix(in srgb, var(--bg-elevated, #ffffff) 94%, transparent);
-  box-shadow: 0 20px 44px -18px rgba(24, 18, 12, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+/* Astrolabio Sagrado SVG em rotacao lenta */
+.sayr-idle-astrolabe {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 0 24px color-mix(in srgb, var(--accent-gold) 36%, transparent));
+  animation: sayr-celestial-breathe 6.5s ease-in-out infinite;
+}
+
+.sayr-astro-svg {
+  width: 132px;
+  height: 132px;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sayr-astro-ring-outer {
+  stroke: color-mix(in srgb, var(--accent-gold) 66%, transparent);
+  stroke-width: 1.1;
+  transform-origin: 90px 90px;
+  animation: sayr-astro-spin 64s linear infinite;
+}
+
+.sayr-astro-dashed {
+  stroke-dasharray: 3 6;
+  stroke: color-mix(in srgb, var(--accent-micro) 62%, transparent);
+}
+
+.sayr-astro-star {
+  stroke: color-mix(in srgb, var(--accent-gold) 78%, transparent);
+  stroke-width: 1.15;
+  transform-origin: 90px 90px;
+  animation: sayr-astro-counter 46s linear infinite;
+}
+
+.sayr-astro-core polygon {
+  stroke: var(--accent-gold);
+  stroke-width: 1.25;
+  fill: color-mix(in srgb, var(--accent-gold) 14%, transparent);
+}
+
+.sayr-astro-pearl {
+  fill: var(--accent-gold);
+  stroke: none;
 }
 
 .sayr-idle-kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-panel, #14110f) 56%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 32%, transparent);
+  backdrop-filter: blur(14px);
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-gold);
 }
 
 .sayr-idle-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--status-ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-ok) 22%, transparent);
+  background: var(--accent-gold);
+  box-shadow: 0 0 10px var(--accent-gold);
   flex-shrink: 0;
 }
 
 .sayr-idle-heading {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.22;
+  margin: 2px 0 0;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: clamp(22px, 3vw, 31px);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.18;
   color: var(--text-primary);
+  text-shadow: 0 4px 28px color-mix(in srgb, var(--bg-primary) 90%, transparent);
 }
 
 .sayr-idle-desc {
   margin: 0;
-  font-size: 12.8px;
-  line-height: 1.55;
+  max-width: 440px;
+  font-size: 13.4px;
+  line-height: 1.62;
   color: var(--text-muted);
+  text-shadow: 0 2px 16px color-mix(in srgb, var(--bg-primary) 90%, transparent);
 }
 
 .sayr-idle-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding-top: 4px;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 6px;
 }
 
 .sayr-idle-cta {
-  height: 36px !important;
-  padding: 0 15px !important;
-  font-size: 12.5px !important;
-  border-radius: var(--radius-sm, 10px) !important;
+  height: 40px !important;
+  padding: 0 18px !important;
+  font-size: 12.8px !important;
+  border-radius: 999px !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  transition: transform 150ms ease, box-shadow 180ms ease, border-color 160ms ease !important;
 }
 
-.sayr-idle-cta-primary {
-  background: var(--accent-gold) !important;
+.sayr-idle-cta:hover {
+  transform: translateY(-1px);
+}
+
+#btn-idle-mic.sayr-idle-cta {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-gold) 92%, #fff3d6) 0%, var(--accent-gold) 100%) !important;
   border-color: var(--accent-gold) !important;
   color: var(--bg-primary) !important;
-  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--accent-gold) 70%, transparent) !important;
+  box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--accent-gold) 68%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
 }
 
-.sayr-idle-cta-primary:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
+#btn-idle-demo.sayr-idle-cta {
+  background: color-mix(in srgb, var(--bg-panel, #14110f) 66%, transparent) !important;
+  border-color: color-mix(in srgb, var(--accent-micro) 46%, transparent) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.5) !important;
+}
+
+#btn-idle-scale.sayr-idle-cta {
+  background: color-mix(in srgb, var(--bg-panel, #14110f) 44%, transparent) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-muted) !important;
 }
 
 .sayr-idle-hints {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.sayr-idle-hints span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.sayr-idle-hints kbd {
+  justify-content: center;
+  gap: 8px 18px;
+  padding-top: 8px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--bg-control) 85%, transparent);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  opacity: 0.78;
 }
 
 /* Popovers opacos e estritamente acima do palco e do drawer */
 .sayr-popover {
   position: absolute !important;
   z-index: 175 !important;
-  background: color-mix(in srgb, var(--bg-panel, #181410) 97%, var(--bg-elevated, #231d17)) !important;
-  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.22)) !important;
-  box-shadow: 0 24px 56px -14px rgba(0, 0, 0, 0.72) !important;
-  backdrop-filter: blur(22px) !important;
-  -webkit-backdrop-filter: blur(22px) !important;
+  background: color-mix(in srgb, var(--bg-panel, #161311) 96%, var(--bg-elevated, #221c17)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 28%, var(--border-strong)) !important;
+  box-shadow: 0 24px 58px -14px rgba(0, 0, 0, 0.76) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
 }
 
 .sayr-popover[hidden] {
   display: none !important;
 }
 
-/* Drawer teorico flutuante, limpo e fechavel */
+/* Drawer teorico flutuante */
 .sayr-drawer {
   position: fixed !important;
   top: 66px !important;
-  bottom: 14px !important;
+  bottom: 72px !important;
   inset-inline-end: 14px !important;
-  width: min(410px, calc(100vw - 28px)) !important;
-  max-height: calc(100dvh - 80px) !important;
+  width: min(400px, calc(100vw - 28px)) !important;
+  max-height: calc(100dvh - 138px) !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
   z-index: 140 !important;
   border-radius: var(--radius-lg, 18px) !important;
-  background: color-mix(in srgb, var(--bg-panel, #181410) 96%, var(--bg-elevated, #221c16)) !important;
-  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.2)) !important;
-  box-shadow: 0 26px 64px -16px rgba(0, 0, 0, 0.76) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
+  background: color-mix(in srgb, var(--bg-panel, #161311) 92%, var(--bg-elevated, #221c17)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 24%, var(--border-strong)) !important;
+  box-shadow: 0 26px 64px -16px rgba(0, 0, 0, 0.78) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
 }
 
 .sayr-workspace.is-drawer-closed .sayr-drawer {
@@ -2831,53 +2924,128 @@ body[data-colorblind="1"] .sayr-pill-btn.is-active, body[data-colorblind="1"] .s
 }
 
 /* Modo Zen */
-.sayr-app.is-zen {
-  padding: 8px !important;
-}
 .sayr-app.is-zen .sayr-topbar,
 .sayr-app.is-zen .sayr-mission-hud,
 .sayr-app.is-zen .sayr-drawer {
   display: none !important;
 }
+.sayr-app.is-zen .sayr-strobe-hud {
+  top: 14px !important;
+}
 
-/* Responsivo Mobile / Tablet */
+@media (prefers-reduced-motion: reduce) {
+  .sayr-idle-astrolabe,
+  .sayr-astro-ring-outer,
+  .sayr-astro-star,
+  .sayr-sync-dot {
+    animation: none !important;
+  }
+}
+
+/* Responsivo Mobile / Tablet (zero overflow horizontal) */
 @media (max-width: 960px) {
   .sayr-app {
+    display: flex !important;
+    flex-direction: column !important;
     height: auto !important;
     min-height: 100dvh !important;
-    overflow: visible !important;
-    padding: 8px 10px 12px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 8px 10px 14px !important;
+    gap: 8px !important;
   }
 
   .sayr-topbar {
+    position: sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    right: auto !important;
     height: auto !important;
     flex-wrap: wrap !important;
-    padding: 6px 8px !important;
+    pointer-events: auto !important;
+    gap: 6px !important;
+  }
+
+  .sayr-topbar .sayr-glass-pod {
+    height: auto !important;
+    min-height: 38px !important;
+    border-radius: 16px !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+
+  .sayr-workspace,
+  .sayr-stage-shell {
+    height: auto !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
   }
 
   .sayr-strobe-hud {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    order: 1 !important;
     grid-template-columns: 1fr !important;
-    gap: 6px !important;
-    padding: 8px 10px !important;
+    border-radius: 16px !important;
+    padding: 8px 12px !important;
+    pointer-events: auto !important;
+  }
+
+  .sayr-mission-hud {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    order: 2 !important;
+    border-radius: 14px !important;
   }
 
   .sayr-canvas-wrap {
-    height: 54dvh !important;
-    min-height: 300px !important;
+    position: relative !important;
+    inset: auto !important;
+    order: 3 !important;
+    width: 100% !important;
+    height: 58dvh !important;
+    min-height: 340px !important;
+    border-radius: 18px !important;
+    border: 1px solid color-mix(in srgb, var(--accent-gold) 22%, var(--border-subtle)) !important;
   }
 
   .sayr-dock {
+    position: static !important;
+    transform: none !important;
+    order: 4 !important;
+    width: 100% !important;
+    max-width: 100% !important;
     flex-wrap: wrap !important;
-    justify-content: center !important;
-    padding: 6px 8px !important;
+    border-radius: 16px !important;
+    padding: 7px 8px !important;
   }
 
-  .sayr-idle-card {
-    padding: 18px 16px 14px;
+  .sayr-idle-astrolabe,
+  .sayr-astro-svg {
+    width: 96px;
+    height: 96px;
   }
 
   .sayr-idle-heading {
-    font-size: 16px;
+    font-size: 20px;
+  }
+
+  .sayr-drawer {
+    position: static !important;
+    width: 100% !important;
+    max-height: none !important;
   }
 }
-/* === /SAYR_MELOGRAPH_OBSERVATORY_V6 === */
+/* Indicador pedagógico acessível para termos tradicionais intraduzíveis */
+.sayr-term {
+  text-decoration: underline dotted color-mix(in srgb, var(--accent-gold) 72%, currentColor);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+/* === /SAYR_MELOGRAPH_CELESTIAL_V7 === */

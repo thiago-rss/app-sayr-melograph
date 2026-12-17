@@ -304,11 +304,12 @@ function drawCrownFinial(ctx, motifId, shape, x, y, color, alpha) {
 }
 
 /**
- * Renderiza o Palco Óptico de Precisão do Sayr Melograph (v6.0):
- * - Campo cromático limpo de galeria sem asas decorativas ou molduras amadoras.
- * - Trilho Esquerdo (Escala / Graus) e Trilho Direito (Vernier / Cents) rebaixados com nitidez arquitetônica.
- * - Matriz de micro-pontos de calibração ultra-discreta no interior do gráfico.
- * - Na lente Astrolábio 360°, mantém apenas o campo cromático limpo.
+ * Renderiza o Santuário Celestial & Astrolábio Óptico do Sayr Melograph (v7.0):
+ * - Atmosfera etérea e mística com nebulosa harmônica sutil calibrada ao tema ativo.
+ * - Astrolábio Celestial monumental em rotação meditativa lenta (anéis orbitais, 24-TET eclíptico,
+ *   estrela geométrica sagrada de 8 pontas e arcos meridianos em filigrana ultrafina).
+ * - Poeira estelar harmônica em paralaxe suave que responde à energia acústica viva.
+ * - Véus translúcidos sutis nos trilhos laterais (sem caixas pesadas).
  *
  * @param {CanvasRenderingContext2D} ctx
  * @param {{
@@ -323,89 +324,242 @@ function drawCrownFinial(ctx, motifId, shape, x, y, color, alpha) {
  * }} opts
  */
 export function drawThemeArtisticStage(ctx, opts) {
-  const { width, height, pads, plotW, plotH, theme, smoothEnergy } = opts;
+  const { width, height, pads, plotW, plotH, theme, nowTs, smoothEnergy } = opts;
   if (!theme) return;
   const isLight = theme.scheme === "light";
-
-  // 1. Campo cromático puro de galeria
-  ctx.fillStyle = theme.bgPrimary;
-  ctx.fillRect(0, 0, width, height);
-
-  // Em modo Astrolábio 360°, não desenha os trilhos lineares laterais
-  const isPolarActive = typeof document !== "undefined" &&
-    Boolean(document.getElementById("lens-btn-polar")?.classList.contains("is-active"));
-  if (isPolarActive || plotW < 140 || plotH < 100) return;
-
-  const leftAnchor = pads.left;
-  const rightAnchor = pads.left + plotW;
   const accentHex = theme.accentGold || "#dfb86c";
-  const inkHex = theme.textPrimary || (isLight ? "#1b1713" : "#f4ece0");
+  const microHex = theme.accentMicro || "#b68ce8";
   const surfaceHex = theme.bgPanel || theme.bgElevated || theme.bgPrimary;
-  const energyBoost = Math.min(0.06, (smoothEnergy || 0) * 0.04);
+  const energy = Math.max(0, Math.min(1, smoothEnergy || 0));
+  const tSec = (nowTs || 0) * 0.001;
 
   ctx.save();
 
-  // 2. Trilhos laterais arquitetônicos (Escala à esquerda · Vernier à direita)
-  ctx.fillStyle = rgba(surfaceHex, isLight ? 0.62 : 0.44);
-  ctx.fillRect(0, 0, leftAnchor, height);
-  ctx.fillRect(rightAnchor, 0, Math.max(0, width - rightAnchor), height);
-
-  // 3. Profundidade sutil no topo do visor acústico (iluminação de instrumento de estúdio)
-  const stageGlow = ctx.createRadialGradient(
-    leftAnchor + plotW * 0.5,
-    pads.top,
-    10,
-    leftAnchor + plotW * 0.5,
-    pads.top + plotH * 0.45,
-    Math.max(plotW * 0.65, 220)
+  // 1. Profundidade atmosférica do santuário (gradiente cósmico ou pergaminho iluminado)
+  const bgGrad = ctx.createRadialGradient(
+    width * 0.54,
+    height * 0.46,
+    20,
+    width * 0.52,
+    height * 0.5,
+    Math.max(width, height) * 0.85
   );
-  stageGlow.addColorStop(0, rgba(accentHex, (isLight ? 0.045 : 0.04) + energyBoost));
-  stageGlow.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = stageGlow;
-  ctx.fillRect(leftAnchor, 0, plotW, height);
+  bgGrad.addColorStop(0, rgba(accentHex, (isLight ? 0.08 : 0.075) + energy * 0.05));
+  bgGrad.addColorStop(0.42, rgba(microHex, (isLight ? 0.045 : 0.055) + energy * 0.03));
+  bgGrad.addColorStop(1, theme.bgPrimary);
 
-  // 4. Matriz micro-pontilhada de calibração óptica (estilo osciloscópio suíço)
-  const stepX = Math.max(36, Math.round(plotW / 18));
-  const stepY = Math.max(28, Math.round(plotH / 10));
-  ctx.fillStyle = rgba(inkHex, isLight ? 0.055 : 0.045);
-  for (let gx = leftAnchor + stepX; gx < rightAnchor - 10; gx += stepX) {
-    for (let gy = pads.top + stepY * 0.5; gy < pads.top + plotH - 6; gy += stepY) {
-      ctx.fillRect(Math.round(gx), Math.round(gy), 1, 1);
-    }
+  ctx.fillStyle = theme.bgPrimary;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  // Vinheta periférica suave para foco contemplativo
+  const vig = ctx.createRadialGradient(
+    width * 0.5,
+    height * 0.5,
+    Math.min(width, height) * 0.25,
+    width * 0.5,
+    height * 0.5,
+    Math.max(width, height) * 0.78
+  );
+  vig.addColorStop(0, "rgba(0,0,0,0)");
+  vig.addColorStop(1, isLight ? "rgba(72,48,24,0.10)" : "rgba(0,0,0,0.44)");
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, width, height);
+
+  // Em modo Astrolábio 360°, preserva o campo celestial livre para o astrolábio interativo
+  const isPolarActive = typeof document !== "undefined" &&
+    Boolean(document.getElementById("lens-btn-polar")?.classList.contains("is-active"));
+  if (isPolarActive || plotW < 140 || plotH < 100) {
+    ctx.restore();
+    return;
   }
 
-  // 5. Filetes divisórios de 1px entre os trilhos e a área de plotagem
-  ctx.strokeStyle = rgba(inkHex, isLight ? 0.14 : 0.11);
+  const leftAnchor = pads.left;
+  const rightAnchor = pads.left + plotW;
+  const cx = leftAnchor + plotW * 0.52;
+  const cy = pads.top + plotH * 0.50;
+  const astroR = Math.min(plotW, plotH) * 0.44;
+  const breath = 0.5 + 0.5 * Math.sin(tSec * 0.95);
+
+  // 2. Campo Acústico Vivo & Pulsante (ondas estacionárias, ressonância radial e geometria 24-TET)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(leftAnchor, 0, plotW, height);
+  ctx.clip();
+
+  // 2a. Núcleo luminoso pulsante suave no centro do palco
+  const corePulseR = astroR * (0.58 + 0.08 * breath + energy * 0.22);
+  const coreGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, corePulseR);
+  coreGlow.addColorStop(0, rgba(accentHex, (isLight ? 0.10 : 0.11) + breath * 0.04 + energy * 0.08));
+  coreGlow.addColorStop(0.55, rgba(microHex, (isLight ? 0.04 : 0.05) + breath * 0.025 + energy * 0.05));
+  coreGlow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = coreGlow;
+  ctx.beginPath();
+  ctx.arc(cx, cy, corePulseR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2b. 3 ondas de ressonância concêntricas em expansão contínua (stand-by vivo)
+  for (let w = 0; w < 3; w++) {
+    const phase = (tSec * 0.19 + w / 3) % 1;
+    const rad = astroR * (0.18 + phase * 1.18);
+    const env = Math.sin(phase * Math.PI);
+    const waveAlpha = env * ((isLight ? 0.15 : 0.14) + energy * 0.12);
+    ctx.strokeStyle = rgba(w % 2 === 0 ? accentHex : microHex, waveAlpha);
+    ctx.lineWidth = 1.25 - phase * 0.65;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 2c. 3 fitas harmônicas estacionárias (razões 1:1, 3:2, 2:1) deslizando suavemente na horizontal
+  const harmonics = [
+    { ratio: 1.0, amp: plotH * (0.048 + energy * 0.032), speed: 0.55, col: accentHex, alpha: isLight ? 0.14 : 0.13, lw: 1.25 },
+    { ratio: 1.5, amp: plotH * (0.034 + energy * 0.024), speed: -0.78, col: microHex, alpha: isLight ? 0.12 : 0.12, lw: 1.05 },
+    { ratio: 2.0, amp: plotH * (0.022 + energy * 0.018), speed: 1.05, col: accentHex, alpha: isLight ? 0.09 : 0.085, lw: 0.85 }
+  ];
+  const waveSamples = 64;
+  for (const h of harmonics) {
+    const hGrad = ctx.createLinearGradient(leftAnchor, 0, rightAnchor, 0);
+    hGrad.addColorStop(0, "rgba(0,0,0,0)");
+    hGrad.addColorStop(0.18, rgba(h.col, h.alpha));
+    hGrad.addColorStop(0.5, rgba(h.col, h.alpha * 1.45));
+    hGrad.addColorStop(0.82, rgba(h.col, h.alpha));
+    hGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.strokeStyle = hGrad;
+    ctx.lineWidth = h.lw;
+    ctx.beginPath();
+    for (let s = 0; s <= waveSamples; s++) {
+      const u = s / waveSamples;
+      const x = leftAnchor + u * plotW;
+      const windowEnv = Math.sin(u * Math.PI);
+      const y = cy + Math.sin(u * Math.PI * 2 * h.ratio + tSec * h.speed) * h.amp * windowEnv * (0.82 + 0.18 * breath);
+      if (s === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // 2d. Anéis orbitais concêntricos + anel eclíptico 24-TET em rotação fluida
+  const ringAlpha = (isLight ? 0.12 : 0.10) + breath * 0.03 + energy * 0.06;
+  ctx.strokeStyle = rgba(accentHex, ringAlpha);
+  ctx.lineWidth = 0.85;
+  for (const frac of [1.0, 0.86, 0.62, 0.34]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, astroR * frac, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(tSec * 0.032);
+
+  ctx.strokeStyle = rgba(microHex, (isLight ? 0.14 : 0.13) + energy * 0.05);
+  ctx.lineWidth = 0.8;
+  ctx.setLineDash([2, 7]);
+  ctx.beginPath();
+  ctx.arc(0, 0, astroR * 0.93, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 24 marcações microtonais (24-TET ao redor do círculo)
+  ctx.strokeStyle = rgba(accentHex, (isLight ? 0.18 : 0.16) + energy * 0.08);
+  ctx.lineWidth = 0.9;
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const isMajor = i % 6 === 0;
+    const isQuarter = i % 2 === 1;
+    const r0 = astroR * (isMajor ? 0.84 : (isQuarter ? 0.90 : 0.87));
+    const r1 = astroR * 1.0;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+    ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+    ctx.stroke();
+  }
+
+  // Octagrama geométrico de 8 pontas em filigrana leve
+  ctx.strokeStyle = rgba(accentHex, (isLight ? 0.085 : 0.075) + breath * 0.025 + energy * 0.05);
+  ctx.lineWidth = 0.8;
+  const sq = astroR * 0.62;
+  ctx.strokeRect(-sq * 0.707, -sq * 0.707, sq * 1.414, sq * 1.414);
+  ctx.rotate(Math.PI / 4);
+  ctx.strokeRect(-sq * 0.707, -sq * 0.707, sq * 1.414, sq * 1.414);
+
+  // 8 nós orbitais pulsantes sobre o anel principal
+  for (let n = 0; n < 8; n++) {
+    const ang = (n / 8) * Math.PI * 2 + tSec * 0.08;
+    const nx = Math.cos(ang) * astroR * 0.86;
+    const ny = Math.sin(ang) * astroR * 0.86;
+    const nPulse = 0.45 + 0.55 * Math.sin(tSec * 1.9 + n * 1.1);
+    const nCol = n % 2 === 0 ? accentHex : microHex;
+    ctx.fillStyle = rgba(nCol, (0.14 + energy * 0.16) * nPulse);
+    ctx.beginPath();
+    ctx.arc(nx, ny, 3.8 + nPulse * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = rgba(nCol, (0.48 + energy * 0.25) * nPulse);
+    ctx.beginPath();
+    ctx.arc(nx, ny, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  // 3. Partículas harmônicas em deriva fluida
+  for (let i = 0; i < 24; i++) {
+    const seed = (i + 1) * 1.6180339;
+    const px = leftAnchor + (((Math.sin(seed * 7.3 + tSec * 0.09) + 1) * 0.5) * plotW);
+    const py = pads.top + (((Math.cos(seed * 5.1 + tSec * 0.07) + 1) * 0.5) * plotH);
+    const twinkle = 0.32 + 0.68 * Math.sin(tSec * (1.2 + (i % 5) * 0.3) + seed * 3);
+    const rad = i % 4 === 0 ? 1.55 : 0.95;
+    ctx.fillStyle = rgba(i % 3 === 0 ? microHex : accentHex, (0.12 + energy * 0.16) * twinkle);
+    ctx.beginPath();
+    ctx.arc(px, py, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  // 4. Véus translúcidos sutis nos trilhos laterais (sem caixas sólidas duras)
+  const leftVeil = ctx.createLinearGradient(0, 0, leftAnchor + 14, 0);
+  leftVeil.addColorStop(0, rgba(surfaceHex, isLight ? 0.66 : 0.56));
+  leftVeil.addColorStop(0.84, rgba(surfaceHex, isLight ? 0.34 : 0.28));
+  leftVeil.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = leftVeil;
+  ctx.fillRect(0, 0, leftAnchor + 14, height);
+
+  const rightVeil = ctx.createLinearGradient(rightAnchor - 12, 0, width, 0);
+  rightVeil.addColorStop(0, "rgba(0,0,0,0)");
+  rightVeil.addColorStop(0.2, rgba(surfaceHex, isLight ? 0.26 : 0.24));
+  rightVeil.addColorStop(1, rgba(surfaceHex, isLight ? 0.56 : 0.50));
+  ctx.fillStyle = rightVeil;
+  ctx.fillRect(rightAnchor - 12, 0, Math.max(0, width - rightAnchor + 12), height);
+
+  // 5. Filamentos dourados verticais de delimitação etérea (desvanecem nas pontas)
+  const hairGrad = ctx.createLinearGradient(0, pads.top, 0, pads.top + plotH);
+  hairGrad.addColorStop(0, "rgba(0,0,0,0)");
+  hairGrad.addColorStop(0.15, rgba(accentHex, isLight ? 0.26 : 0.22));
+  hairGrad.addColorStop(0.85, rgba(accentHex, isLight ? 0.26 : 0.22));
+  hairGrad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.strokeStyle = hairGrad;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(leftAnchor + 0.5, 0);
-  ctx.lineTo(leftAnchor + 0.5, height);
-  ctx.moveTo(rightAnchor + 0.5, 0);
-  ctx.lineTo(rightAnchor + 0.5, height);
+  ctx.moveTo(leftAnchor + 0.5, pads.top);
+  ctx.lineTo(leftAnchor + 0.5, pads.top + plotH);
+  ctx.moveTo(rightAnchor + 0.5, pads.top);
+  ctx.lineTo(rightAnchor + 0.5, pads.top + plotH);
   ctx.stroke();
 
-  // 6. Marcas finas de registro óptico nos 4 cantos do visor
-  const markLen = 8;
-  ctx.strokeStyle = rgba(accentHex, isLight ? 0.42 : 0.34);
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  // Topo esquerdo
-  ctx.moveTo(leftAnchor + 0.5, pads.top + markLen);
-  ctx.lineTo(leftAnchor + 0.5, pads.top + 0.5);
-  ctx.lineTo(leftAnchor + markLen, pads.top + 0.5);
-  // Topo direito
-  ctx.moveTo(rightAnchor - markLen, pads.top + 0.5);
-  ctx.lineTo(rightAnchor + 0.5, pads.top + 0.5);
-  ctx.lineTo(rightAnchor + 0.5, pads.top + markLen);
-  // Base esquerda
-  ctx.moveTo(leftAnchor + 0.5, pads.top + plotH - markLen);
-  ctx.lineTo(leftAnchor + 0.5, pads.top + plotH + 0.5);
-  ctx.lineTo(leftAnchor + markLen, pads.top + plotH + 0.5);
-  // Base direita
-  ctx.moveTo(rightAnchor - markLen, pads.top + plotH + 0.5);
-  ctx.lineTo(rightAnchor + 0.5, pads.top + plotH + 0.5);
-  ctx.lineTo(rightAnchor + 0.5, pads.top + plotH - markLen);
-  ctx.stroke();
+  // Pequenos losangos cardeais nas extremidades do filamento esquerdo
+  ctx.fillStyle = rgba(accentHex, isLight ? 0.45 : 0.38);
+  for (const vy of [pads.top + 8, pads.top + plotH - 8]) {
+    ctx.beginPath();
+    ctx.moveTo(leftAnchor + 0.5, vy - 3);
+    ctx.lineTo(leftAnchor + 3.5, vy);
+    ctx.lineTo(leftAnchor + 0.5, vy + 3);
+    ctx.lineTo(leftAnchor - 2.5, vy);
+    ctx.closePath();
+    ctx.fill();
+  }
 
   ctx.restore();
 }

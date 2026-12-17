@@ -850,7 +850,7 @@ function updateCapsuleSummaries() {
   const compTxt = state.compareTemperamentId ? (" vs " + shortSys(state.compareTemperamentId)) : "";
   els.tuningPillSummary.textContent = shortSys(state.temperamentId) + compTxt;
   const viewTxt = activeStageLens === "POLAR"
-    ? "Astrolábio 360°"
+    ? "Polar 360°"
     : (els.selectViewMode.value === "MICRO_ZOOM" ? "Micro ±105¢" : (els.selectViewMode.value === "TWO_OCTAVES" ? "2 Oitavas" : "1 Oitava"));
   els.stagePillSummary.textContent = viewTxt + " · ±" + state.toleranceCents + "¢";
 }
@@ -941,6 +941,9 @@ function renderPracticeHistory() {
 
 let curriculumProgress = loadCurriculumProgress();
 
+/** @type {any[]} */
+let __demoGhostSamples = [];
+
 const phraseSim = createPhraseSimulator({
   playTone: (hz, durMs) => {
     suspendPitchDetection(durMs + 220);
@@ -955,6 +958,7 @@ const phraseSim = createPhraseSimulator({
     }
   },
   onFrame: (sample) => {
+    if (sample) __demoGhostSamples.push({ ts: sample.ts, continuousCentsFromRoot: sample.continuousCentsFromRoot });
     canvasCtrl.pushSample(sample);
     canvasCtrl.setAmbientEnergy?.(0.52);
     strobeHud.update(sample, { showKomas: state.temperamentId === "ottoman_53tet" || state.compareTemperamentId === "ottoman_53tet", strobeLockCents: 4 });
@@ -966,11 +970,23 @@ const phraseSim = createPhraseSimulator({
     els.btnDossierDemo.textContent = playing ? "Parar Demo" : "Ouvir & Ver";
     const statusEl = els.stageStatusReadout || document.getElementById("stage-status-readout");
     if (playing) {
+      __demoGhostSamples = [];
       if (statusEl) {
         statusEl.textContent = "MODELO AO VIVO · Ouvir & Ver (" + getLessonById(curriculumProgress.activeLessonId).title + ")";
         statusEl.hidden = false;
       }
     } else {
+      if (__demoGhostSamples.length >= 12) {
+        const firstTs = __demoGhostSamples[0].ts;
+        const lastTs = __demoGhostSamples[__demoGhostSamples.length - 1].ts;
+        if (lastTs > firstTs + 200) {
+          canvasCtrl.setReferenceTakeGhost?.({
+            samples: __demoGhostSamples.slice(),
+            startTs: firstTs,
+            endTs: lastTs
+          });
+        }
+      }
       canvasCtrl.setAmbientEnergy?.(0);
       canvasCtrl.setSayrStepProgress?.(-1);
       if (statusEl && statusEl.textContent.startsWith("MODELO AO VIVO")) {
@@ -1253,7 +1269,7 @@ function setStageLens(lensId, opts = {}) {
   }
   updateCapsuleSummaries();
   if (opts.announce) {
-    const names = { FLOW: "Lente Caligrafia Acústica", POLAR: "Lente Astrolábio Microtonal 360°", MICRO: "Lente Microscópio (±105¢ · Ataque & Hazza)" };
+    const names = { FLOW: "Visão Linear de Entonação", POLAR: "Visão Polar Microtonal 360°", MICRO: "Visão Microscópio (±105¢ · Ataque & Vibrato)" };
     showToast(names[lensId], 1700);
   }
 }
@@ -1787,7 +1803,7 @@ function renderExpressivePanel() {
   if (vib.active) {
     const clsMap = { SUBTLE: "Sutil", EXPRESSIVE: "Expressivo", WIDE: "Amplo", NONE: "—" };
     els.exprVibratoVal.textContent = vib.rateHz.toFixed(1) + " Hz · ±" + vib.depthCents.toFixed(0) + "¢";
-    els.exprVibratoMeta.textContent = "Hazza " + clsMap[vib.classification];
+    els.exprVibratoMeta.textContent = "Vibrato " + clsMap[vib.classification];
   } else {
     els.exprVibratoVal.textContent = "—";
     els.exprVibratoMeta.textContent = "Sem oscilação";
@@ -3449,9 +3465,41 @@ init();
     if (typeof renderAll === "function") renderAll();
   });
 
-  // Ponte BroadcastChannel live unificada (sayr-core v2.0.0)
+  // Ponte BroadcastChannel live unificada + Sessão Conectada (sayr-core v2.8.0)
+  const __syncPill = document.getElementById("melograph-sync-pill");
+  const __syncCount = document.getElementById("melograph-sync-count");
+  const SYNC_PILL_COPY = {
+    pt: (n) => (n === 1 ? "1 estúdio" : n + " estúdios"),
+    en: (n) => (n === 1 ? "1 studio" : n + " studios"),
+    es: (n) => (n === 1 ? "1 estudio" : n + " estudios"),
+    fr: (n) => (n === 1 ? "1 studio" : n + " studios"),
+    ar: (n) => (n === 1 ? "استوديو 1" : n + " استوديوهات"),
+    tr: (n) => (n === 1 ? "1 stüdyo" : n + " stüdyo")
+  };
+  let __lastPeerCount = 0;
+  const updateMeloSyncPill = (count = __lastPeerCount) => {
+    __lastPeerCount = count;
+    if (!__syncPill || !__syncCount) return;
+    __syncPill.hidden = count <= 0;
+    const fmt = SYNC_PILL_COPY[state.lang] || SYNC_PILL_COPY.pt;
+    __syncCount.textContent = fmt(count);
+  };
+
   const __meloSyncBridge = createSayrSyncBridge({
     appId: "melograph",
+    getSnapshot: () => ({
+      themeId: state.themeId,
+      archId: document.documentElement?.dataset?.shape || "fluid",
+      lang: state.lang || "pt",
+      a4Hz: state.a4Hz || 440,
+      rootQ: state.rootQ ?? 0,
+      entityId: state.entityId,
+      mode: state.mode,
+      temperamentId: state.temperamentId
+    }),
+    onPeersChange: (peers) => {
+      updateMeloSyncPill(Array.isArray(peers) ? peers.length : 0);
+    },
     onContextPatch: (patch) => {
       if (!patch || typeof state !== "object" || !state) return;
       let changed = false;
@@ -3481,17 +3529,16 @@ init();
         if (typeof els === "object" && els?.inputA4) els.inputA4.value = String(state.a4Hz);
         changed = true;
       }
-      if (patch.themeId && typeof applyThemeToDocument === "function") {
-        state.themeId = patch.themeId;
-        applyThemeToDocument(state.themeId, patch.archId || null);
+      if (patch.themeId && typeof applyTheme === "function") {
+        applyTheme(patch.themeId, patch.archId || undefined);
         changed = true;
       }
-      if (patch.lang && typeof setLanguage === "function") {
-        setLanguage(patch.lang);
+      if (patch.lang && typeof applyLanguage === "function") {
+        applyLanguage(patch.lang);
         changed = true;
       }
-      if (changed && typeof renderAll === "function") {
-        renderAll();
+      if (changed && typeof rebuildModalGrid === "function") {
+        rebuildModalGrid();
       }
     }
   });
@@ -3567,13 +3614,83 @@ if (__meloPhysicsLabCtrl) void __meloPhysicsLabCtrl;
   meloFocusBtn?.addEventListener("click", () => applyMeloFocus(!document.body.classList.contains("melograph-compact-hud")));
 }
 
-// Observatório v6.0: Launchpad de Boas-Vindas & Ciclo de Vida Ocioso
+// Painel de Stand-By: Linguagem Pedagógica Clara & Paridade 6 Idiomas
 {
+  const IDLE_SANCTUARY_COPY = {
+    pt: {
+      heading: "Entonação Viva em Tempo Real",
+      desc: "Visualize sua voz ou instrumento em tempo real sobre os graus do Maqam — ou ouça uma frase guiada do Sayr.",
+      mic: "Ativar Microfone",
+      demo: "Ouvir Demonstração",
+      scale: "Tocar Escala",
+      hint1: "Clique nos graus à esquerda para referência auditiva",
+      hint2: "Espaço: Mic · D: Drone · L: Polar 360°"
+    },
+    en: {
+      heading: "Live Intonation Canvas",
+      desc: "Visualize your voice or instrument in real time over the Maqam degrees — or hear a guided Sayr phrase.",
+      mic: "Enable Microphone",
+      demo: "Play Demo",
+      scale: "Play Scale",
+      hint1: "Click degrees on the left for pitch reference",
+      hint2: "Space: Mic · D: Drone · L: Polar 360°"
+    },
+    es: {
+      heading: "Entonación Viva en Tiempo Real",
+      desc: "Visualiza tu voz o instrumento en tiempo real sobre los grados del Maqam — o escucha una frase guiada del Sayr.",
+      mic: "Activar Micrófono",
+      demo: "Oír Demostración",
+      scale: "Tocar Escala",
+      hint1: "Pulsa los grados a la izquierda como referencia auditiva",
+      hint2: "Espacio: Mic · D: Bordón · L: Polar 360°"
+    },
+    fr: {
+      heading: "Intonation Vivante en Temps Réel",
+      desc: "Visualisez votre voix ou instrument en temps réel sur les degrés du Maqam — ou écoutez une phrase guidée du Sayr.",
+      mic: "Activer le Micro",
+      demo: "Écouter la Démo",
+      scale: "Jouer la Gamme",
+      hint1: "Cliquez sur les degrés à gauche comme référence auditive",
+      hint2: "Espace : Micro · D : Bourdon · L : Polaire 360°"
+    },
+    ar: {
+      heading: "رسم النغمة الحيّ بالزمن الحقيقي",
+      desc: "تتبّع صوتك أو آلتك مباشرةً فوق درجات المقام — أو استمع إلى جملة سير إرشادية.",
+      mic: "تفعيل الميكروفون",
+      demo: "استماع للعرض",
+      scale: "عزف السلم",
+      hint1: "انقر على الدرجات يساراً للاستماع المرجعي",
+      hint2: "مسافة: ميكروفون · D: قرار مستمر · L: قطبي 360°"
+    },
+    tr: {
+      heading: "Gerçek Zamanlı Entonasyon İzleyici",
+      desc: "Sesinizi veya enstrümanınızı makam dereceleri üzerinde canlı izleyin — ya da rehberli bir Seyir cümlesi dinleyin.",
+      mic: "Mikrofonu Aç",
+      demo: "Örneği Dinle",
+      scale: "Diziyi Çal",
+      hint1: "Referans ses için soldaki derecelere tıklayın",
+      hint2: "Boşluk: Mik · D: Dem · L: Kutupsal 360°"
+    }
+  };
+
   const idleOverlay = document.getElementById("melograph-idle-overlay");
   const idleBadge = document.getElementById("idle-maqam-badge");
   const btnIdleMic = document.getElementById("btn-idle-mic");
   const btnIdleDemo = document.getElementById("btn-idle-demo");
   const btnIdleScale = document.getElementById("btn-idle-scale");
+
+  const syncIdleI18n = () => {
+    const c = IDLE_SANCTUARY_COPY[state.lang] || IDLE_SANCTUARY_COPY.pt;
+    const setTxt = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+    setTxt("idle-heading", c.heading);
+    setTxt("idle-desc", c.desc);
+    setTxt("idle-cta-mic", c.mic);
+    setTxt("idle-cta-demo", c.demo);
+    setTxt("idle-cta-scale", c.scale);
+    setTxt("idle-hint-1", c.hint1);
+    setTxt("idle-hint-2", c.hint2);
+    updateMeloSyncPill(__lastPeerCount);
+  };
 
   const syncIdleBadge = () => {
     if (!idleBadge) return;
@@ -3588,6 +3705,7 @@ if (__meloPhysicsLabCtrl) void __meloPhysicsLabCtrl;
   };
 
   syncIdleBadge();
+  syncIdleI18n();
 
   btnIdleMic?.addEventListener("click", () => {
     setIdleVisible(false);
@@ -3610,16 +3728,18 @@ if (__meloPhysicsLabCtrl) void __meloPhysicsLabCtrl;
   });
   els.canvas?.addEventListener("pointerdown", () => setIdleVisible(false));
 
-  // Reexibe o launchpad quando o usuário limpa a sessão sem mic/demo ativos
+  // Reexibe o santuário quando o usuário limpa a sessão sem mic/demo ativos
   els.btnClear?.addEventListener("click", () => {
+    canvasCtrl.setReferenceTakeGhost?.(null);
     syncIdleBadge();
     if (!isPitchListening() && !phraseSim.isPlaying()) {
       setIdleVisible(true);
     }
   });
 
-  // Mantém a assinatura modal/afinação sincronizada no launchpad
+  // Mantém a assinatura modal/afinação e idioma sincronizados no santuário
   [els.selectMode, els.selectEntity, els.selectRoot, els.selectTemperament, els.selectCompare].forEach((sel) => {
     sel?.addEventListener("change", () => window.setTimeout(syncIdleBadge, 0));
   });
+  els.selectLang?.addEventListener("change", () => window.setTimeout(syncIdleI18n, 0));
 }

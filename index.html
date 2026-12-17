@@ -30,6 +30,11 @@
           </div>
         </div>
 
+        <span id="melograph-sync-pill" class="sayr-sync-pill" hidden aria-live="polite" title="Estúdios Sayr conectados nesta sessão">
+          <span class="sayr-sync-dot" aria-hidden="true"></span>
+          <span id="melograph-sync-count">1 estúdio</span>
+        </span>
+
         <span class="sayr-pod-sep" aria-hidden="true"></span>
 
         <div class="sayr-popover-anchor">
@@ -41,7 +46,7 @@
           <div id="modal-popover" class="sayr-popover sayr-popover-left" role="dialog" aria-label="Estrutura Modal" hidden>
             <div class="sayr-pop-head">
               <span class="sayr-eyebrow">ESTRUTURA MODAL</span>
-              <small>Maqam, Jins, Tônica e Região</small>
+              <small><abbr class="sayr-term" title="Maqam: sistema modal melódico tradicional com alturas, tetracordes e percurso próprio">Maqam</abbr>, <abbr class="sayr-term" title="Jins: célula intervalar de 3 a 5 notas que forma a base de um Maqam">Jins</abbr>, Tônica e Região</small>
             </div>
             <div class="sayr-pop-grid">
               <div class="sayr-pop-row-2">
@@ -63,12 +68,12 @@
                 </label>
               </div>
               <label class="sayr-field-stack">
-                <span>Maqam / Jins / Escala</span>
+                <span><abbr class="sayr-term" title="Maqam: sistema modal melódico tradicional">Maqam</abbr> / <abbr class="sayr-term" title="Jins: célula intervalar de 3 a 5 notas">Jins</abbr> / Escala</span>
                 <select id="select-entity" class="sayr-select" aria-label="Maqam ou Jins"></select>
               </label>
               <label class="sayr-field-stack">
-                <span>Tônica (Qarar)</span>
-                <select id="select-root" class="sayr-select" aria-label="Tônica (Qarar)"></select>
+                <span>Tônica</span>
+                <select id="select-root" class="sayr-select" aria-label="Tônica"></select>
               </label>
             </div>
           </div>
@@ -135,7 +140,7 @@
           <span class="sayr-btn-text" data-i18n="btnDrone">Drone</span>
         </button>
 
-        <button type="button" id="btn-ghammaz" class="sayr-chip-btn" aria-pressed="false" title="Incluir Ghammaz (5ª) no Drone" hidden>
+        <button type="button" id="btn-ghammaz" class="sayr-chip-btn" aria-pressed="false" title="Incluir 5ª (Dominante) no Drone" hidden>
           +5ª
         </button>
 
@@ -391,16 +396,37 @@
           <canvas id="melograph-canvas"></canvas>
           <div id="stage-status-readout" class="sayr-stage-pill" hidden></div>
 
-          <!-- Launchpad de Boas-Vindas / Estado Ocioso do Observatório -->
-          <div id="melograph-idle-overlay" class="sayr-idle-overlay" role="region" aria-label="Início rápido do Observatório">
+          <!-- Painel de Boas-Vindas em Stand-By -->
+          <div id="melograph-idle-overlay" class="sayr-idle-overlay" role="region" aria-label="Início Rápido do Melógrafo">
             <div class="sayr-idle-card">
+              <div class="sayr-idle-astrolabe" aria-hidden="true">
+                <svg class="sayr-astro-svg" viewBox="0 0 180 180" width="144" height="144">
+                  <g class="sayr-astro-ring-outer">
+                    <circle cx="90" cy="90" r="80" />
+                    <circle cx="90" cy="90" r="66" class="sayr-astro-dashed" />
+                    <line x1="90" y1="4" x2="90" y2="20" />
+                    <line x1="90" y1="160" x2="90" y2="176" />
+                    <line x1="4" y1="90" x2="20" y2="90" />
+                    <line x1="160" y1="90" x2="176" y2="90" />
+                  </g>
+                  <g class="sayr-astro-star">
+                    <rect x="48" y="48" width="84" height="84" />
+                    <rect x="48" y="48" width="84" height="84" transform="rotate(45 90 90)" />
+                    <circle cx="90" cy="90" r="34" />
+                  </g>
+                  <g class="sayr-astro-core">
+                    <polygon points="90,72 102,90 90,108 78,90" />
+                    <circle cx="90" cy="90" r="5" class="sayr-astro-pearl" />
+                  </g>
+                </svg>
+              </div>
               <div class="sayr-idle-kicker">
                 <span class="sayr-idle-dot" aria-hidden="true"></span>
                 <span id="idle-maqam-badge">Maqam Rast · C · 24-TET</span>
               </div>
-              <h2 class="sayr-idle-heading">Observatório Microtonal em Tempo Real</h2>
-              <p class="sayr-idle-desc">
-                Capture seu instrumento ou voz para rastrear entonação em cents e komas, ou ouça uma demonstração viva do Sayr agora mesmo.
+              <h2 id="idle-heading" class="sayr-idle-heading">Entonação Viva em Tempo Real</h2>
+              <p id="idle-desc" class="sayr-idle-desc">
+                Visualize sua voz ou instrumento em tempo real sobre os graus do <abbr class="sayr-term" title="Maqam: sistema modal melódico tradicional com alturas e percurso próprio">Maqam</abbr> — ou ouça uma frase guiada do <abbr class="sayr-term" title="Sayr: percurso melódico característico que define a identidade de um Maqam">Sayr</abbr>.
               </p>
               <div class="sayr-idle-actions">
                 <button type="button" id="btn-idle-mic" class="sayr-pill-btn sayr-pill-primary sayr-idle-cta">
@@ -409,13 +435,13 @@
                     <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
                     <line x1="12" y1="19" x2="12" y2="22" />
                   </svg>
-                  <span>Ativar Microfone</span>
+                  <span id="idle-cta-mic">Ativar Microfone</span>
                 </button>
                 <button type="button" id="btn-idle-demo" class="sayr-pill-btn sayr-idle-cta">
                   <svg class="sayr-ico" viewBox="0 0 24 24" aria-hidden="true">
                     <polygon points="7 5 19 12 7 19 7 5" fill="currentColor" stroke="none" />
                   </svg>
-                  <span>Ouvir &amp; Ver Sayr</span>
+                  <span id="idle-cta-demo">Ouvir Demonstração</span>
                 </button>
                 <button type="button" id="btn-idle-scale" class="sayr-pill-btn sayr-pill-ghost sayr-idle-cta">
                   <svg class="sayr-ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -423,12 +449,12 @@
                     <circle cx="6" cy="18" r="3" />
                     <circle cx="18" cy="16" r="3" />
                   </svg>
-                  <span>Tocar Escala</span>
+                  <span id="idle-cta-scale">Tocar Escala</span>
                 </button>
               </div>
               <div class="sayr-idle-hints">
-                <span>Clique nos graus à esquerda para audição</span>
-                <span>Espaço: Mic · D: Drone · L: Lentes</span>
+                <span id="idle-hint-1">Clique nos graus à esquerda para referência auditiva</span>
+                <span id="idle-hint-2">Espaço: Mic · D: Drone · L: Polar 360°</span>
               </div>
             </div>
           </div>
@@ -472,7 +498,7 @@
             </button>
           </div>
           <div class="sayr-mission-copy">
-            <strong id="mission-title">Centro do Qarar</strong>
+            <strong id="mission-title">Centro da Tônica</strong>
             <span id="mission-objective">Trave a tônica dentro de ±8¢ contra o Drone até o estrobo congelar em esmeralda.</span>
           </div>
           <div class="sayr-mission-actions">
@@ -520,12 +546,12 @@
                 <circle cx="12" cy="12" r="8" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
-              <span class="sayr-btn-text" data-i18n="btnCallLock">Call &amp; Lock</span>
+              <span class="sayr-btn-text" data-i18n="btnCallLock">Ouvir e Cravar</span>
             </button>
-            <select id="select-call-mode" class="sayr-select sayr-select-pill" aria-label="Modo do treino Call &amp; Lock">
-              <option value="SAYR" selected>Sayr</option>
+            <select id="select-call-mode" class="sayr-select sayr-select-pill" aria-label="Modo de treino de entonação">
+              <option value="SAYR" selected>Sayr (Percurso)</option>
               <option value="MICRO_FOCUS">Microtons</option>
-              <option value="QAFLA">Qafla</option>
+              <option value="QAFLA">Cadência</option>
               <option value="SCALE">Escala</option>
             </select>
             <button type="button" id="btn-blind-lock" class="sayr-pill-btn sayr-pill-ghost" aria-pressed="false" title="Oculta a curva e o estrobo até travar a nota pelo ouvido">
@@ -572,9 +598,9 @@
 
           <!-- Seletor de 3 Lentes Ópticas (v3.0.0) -->
           <div class="sayr-segmented sayr-lens-switch" role="tablist" aria-label="Lente do Melógrafo">
-            <button type="button" id="lens-btn-flow" class="sayr-seg-btn is-active" role="tab" aria-selected="true" title="Lente Caligrafia Acústica (atalho L)">Caligrafia</button>
-            <button type="button" id="lens-btn-polar" class="sayr-seg-btn" role="tab" aria-selected="false" title="Lente Astrolábio Microtonal 360° (atalho L)">Astrolábio</button>
-            <button type="button" id="lens-btn-micro" class="sayr-seg-btn" role="tab" aria-selected="false" title="Lente Microscópio ±105¢ · Ataque e Hazza (atalho L)">Microscópio</button>
+            <button type="button" id="lens-btn-flow" class="sayr-seg-btn is-active" role="tab" aria-selected="true" title="Visão Linear de Entonação (atalho L)">Linear</button>
+            <button type="button" id="lens-btn-polar" class="sayr-seg-btn" role="tab" aria-selected="false" title="Visão Polar Microtonal 360° (atalho L)">Polar 360°</button>
+            <button type="button" id="lens-btn-micro" class="sayr-seg-btn" role="tab" aria-selected="false" title="Visão Microscópio ±105¢ · Ataque e Vibrato (atalho L)">Microscópio</button>
           </div>
 
           <span class="sayr-pod-sep" aria-hidden="true"></span>
@@ -760,7 +786,7 @@
             </div>
             <div class="sayr-expr-grid">
               <div class="sayr-expr-box">
-                <small>Vibrato (Hazza)</small>
+                <small>Vibrato</small>
                 <strong id="expr-vibrato-val" dir="ltr">—</strong>
                 <span id="expr-vibrato-meta">Sem oscilação</span>
               </div>
