@@ -3547,3 +3547,17 @@ document.getElementById("btn-menu-teacher")?.addEventListener("click", () => {
   }
 });
 if (__meloPhysicsLabCtrl) void __meloPhysicsLabCtrl;
+
+// Onda 4+5 (v2.14.0): Foco no Observatório Acústico com persistência local
+{
+  const meloFocusKey = "sayr_melo_compact_hud_v1";
+  const meloFocusBtn = document.getElementById("btn-observatory-compact");
+  const applyMeloFocus = (on) => {
+    document.body.classList.toggle("melograph-compact-hud", Boolean(on));
+    if (meloFocusBtn) meloFocusBtn.setAttribute("aria-pressed", String(Boolean(on)));
+    try { window.localStorage?.setItem(meloFocusKey, on ? "1" : "0"); } catch {}
+    window.dispatchEvent(new Event("resize"));
+  };
+  try { if (window.localStorage?.getItem(meloFocusKey) === "1") applyMeloFocus(true); } catch {}
+  meloFocusBtn?.addEventListener("click", () => applyMeloFocus(!document.body.classList.contains("melograph-compact-hud")));
+}
