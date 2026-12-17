@@ -3502,6 +3502,14 @@ init();
     onPeersChange: (peers) => {
       updateMeloSyncPill(Array.isArray(peers) ? peers.length : 0);
     },
+    onLiveNote: (note) => {
+      if (!note || typeof onPitchDetection !== "function") return;
+      if (note.kind === "on" && Number.isFinite(note.freqHz) && note.freqHz >= 45 && note.freqHz <= 2200) {
+        onPitchDetection({ active: true, freqHz: note.freqHz, rawDetectedHz: note.freqHz, rms: 0.35, clarity: 0.99 });
+      } else if (note.kind === "off") {
+        onPitchDetection({ active: false });
+      }
+    },
     onPracticeSession: (sess) => {
       if (!sess || typeof state !== "object") return;
       if (sess.entityId && els?.selectEntity) {
