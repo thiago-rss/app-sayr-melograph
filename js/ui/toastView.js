@@ -92,7 +92,7 @@ export function showToast(message, options = {}) {
 export function clearAllToasts() {
   if (typeof document === "undefined") return;
   const container = document.getElementById(CONTAINER_ID);
-  if (container) container.innerHTML = "";
+  if (container) container.replaceChildren();
 }
 
 

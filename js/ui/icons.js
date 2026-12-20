@@ -126,15 +126,36 @@ export function iconLabelHtml(iconName, label, size = 15) {
 }
 
 /**
- * Atualiza um elemento HTML com ícone SVG + texto seguro.
+ * Cria um nó SVG seguro via DOMParser sem usar innerHTML.
+ * @param {string} iconName
+ * @param {{ size?: number, className?: string }} [options]
+ * @returns {SVGElement | null}
+ */
+export function createUiIconNode(iconName, options = {}) {
+  const markup = uiIcon(iconName, options);
+  if (!markup || typeof DOMParser === "undefined") return null;
+  const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
+  const svg = doc.documentElement;
+  if (!svg || svg.nodeName.toLowerCase() !== "svg") return null;
+  return typeof document !== "undefined" ? /** @type {SVGElement} */ (document.importNode(svg, true)) : /** @type {SVGElement} */ (svg);
+}
+
+/**
+ * Atualiza um elemento HTML com ícone SVG + texto seguro (sem innerHTML).
  * @param {Element | null | undefined} el
  * @param {string} iconName
  * @param {string} label
  * @param {number} [size=15]
  */
 export function setIconButtonContent(el, iconName, label, size = 15) {
-  if (!el) return;
-  el.innerHTML = iconLabelHtml(iconName, label, size);
+  if (!el || typeof document === "undefined") return;
+  const nodes = [];
+  const svgNode = createUiIconNode(iconName, { size });
+  if (svgNode) nodes.push(svgNode);
+  const span = document.createElement("span");
+  span.textContent = String(label ?? "");
+  nodes.push(span);
+  el.replaceChildren(...nodes);
 }
 
 export function hydrateStaticIcons(rootNode = typeof document !== "undefined" ? document : null) {
@@ -143,11 +164,11 @@ export function hydrateStaticIcons(rootNode = typeof document !== "undefined" ? 
   rootNode.querySelectorAll("[data-ui-icon]").forEach((el) => {
     const iconName = el.getAttribute("data-ui-icon") || "";
     const rawSize = Number(el.getAttribute("data-ui-icon-size")) || 16;
-    const svgMarkup = uiIcon(iconName, { size: rawSize });
-    if (svgMarkup) {
+    const svgNode = createUiIconNode(iconName, { size: rawSize });
+    if (svgNode) {
       const isDedicatedSlot = el.classList.contains("ui-ico-slot") || el.classList.contains("ui-icon-slot") || (el.childNodes.length === 0);
       if (isDedicatedSlot) {
-        el.innerHTML = svgMarkup;
+        el.replaceChildren(svgNode);
       } else {
         let slot = el.querySelector(":scope > .ui-ico-slot");
         if (!slot) {
@@ -156,7 +177,7 @@ export function hydrateStaticIcons(rootNode = typeof document !== "undefined" ? 
           slot.setAttribute("aria-hidden", "true");
           el.prepend(slot);
         }
-        slot.innerHTML = svgMarkup;
+        slot.replaceChildren(svgNode);
       }
       count += 1;
     }
