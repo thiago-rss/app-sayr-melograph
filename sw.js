@@ -74,6 +74,7 @@ const PRECACHE_ASSETS = [
   "./js/audio/worklets/masterClockWorklet.js",
   "./js/audio/workletClockBridge.js",
   "./js/audio/workletSynthBridge.js",
+  "./js/audio/sayrWasmWorkletBridge.js",
   "./js/audio/worklets/sayrSynthWorklet.js",
   "./js/audio/sayrDspEngine.js",
   "./js/audio/takeLabEngine.js",
